@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_135828) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_145638) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,6 +42,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_135828) do
     t.integer "tmdb_genre_id"
     t.index ["name"], name: "index_genres_on_name", unique: true
     t.index ["tmdb_genre_id"], name: "index_genres_on_tmdb_genre_id", unique: true
+  end
+
+  create_table "keywords", force: :cascade do |t|
+    t.integer "tmdb_keyword_id", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["tmdb_keyword_id"], name: "index_keywords_on_tmdb_keyword_id", unique: true
   end
 
   create_table "recommendations", force: :cascade do |t|
@@ -144,6 +152,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_135828) do
     t.index ["title_id", "genre_id"], name: "index_title_genres_on_title_id_and_genre_id", unique: true
   end
 
+  create_table "title_keywords", force: :cascade do |t|
+    t.bigint "title_id", null: false
+    t.bigint "keyword_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["keyword_id"], name: "index_title_keywords_on_keyword_id"
+    t.index ["title_id", "keyword_id"], name: "index_title_keywords_on_title_id_and_keyword_id", unique: true
+    t.index ["title_id"], name: "index_title_keywords_on_title_id"
+  end
+
   create_table "titles", force: :cascade do |t|
     t.integer "anilist_id"
     t.string "title_romaji"
@@ -241,6 +259,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_135828) do
   add_foreign_key "taste_profiles", "users"
   add_foreign_key "title_genres", "genres"
   add_foreign_key "title_genres", "titles"
+  add_foreign_key "title_keywords", "keywords"
+  add_foreign_key "title_keywords", "titles"
   add_foreign_key "tmdb_matches", "titles"
   add_foreign_key "watchlist_entries", "titles"
   add_foreign_key "watchlist_entries", "users"

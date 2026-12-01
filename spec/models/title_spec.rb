@@ -236,4 +236,9 @@ RSpec.describe Title, type: :model do
     expect(title).not_to be_valid
     expect(title.errors[:anilist_id]).to be_present
   end
+
+  describe "keywords" do
+    it { is_expected.to have_many(:title_keywords).dependent(:destroy) }
+    it { is_expected.to have_many(:keywords).through(:title_keywords) }
+  end
 end

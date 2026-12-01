@@ -33,6 +33,8 @@ class Title < ApplicationRecord
 
   has_many :title_genres, dependent: :destroy
   has_many :genres, through: :title_genres
+  has_many :title_keywords, dependent: :destroy
+  has_many :keywords, through: :title_keywords
   has_many :anime_tags, dependent: :destroy
   has_many :tags, through: :anime_tags
   has_many :anime_studios, dependent: :destroy
