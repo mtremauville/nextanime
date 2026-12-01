@@ -23,7 +23,7 @@ RSpec.describe "Side gutters on a phone", type: :system, js: true do
   end
 
   it "keeps the gutter on the 'Où regarder' block of an anime page" do
-    create(:tmdb_match, title: anime)
+    anime.update!(enriched_at: Time.current)
     crunchyroll = create(:streaming_platform, name: "Crunchyroll", slug: "crunchyroll")
     create(:streaming_availability, title: anime, streaming_platform: crunchyroll, offer_type: :flatrate, country_code: "FR")
     visit title_path(anime)

@@ -159,8 +159,8 @@ RSpec.describe "Title page", type: :request do
     let(:crunchyroll) { create(:streaming_platform, name: "Crunchyroll", slug: "crunchyroll") }
     let(:watch_page) { "https://www.themoviedb.org/tv/1/watch?locale=FR" }
 
-    context "when TMDB knows the anime" do
-      before { create(:tmdb_match, title: anime, watch_links: { "FR" => watch_page }) }
+    context "when the title was enriched" do
+      before { anime.update!(enriched_at: Time.current, watch_links: { "FR" => watch_page }) }
 
       it "shows the platforms that offer it in France, linked to the search of their title, with the watch page of TMDB in the credit" do
         create(:streaming_availability, title: anime, streaming_platform: crunchyroll, country_code: "FR")
@@ -201,7 +201,7 @@ RSpec.describe "Title page", type: :request do
 
     context "when another country was chosen" do
       before do
-        create(:tmdb_match, title: anime, watch_links: {})
+        anime.update!(enriched_at: Time.current)
         create(:streaming_availability, title: anime, streaming_platform: crunchyroll, country_code: "BE")
       end
 
@@ -233,15 +233,7 @@ RSpec.describe "Title page", type: :request do
       end
     end
 
-    it "hides the block when TMDB did not find the anime" do
-      create(:tmdb_match, :unmatched, title: anime)
-
-      get title_path(anime)
-
-      expect(document).to have_no_css(".na-where-to-watch")
-    end
-
-    it "hides the block when the anime was never looked up on TMDB" do
+    it "hides the block when the title was never enriched" do
       get title_path(anime)
 
       expect(document).to have_no_css(".na-where-to-watch")
