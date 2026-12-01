@@ -127,4 +127,143 @@ RSpec.describe Tmdb::Client do
 
     it_behaves_like "a call that handles the TMDB failures"
   end
+
+  describe "#discover" do
+    let(:url) { %r{api\.themoviedb\.org/3/discover/} }
+    let(:perform) { -> { client.discover(media_type: :movie, page: 1) } }
+
+    before do
+      stub_request(:get, "#{base_url}/discover/movie").with(query: hash_including({})).to_return(json_response("discover_movie.json"))
+      stub_request(:get, "#{base_url}/discover/tv").with(query: hash_including({})).to_return(json_response("discover_tv.json"))
+    end
+
+    it "lists the films on the movie endpoint, most popular first" do
+      client.discover(media_type: :movie, page: 1)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/discover/movie").with(query: hash_including("sort_by" => "popularity.desc"))
+    end
+
+    it "lists the series on the tv endpoint" do
+      client.discover(media_type: :tv, page: 1)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/discover/tv").with(query: hash_including("page" => "1"))
+    end
+
+    it "asks for the page given" do
+      client.discover(media_type: :movie, page: 3)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/discover/movie").with(query: hash_including("page" => "3"))
+    end
+
+    it "asks for French texts" do
+      client.discover(media_type: :movie, page: 1)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/discover/movie").with(query: hash_including("language" => "fr-FR"))
+    end
+
+    it "leaves the adult titles out" do
+      client.discover(media_type: :movie, page: 1)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/discover/movie").with(query: hash_including("include_adult" => "false"))
+    end
+
+    it "returns the results of the page" do
+      results = client.discover(media_type: :movie, page: 1)
+
+      expect(results.map { |result| result["id"] }).to eq([ 129, 603 ])
+    end
+
+    it "refuses an unknown media type" do
+      expect { client.discover(media_type: :book, page: 1) }.to raise_error(ArgumentError, /Unknown media type/)
+    end
+
+    it_behaves_like "a call that handles the TMDB failures"
+  end
+
+  describe "#details" do
+    let(:url) { %r{api\.themoviedb\.org/3/movie/603} }
+    let(:perform) { -> { client.details(media_type: :movie, tmdb_id: 603) } }
+
+    before do
+      stub_request(:get, "#{base_url}/movie/603").with(query: hash_including({})).to_return(json_response("details_movie.json"))
+      stub_request(:get, "#{base_url}/tv/209867").with(query: hash_including({})).to_return(json_response("details_tv.json"))
+    end
+
+    it "reads a film on the movie endpoint with its additional blocks" do
+      client.details(media_type: :movie, tmdb_id: 603)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/movie/603")
+        .with(query: hash_including("append_to_response" => "credits,keywords,videos,watch/providers,release_dates"))
+    end
+
+    it "reads a series on the tv endpoint with its additional blocks" do
+      client.details(media_type: :tv, tmdb_id: 209_867)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/tv/209867")
+        .with(query: hash_including("append_to_response" => "credits,keywords,videos,watch/providers,content_ratings"))
+    end
+
+    it "asks for French texts" do
+      client.details(media_type: :movie, tmdb_id: 603)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/movie/603").with(query: hash_including("language" => "fr-FR"))
+    end
+
+    it "keeps the trailers in French, English and without language" do
+      client.details(media_type: :movie, tmdb_id: 603)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/movie/603").with(query: hash_including("include_video_language" => "fr,en,null"))
+    end
+
+    it "returns the whole sheet of the title" do
+      sheet = client.details(media_type: :movie, tmdb_id: 603)
+
+      expect(sheet).to include("id" => 603, "title" => "Matrix", "runtime" => 136)
+      expect(sheet.dig("credits", "cast").first["name"]).to eq("Keanu Reeves")
+    end
+
+    it "refuses an unknown media type" do
+      expect { client.details(media_type: :book, tmdb_id: 1) }.to raise_error(ArgumentError, /Unknown media type/)
+    end
+
+    it "refuses an id that is not a number" do
+      expect { client.details(media_type: :movie, tmdb_id: "603/credits") }.to raise_error(ArgumentError)
+    end
+
+    it_behaves_like "a call that handles the TMDB failures"
+  end
+
+  describe "#genres" do
+    let(:url) { %r{api\.themoviedb\.org/3/genre/} }
+    let(:perform) { -> { client.genres(media_type: :movie) } }
+
+    before do
+      stub_request(:get, "#{base_url}/genre/movie/list").with(query: hash_including({})).to_return(json_response("genres_movie.json"))
+      stub_request(:get, "#{base_url}/genre/tv/list").with(query: hash_including({})).to_return(json_response("genres_tv.json"))
+    end
+
+    it "lists the genres of the films on the movie endpoint" do
+      client.genres(media_type: :movie)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/genre/movie/list").with(query: hash_including("language" => "fr-FR"))
+    end
+
+    it "lists the genres of the series on the tv endpoint" do
+      client.genres(media_type: :tv)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/genre/tv/list").with(query: hash_including("language" => "fr-FR"))
+    end
+
+    it "returns the genres with their id and name" do
+      genres = client.genres(media_type: :tv)
+
+      expect(genres).to include({ "id" => 16, "name" => "Animation" }, { "id" => 10_765, "name" => "Sci-Fi & Fantasy" })
+    end
+
+    it "refuses an unknown media type" do
+      expect { client.genres(media_type: :book) }.to raise_error(ArgumentError, /Unknown media type/)
+    end
+
+    it_behaves_like "a call that handles the TMDB failures"
+  end
 end

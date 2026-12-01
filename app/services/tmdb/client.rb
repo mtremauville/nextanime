@@ -7,6 +7,13 @@ module Tmdb
     MEDIA_TYPES = %w[tv movie].freeze
     OPEN_TIMEOUT_SECONDS = 5
     READ_TIMEOUT_SECONDS = 15
+    LANGUAGE = "fr-FR".freeze
+    POPULARITY_ORDER = "popularity.desc".freeze
+    APPENDED_BLOCKS = {
+      "movie" => %w[credits keywords videos watch/providers release_dates],
+      "tv" => %w[credits keywords videos watch/providers content_ratings]
+    }.freeze
+    VIDEO_LANGUAGES = "fr,en,null".freeze
     NETWORK_ERRORS = [
       Net::OpenTimeout, Net::ReadTimeout, SocketError, SystemCallError, IOError, OpenSSL::SSL::SSLError
     ].freeze
@@ -25,10 +32,37 @@ module Tmdb
       results("#{media_segment(media_type)}/#{Integer(tmdb_id)}/watch/providers")
     end
 
+    # A page of the most popular titles, films or series.
+    def discover(media_type:, page:)
+      results(
+        "discover/#{media_segment(media_type)}",
+        language: LANGUAGE, include_adult: false, sort_by: POPULARITY_ORDER, page: Integer(page)
+      )
+    end
+
+    # The whole sheet of a film or a series, with its additional blocks, in one call.
+    def details(media_type:, tmdb_id:)
+      segment = media_segment(media_type)
+      params = {
+        language: LANGUAGE, append_to_response: APPENDED_BLOCKS.fetch(segment).join(","), include_video_language: VIDEO_LANGUAGES
+      }
+
+      get("#{segment}/#{Integer(tmdb_id)}", params).tap { |sheet| require_key(sheet, "id") }
+    end
+
+    # The genres of the films or of the series, with their TMDB id and their French name.
+    def genres(media_type:)
+      require_key(get("genre/#{media_segment(media_type)}/list", language: LANGUAGE), "genres")
+    end
+
     private
 
     def results(path, params = {})
-      get(path, params).fetch("results")
+      require_key(get(path, params), "results")
+    end
+
+    def require_key(body, key)
+      body.fetch(key)
     rescue KeyError => error
       raise ResponseError, "TMDB sent an unexpected response: #{error.message}"
     end

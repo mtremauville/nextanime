@@ -1,0 +1,35 @@
+{
+  "page": 1,
+  "results": [
+    {
+      "id": 129,
+      "title": "Le Voyage de Chihiro",
+      "original_title": "千と千尋の神隠し",
+      "overview": "Chihiro, dix ans, découvre un monde d'esprits.",
+      "poster_path": "/chihiro.jpg",
+      "backdrop_path": "/chihiro_backdrop.jpg",
+      "release_date": "2001-07-20",
+      "genre_ids": [16, 14, 10751],
+      "original_language": "ja",
+      "vote_average": 8.5,
+      "vote_count": 16000,
+      "popularity": 98.4
+    },
+    {
+      "id": 603,
+      "title": "Matrix",
+      "original_title": "The Matrix",
+      "overview": "Un hacker découvre la vraie nature de la réalité.",
+      "poster_path": "/matrix.jpg",
+      "backdrop_path": null,
+      "release_date": "1999-03-31",
+      "genre_ids": [28, 878],
+      "original_language": "en",
+      "vote_average": 8.2,
+      "vote_count": 25000,
+      "popularity": 85.1
+    }
+  ],
+  "total_pages": 500,
+  "total_results": 10000
+}
