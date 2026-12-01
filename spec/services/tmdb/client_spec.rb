@@ -179,4 +179,57 @@ RSpec.describe Tmdb::Client do
 
     it_behaves_like "a call that handles the TMDB failures"
   end
+
+  describe "#details" do
+    let(:url) { %r{api\.themoviedb\.org/3/movie/603} }
+    let(:perform) { -> { client.details(media_type: :movie, tmdb_id: 603) } }
+
+    before do
+      stub_request(:get, "#{base_url}/movie/603").with(query: hash_including({})).to_return(json_response("details_movie.json"))
+      stub_request(:get, "#{base_url}/tv/209867").with(query: hash_including({})).to_return(json_response("details_tv.json"))
+    end
+
+    it "reads a film on the movie endpoint with its additional blocks" do
+      client.details(media_type: :movie, tmdb_id: 603)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/movie/603")
+        .with(query: hash_including("append_to_response" => "credits,keywords,videos,watch/providers,release_dates"))
+    end
+
+    it "reads a series on the tv endpoint with its additional blocks" do
+      client.details(media_type: :tv, tmdb_id: 209_867)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/tv/209867")
+        .with(query: hash_including("append_to_response" => "credits,keywords,videos,watch/providers,content_ratings"))
+    end
+
+    it "asks for French texts" do
+      client.details(media_type: :movie, tmdb_id: 603)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/movie/603").with(query: hash_including("language" => "fr-FR"))
+    end
+
+    it "keeps the trailers in French, English and without language" do
+      client.details(media_type: :movie, tmdb_id: 603)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/movie/603").with(query: hash_including("include_video_language" => "fr,en,null"))
+    end
+
+    it "returns the whole sheet of the title" do
+      sheet = client.details(media_type: :movie, tmdb_id: 603)
+
+      expect(sheet).to include("id" => 603, "title" => "Matrix", "runtime" => 136)
+      expect(sheet.dig("credits", "cast").first["name"]).to eq("Keanu Reeves")
+    end
+
+    it "refuses an unknown media type" do
+      expect { client.details(media_type: :book, tmdb_id: 1) }.to raise_error(ArgumentError, /Unknown media type/)
+    end
+
+    it "refuses an id that is not a number" do
+      expect { client.details(media_type: :movie, tmdb_id: "603/credits") }.to raise_error(ArgumentError)
+    end
+
+    it_behaves_like "a call that handles the TMDB failures"
+  end
 end
