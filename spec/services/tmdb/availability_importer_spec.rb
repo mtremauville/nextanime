@@ -167,4 +167,26 @@ RSpec.describe Tmdb::AvailabilityImporter do
       expect(tmdb_match.reload.watch_links).not_to have_key("BE")
     end
   end
+
+  describe "#replace_offers" do
+    it "stores the offers of a title from the providers it is given" do
+      importer.replace_offers(anime, providers)
+
+      expect(offers).to contain_exactly(
+        %w[FR Crunchyroll flatrate], %w[FR ADN flatrate], %w[US Crunchyroll flatrate]
+      )
+    end
+
+    it "gives back the watch pages by country" do
+      links = importer.replace_offers(anime, providers)
+
+      expect(links).to include("FR" => "https://www.themoviedb.org/tv/209867/watch?locale=FR")
+    end
+
+    it "does not ask TMDB for anything" do
+      importer.replace_offers(anime, providers)
+
+      expect(client).not_to have_received(:watch_providers)
+    end
+  end
 end

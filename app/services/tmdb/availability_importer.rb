@@ -15,10 +15,17 @@ module Tmdb
       providers = @client.watch_providers(media_type: match.media_type, tmdb_id: match.tmdb_id)
 
       ApplicationRecord.transaction do
-        replace_availabilities(anime, providers)
-        match.update!(watch_links: watch_links_in(providers))
+        match.update!(watch_links: replace_offers(anime, providers))
       end
       match
+    end
+
+    # Replaces the offers of a title with those of TMDB, and gives back the watch pages by country.
+    def replace_offers(title, providers_by_country)
+      ApplicationRecord.transaction do
+        replace_availabilities(title, providers_by_country)
+        watch_links_in(providers_by_country)
+      end
     end
 
     private
