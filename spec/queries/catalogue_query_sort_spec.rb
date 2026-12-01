@@ -113,7 +113,7 @@ RSpec.describe CatalogueQuery, "sorting" do
 
   describe "the sort by match on a larger catalogue" do
     it "only builds the tags of the anime of the page" do
-      profile = TasteProfile.new(genre_weights: {}, tag_weights: { "Time Loop" => 1.0 })
+      profile = TasteProfile.new(genre_weights: {}, keyword_weights: { "Time Loop" => 1.0 })
       tag = create(:tag, name: "Time Loop")
       5.times do |index|
         anime = create(:title, popularity: 100 - index)

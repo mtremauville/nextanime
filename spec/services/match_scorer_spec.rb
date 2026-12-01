@@ -8,7 +8,7 @@ RSpec.describe MatchScorer do
   end
 
   def profile_with(genres: {}, tags: {})
-    TasteProfile.new(genre_weights: genres, tag_weights: tags)
+    TasteProfile.new(genre_weights: genres, keyword_weights: tags)
   end
 
   describe "#call" do

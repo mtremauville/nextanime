@@ -34,7 +34,7 @@ class UserDataExport
 
     {
       genre_weights: profile.genre_weights,
-      tag_weights: profile.tag_weights,
+      keyword_weights: profile.keyword_weights,
       created_at: profile.created_at.iso8601
     }
   end

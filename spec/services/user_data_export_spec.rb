@@ -35,11 +35,11 @@ RSpec.describe UserDataExport do
 
     it "holds the weights learned from the swipes" do
       profile = create(:taste_profile, :with_user, user: user,
-                       genre_weights: { "Action" => 0.5 }, tag_weights: { "Mecha" => 0.2 })
+                       genre_weights: { "Action" => 0.5 }, keyword_weights: { "Mecha" => 0.2 })
 
       expect(export[:taste_profile]).to eq(
         genre_weights: { "Action" => 0.5 },
-        tag_weights: { "Mecha" => 0.2 },
+        keyword_weights: { "Mecha" => 0.2 },
         created_at: profile.created_at.iso8601
       )
     end

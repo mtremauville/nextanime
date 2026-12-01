@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_191507) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_213551) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -135,7 +135,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_191507) do
     t.bigint "user_id"
     t.string "session_token"
     t.jsonb "genre_weights", default: {}, null: false
-    t.jsonb "tag_weights", default: {}, null: false
+    t.jsonb "keyword_weights", default: {}, null: false
     t.string "digest"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

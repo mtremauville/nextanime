@@ -6,7 +6,7 @@ class MatchExplainer
 
   def initialize(taste_profile)
     @genre_weights = taste_profile.genre_weights
-    @tag_weights = taste_profile.tag_weights
+    @keyword_weights = taste_profile.keyword_weights
   end
 
   def call(anime)
@@ -18,9 +18,9 @@ class MatchExplainer
 
   private
 
-  attr_reader :genre_weights, :tag_weights
+  attr_reader :genre_weights, :keyword_weights
 
-  def loved_tags(anime) = loved(anime.anime_tags.map { |anime_tag| anime_tag.tag.name }, tag_weights)
+  def loved_tags(anime) = loved(anime.anime_tags.map { |anime_tag| anime_tag.tag.name }, keyword_weights)
 
   def loved_genres(anime) = loved(anime.genres.map(&:name), genre_weights)
 

@@ -32,7 +32,7 @@ class RecommendationBuilder
   attr_reader :taste_profile
 
   def current_digest
-    state = [ taste_profile.genre_weights.sort, taste_profile.tag_weights.sort, taste_profile.swiped_anime_ids.sort ]
+    state = [ taste_profile.genre_weights.sort, taste_profile.keyword_weights.sort, taste_profile.swiped_anime_ids.sort ]
 
     Digest::SHA256.hexdigest(state.to_json)
   end

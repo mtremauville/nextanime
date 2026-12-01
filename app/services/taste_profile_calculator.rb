@@ -36,7 +36,7 @@ class TasteProfileCalculator
       swipe.title.anime_tags.each { |anime_tag| tags.add(anime_tag.tag.name, direction * anime_tag.rank / MAX_RANK) }
     end
 
-    { genre_weights: genres.affinities, tag_weights: tags.affinities }
+    { genre_weights: genres.affinities, keyword_weights: tags.affinities }
   end
 
   private

@@ -29,7 +29,7 @@ RSpec.describe TasteProfileCalculator do
 
   context "without any swipe" do
     it "has no weight at all" do
-      expect(weights).to eq(genre_weights: {}, tag_weights: {})
+      expect(weights).to eq(genre_weights: {}, keyword_weights: {})
     end
   end
 
@@ -96,26 +96,26 @@ RSpec.describe TasteProfileCalculator do
     it "weighs a swipe by the rank of the tag" do
       swipe(anime_with_tag("Manipulation", rank: 80), liked: true)
 
-      expect(weights[:tag_weights]).to eq("Manipulation" => 0.2857)
+      expect(weights[:keyword_weights]).to eq("Manipulation" => 0.2857)
     end
 
     it "barely counts a tag that hardly describes the anime" do
       swipe(anime_with_tag("Manipulation", rank: 10), liked: true)
 
-      expect(weights[:tag_weights]).to eq("Manipulation" => 0.0476)
+      expect(weights[:keyword_weights]).to eq("Manipulation" => 0.0476)
     end
 
     it "gives a negative weight to a passed tag" do
       swipe(anime_with_tag("Manipulation", rank: 50), liked: false)
 
-      expect(weights[:tag_weights]).to eq("Manipulation" => -0.2)
+      expect(weights[:keyword_weights]).to eq("Manipulation" => -0.2)
     end
 
     it "adds up the ranks of the swipes sharing a tag" do
       swipe(anime_with_tag("Manipulation", rank: 100), liked: true)
       swipe(anime_with_tag("Manipulation", rank: 50), liked: true)
 
-      expect(weights[:tag_weights]).to eq("Manipulation" => 0.4286)
+      expect(weights[:keyword_weights]).to eq("Manipulation" => 0.4286)
     end
 
     it "leaves the genres alone" do

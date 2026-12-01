@@ -9,7 +9,7 @@ class MatchScorer
 
   def initialize(taste_profile)
     @genre_weights = taste_profile.genre_weights
-    @tag_weights = taste_profile.tag_weights
+    @keyword_weights = taste_profile.keyword_weights
   end
 
   def call(anime)
@@ -30,7 +30,7 @@ class MatchScorer
 
   private
 
-  attr_reader :genre_weights, :tag_weights
+  attr_reader :genre_weights, :keyword_weights
 
   # The genres are their names, the tags are pairs of rank and name.
   def score(genre_names, ranked_tags)
@@ -68,6 +68,6 @@ class MatchScorer
     total_rank = ranked_tags.sum(&:first)
     return if total_rank.zero?
 
-    ranked_tags.sum { |rank, name| rank * tag_weights.fetch(name, 0.0) } / total_rank
+    ranked_tags.sum { |rank, name| rank * keyword_weights.fetch(name, 0.0) } / total_rank
   end
 end
