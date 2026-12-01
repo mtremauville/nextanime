@@ -24,7 +24,7 @@ RSpec.describe ImportAiringAnimeJob, type: :job do
     end
 
     it "imports every anime of the page" do
-      expect { described_class.perform_now(page: 1, remaining: 500) }.to change(Anime, :count).by(2)
+      expect { described_class.perform_now(page: 1, remaining: 500) }.to change(Title, :count).by(2)
     end
 
     it "starts at the first page, aims at its own limit and goes on with itself" do

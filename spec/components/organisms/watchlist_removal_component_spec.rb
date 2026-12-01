@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Organisms::WatchlistRemovalComponent, type: :component do
-  let(:anime) { create(:anime, title_romaji: "Sousou no Frieren", title_english: "Frieren", episodes: 28) }
-  let(:entry) { create(:watchlist_entry, :watching, progress: 14, anime: anime) }
+  let(:anime) { create(:title, title_romaji: "Sousou no Frieren", title_english: "Frieren", episodes: 28) }
+  let(:entry) { create(:watchlist_entry, :watching, progress: 14, title: anime) }
 
   def removal(status: nil)
     render_inline(described_class.new(entry: entry, status: status))

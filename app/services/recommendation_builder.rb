@@ -3,7 +3,7 @@
 # An explanation already stored on a recommendation survives a new score.
 class RecommendationBuilder
   LIMIT = 100
-  UNIQUE_KEY = %i[taste_profile_id anime_id].freeze
+  UNIQUE_KEY = %i[taste_profile_id title_id].freeze
 
   def initialize(taste_profile)
     @taste_profile = taste_profile
@@ -14,7 +14,7 @@ class RecommendationBuilder
     digest = current_digest
 
     taste_profile.transaction do
-      taste_profile.recommendations.where.not(anime_id: scores.keys).delete_all
+      taste_profile.recommendations.where.not(title_id: scores.keys).delete_all
       save(scores) if scores.any?
       taste_profile.update_column(:digest, digest)
     end
@@ -45,11 +45,11 @@ class RecommendationBuilder
   end
 
   def candidates
-    Anime.where.not(id: taste_profile.swiped_anime_ids).includes(:genres, anime_tags: :tag)
+    Title.where.not(id: taste_profile.swiped_anime_ids).includes(:genres, anime_tags: :tag)
   end
 
   def save(scores)
-    rows = scores.map { |anime_id, score| { taste_profile_id: taste_profile.id, anime_id: anime_id, score: score } }
+    rows = scores.map { |title_id, score| { taste_profile_id: taste_profile.id, title_id: title_id, score: score } }
 
     Recommendation.upsert_all(rows, unique_by: UNIQUE_KEY, update_only: %i[score])
   end

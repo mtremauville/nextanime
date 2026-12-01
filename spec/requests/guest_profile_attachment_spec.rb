@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Attaching the guest profile at sign up", type: :request do
-  let(:anime) { create(:anime) }
+  let(:anime) { create(:title) }
   let(:email) { "new@example.com" }
   let(:password) { "a-long-password-123" }
 
@@ -16,7 +16,7 @@ RSpec.describe "Attaching the guest profile at sign up", type: :request do
   end
 
   context "when the visitor swiped before signing up" do
-    before { post swipes_path, params: { anime_id: anime.id, liked: true } }
+    before { post swipes_path, params: { title_id: anime.id, liked: true } }
 
     it "gives the swipes to the new account" do
       sign_up

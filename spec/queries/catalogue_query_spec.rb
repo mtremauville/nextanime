@@ -4,27 +4,27 @@ RSpec.describe CatalogueQuery, type: :query do
   def titles(page) = page.animes.map(&:title_romaji)
 
   def create_ranked_animes(count)
-    count.times { |index| create(:anime, title_romaji: "Anime #{index}", popularity: 100 - index) }
+    count.times { |index| create(:title, title_romaji: "Title #{index}", popularity: 100 - index) }
   end
 
   describe "#call" do
     it "lists the most popular anime first" do
-      create(:anime, title_romaji: "Quiet", popularity: 10)
-      create(:anime, title_romaji: "Famous", popularity: 900)
+      create(:title, title_romaji: "Quiet", popularity: 10)
+      create(:title, title_romaji: "Famous", popularity: 900)
 
       expect(titles(described_class.new.call)).to eq(%w[Famous Quiet])
     end
 
     it "puts the anime without popularity last" do
-      create(:anime, title_romaji: "Unknown", popularity: nil)
-      create(:anime, title_romaji: "Known", popularity: 5)
+      create(:title, title_romaji: "Unknown", popularity: nil)
+      create(:title, title_romaji: "Known", popularity: 5)
 
       expect(titles(described_class.new.call)).to eq(%w[Known Unknown])
     end
 
     it "keeps the order stable between anime of the same popularity" do
-      create(:anime, title_romaji: "First", popularity: 50)
-      create(:anime, title_romaji: "Second", popularity: 50)
+      create(:title, title_romaji: "First", popularity: 50)
+      create(:title, title_romaji: "Second", popularity: 50)
 
       expect(titles(described_class.new.call)).to eq(%w[First Second])
     end
@@ -34,7 +34,7 @@ RSpec.describe CatalogueQuery, type: :query do
 
       page = described_class.new(page: 2, per_page: 2).call
 
-      expect(titles(page)).to eq([ "Anime 2", "Anime 3" ])
+      expect(titles(page)).to eq([ "Title 2", "Title 3" ])
       expect(page.number).to eq(2)
     end
 
@@ -63,7 +63,7 @@ RSpec.describe CatalogueQuery, type: :query do
       page = described_class.new(page: 99, per_page: 2).call
 
       expect(page.number).to eq(3)
-      expect(titles(page)).to eq([ "Anime 4" ])
+      expect(titles(page)).to eq([ "Title 4" ])
     end
 
     it "counts the whole catalogue and its pages" do
@@ -100,7 +100,7 @@ RSpec.describe CatalogueQuery, type: :query do
     end
 
     it "loads what a card needs beforehand" do
-      create(:anime)
+      create(:title)
 
       anime = described_class.new.call.animes.first
 
@@ -112,7 +112,7 @@ RSpec.describe CatalogueQuery, type: :query do
 
   describe "#call with a search" do
     def create_anime(title, **attributes)
-      create(:anime, title_romaji: title, title_english: nil, title_native: nil, **attributes)
+      create(:title, title_romaji: title, title_english: nil, title_native: nil, **attributes)
     end
 
     def search_titles(text) = titles(described_class.new(search: text).call)

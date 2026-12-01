@@ -5,7 +5,7 @@ class CatalogueQuery
   PER_PAGE = 12
   FIRST_PAGE = 1
   SORTS = %w[match popularity score recent title].freeze
-  TITLE_ORDER = "LOWER(COALESCE(NULLIF(animes.title_english, ''), animes.title_romaji))".freeze
+  TITLE_ORDER = "LOWER(COALESCE(NULLIF(titles.title_english, ''), titles.title_romaji))".freeze
 
   # The sorts that can be offered: the match needs a scorer.
   def self.sorts(match:) = match ? SORTS : SORTS - [ "match" ]
@@ -14,11 +14,11 @@ class CatalogueQuery
   # Any studio of the anime counts, not only the main one. EXISTS keeps an anime
   # that matches through several studios from being listed several times.
   MATCHING_SEARCH = <<~SQL.squish.freeze
-    animes.title_romaji ILIKE :pattern OR animes.title_english ILIKE :pattern OR animes.title_native ILIKE :pattern
+    titles.title_romaji ILIKE :pattern OR titles.title_english ILIKE :pattern OR titles.title_native ILIKE :pattern
     OR EXISTS (
       SELECT 1 FROM anime_studios
       INNER JOIN studios ON studios.id = anime_studios.studio_id
-      WHERE anime_studios.anime_id = animes.id AND studios.name ILIKE :pattern
+      WHERE anime_studios.title_id = titles.id AND studios.name ILIKE :pattern
     )
   SQL
 
@@ -94,12 +94,12 @@ class CatalogueQuery
 
   def popularity_clauses = [ column(:popularity).desc.nulls_last, :id ]
 
-  def column(name) = Anime.arel_table[name]
+  def column(name) = Title.arel_table[name]
 
   # The scorer ranks the anime in Ruby, then the database gets the ids in that order,
   # so that the page is still cut by the database.
   def match_order
-    Arel.sql(Anime.sanitize_sql_array([ "array_position(ARRAY[?]::bigint[], animes.id)", match_ranked_ids ]))
+    Arel.sql(Title.sanitize_sql_array([ "array_position(ARRAY[?]::bigint[], titles.id)", match_ranked_ids ]))
   end
 
   def match_ranked_ids
@@ -130,27 +130,27 @@ class CatalogueQuery
   end
 
   def with_every_genre
-    AnimeGenre.where(genre_id: filters.genre_ids)
-              .group(:anime_id)
+    TitleGenre.where(genre_id: filters.genre_ids)
+              .group(:title_id)
               .having("COUNT(*) = ?", filters.genre_ids.size)
-              .select(:anime_id)
+              .select(:title_id)
   end
 
   # Any studio of the anime counts, not only the main one. A subquery keeps an anime
   # made by several of the selected studios from being listed several times.
   def from_any_studio
-    AnimeStudio.where(studio_id: filters.studio_ids).select(:anime_id)
+    AnimeStudio.where(studio_id: filters.studio_ids).select(:title_id)
   end
 
   # The offers are those of one country. A subquery keeps an anime offered on several of the
   # selected platforms from being listed several times.
   def on_any_platform
-    StreamingAvailability.where(country_code: country_code, streaming_platform_id: filters.platform_ids).select(:anime_id)
+    StreamingAvailability.where(country_code: country_code, streaming_platform_id: filters.platform_ids).select(:title_id)
   end
 
   def searched_animes
-    return Anime.all if search.empty?
+    return Title.all if search.empty?
 
-    Anime.where(MATCHING_SEARCH, pattern: "%#{Anime.sanitize_sql_like(search)}%")
+    Title.where(MATCHING_SEARCH, pattern: "%#{Title.sanitize_sql_like(search)}%")
   end
 end

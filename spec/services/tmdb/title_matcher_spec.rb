@@ -4,7 +4,7 @@ RSpec.describe Tmdb::TitleMatcher do
   subject(:matcher) { described_class.new }
 
   let(:anime) do
-    build(:anime, title_english: "Frieren: Beyond Journey's End", title_romaji: "Sousou no Frieren",
+    build(:title, title_english: "Frieren: Beyond Journey's End", title_romaji: "Sousou no Frieren",
                   title_native: "葬送のフリーレン", season_year: 2023)
   end
 
@@ -67,13 +67,13 @@ RSpec.describe Tmdb::TitleMatcher do
     end
 
     it "uses the start date when the season year is unknown" do
-      dated_anime = build(:anime, title_native: "葬送のフリーレン", season_year: nil, start_date: Date.new(2023, 9, 29))
+      dated_anime = build(:title, title_native: "葬送のフリーレン", season_year: nil, start_date: Date.new(2023, 9, 29))
 
       expect(match_id([ series ], dated_anime)).to eq(209_867)
     end
 
     it "does not match an anime without any known year" do
-      yearless_anime = build(:anime, title_native: "葬送のフリーレン", season_year: nil, start_date: nil)
+      yearless_anime = build(:title, title_native: "葬送のフリーレン", season_year: nil, start_date: nil)
 
       expect(match_id([ series ], yearless_anime)).to be_nil
     end
@@ -91,7 +91,7 @@ RSpec.describe Tmdb::TitleMatcher do
     end
 
     it "reads the title and the release date of a film" do
-      movie_anime = build(:anime, title_english: "Spirited Away", format: :movie, season_year: 2001)
+      movie_anime = build(:title, title_english: "Spirited Away", format: :movie, season_year: 2001)
 
       expect(match_id([ film ], movie_anime, media_type: :movie)).to eq(129)
     end
@@ -102,21 +102,21 @@ RSpec.describe Tmdb::TitleMatcher do
   end
   describe "#match with titles that differ in their form" do
     it "ignores a year or a qualifier in the title of the anime" do
-      hunter = build(:anime, title_english: "Hunter x Hunter (2011)", title_romaji: "HUNTER×HUNTER (2011)", season_year: 2011)
+      hunter = build(:title, title_english: "Hunter x Hunter (2011)", title_romaji: "HUNTER×HUNTER (2011)", season_year: 2011)
       candidate = series(id: 46_298, name: "Hunter x Hunter", original_name: "HUNTER×HUNTER", date: "2011-10-02")
 
       expect(match_id([ candidate ], hunter)).to eq(46_298)
     end
 
     it "ignores the accents of the titles" do
-      naruto = build(:anime, title_english: "Naruto: Shippuden", season_year: 2007)
+      naruto = build(:title, title_english: "Naruto: Shippuden", season_year: 2007)
       candidate = series(id: 31_910, name: "Naruto Shippūden", original_name: "ナルト 疾風伝", date: "2007-02-15")
 
       expect(match_id([ candidate ], naruto)).to eq(31_910)
     end
 
     it "ignores the mention of the film in the title" do
-      voice = build(:anime, title_english: "A Silent Voice", title_native: "聲の形", format: :movie, season_year: 2016)
+      voice = build(:title, title_english: "A Silent Voice", title_native: "聲の形", format: :movie, season_year: 2016)
       candidate = film(id: 378_064, title: "A Silent Voice: The Movie", original_title: "映画 聲の形", date: "2016-09-17")
 
       expect(match_id([ candidate ], voice, media_type: :movie)).to eq(378_064)
@@ -128,7 +128,7 @@ RSpec.describe Tmdb::TitleMatcher do
     end
 
     let(:titan_season2) do
-      build(:anime, title_english: "Attack on Titan Season 2", title_romaji: "Shingeki no Kyojin Season 2",
+      build(:title, title_english: "Attack on Titan Season 2", title_romaji: "Shingeki no Kyojin Season 2",
                     title_native: "進撃の巨人 Season２", season_year: 2017)
     end
     let(:titan) { japanese_series(id: 1429, name: "Attack on Titan", original_name: "進撃の巨人", date: "2013-04-07") }
@@ -138,20 +138,20 @@ RSpec.describe Tmdb::TitleMatcher do
     end
 
     it "matches an arc through the start of its title" do
-      arc = build(:anime, title_english: "Demon Slayer: Kimetsu no Yaiba Entertainment District Arc", season_year: 2022)
+      arc = build(:title, title_english: "Demon Slayer: Kimetsu no Yaiba Entertainment District Arc", season_year: 2022)
       demon_slayer = japanese_series(id: 85_937, name: "Demon Slayer: Kimetsu no Yaiba", original_name: "鬼滅の刃", date: "2019-04-06")
 
       expect(match_id([ demon_slayer ], arc)).to eq(85_937)
     end
 
     it "matches through the original title when the english one differs" do
-      other_english = build(:anime, title_english: "Totally Different Season 2", title_native: "進撃の巨人 Season２", season_year: 2017)
+      other_english = build(:title, title_english: "Totally Different Season 2", title_native: "進撃の巨人 Season２", season_year: 2017)
 
       expect(match_id([ titan ], other_english)).to eq(1429)
     end
 
     it "prefers the series that has the very same title" do
-      attack = build(:anime, title_english: "Attack on Titan", season_year: 2013)
+      attack = build(:title, title_english: "Attack on Titan", season_year: 2013)
       shorter = japanese_series(id: 5, name: "Attack", original_name: "Attack", date: "2013-01-01")
       same_title = japanese_series(id: 6, name: "Attack on Titan", original_name: "進撃の巨人", date: "2013-04-07")
 
@@ -161,7 +161,7 @@ RSpec.describe Tmdb::TitleMatcher do
     it "keeps the series whose year is the closest" do
       older = japanese_series(id: 1, date: "2008-04-07")
       closer = japanese_series(id: 2, date: "2013-04-07")
-      later_season = build(:anime, title_english: "Frieren: Beyond Journey's End Season 2", season_year: 2017)
+      later_season = build(:title, title_english: "Frieren: Beyond Journey's End Season 2", season_year: 2017)
 
       expect(match_id([ older, closer ], later_season)).to eq(2)
     end
@@ -187,20 +187,20 @@ RSpec.describe Tmdb::TitleMatcher do
     end
 
     it "ignores a title that is too short to be told apart" do
-      ao_ashi = build(:anime, title_english: "Ao Ashi", season_year: 2022)
+      ao_ashi = build(:title, title_english: "Ao Ashi", season_year: 2022)
       ao = japanese_series(id: 8, name: "Ao", original_name: "Ao", date: "2020-01-01")
 
       expect(match_id([ ao ], ao_ashi)).to be_nil
     end
 
     it "ignores a series with the very same title that is years apart" do
-      same_title = build(:anime, title_english: "Attack on Titan", season_year: 2017)
+      same_title = build(:title, title_english: "Attack on Titan", season_year: 2017)
 
       expect(match_id([ titan ], same_title)).to be_nil
     end
 
     it "does not apply to a film" do
-      returns = build(:anime, title_english: "Spirited Away Returns", format: :movie, season_year: 2003)
+      returns = build(:title, title_english: "Spirited Away Returns", format: :movie, season_year: 2003)
       spirited_away = film(id: 129, title: "Spirited Away", original_title: "千と千尋の神隠し", date: "2001-07-20").merge("origin_country" => [ "JP" ])
 
       expect(match_id([ spirited_away ], returns, media_type: :movie)).to be_nil

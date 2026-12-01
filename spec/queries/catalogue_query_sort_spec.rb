@@ -7,9 +7,9 @@ RSpec.describe CatalogueQuery, "sorting" do
 
   describe "by popularity" do
     before do
-      create(:anime, title_romaji: "Low", popularity: 10)
-      create(:anime, title_romaji: "None", popularity: nil)
-      create(:anime, title_romaji: "High", popularity: 50)
+      create(:title, title_romaji: "Low", popularity: 10)
+      create(:title, title_romaji: "None", popularity: nil)
+      create(:title, title_romaji: "High", popularity: 50)
     end
 
     it "puts the most popular first and the anime without popularity last" do
@@ -27,10 +27,10 @@ RSpec.describe CatalogueQuery, "sorting" do
 
   describe "by score" do
     it "puts the best rated first, the unrated last, and the most popular among equals" do
-      create(:anime, title_romaji: "Fine", average_score: 70, popularity: 5)
-      create(:anime, title_romaji: "Best", average_score: 90, popularity: 1)
-      create(:anime, title_romaji: "Fine and popular", average_score: 70, popularity: 99)
-      create(:anime, title_romaji: "Unrated", average_score: nil, popularity: 500)
+      create(:title, title_romaji: "Fine", average_score: 70, popularity: 5)
+      create(:title, title_romaji: "Best", average_score: 90, popularity: 1)
+      create(:title, title_romaji: "Fine and popular", average_score: 70, popularity: 99)
+      create(:title, title_romaji: "Unrated", average_score: nil, popularity: 500)
 
       expect(titles_for(sort: "score")).to eq([ "Best", "Fine and popular", "Fine", "Unrated" ])
     end
@@ -38,9 +38,9 @@ RSpec.describe CatalogueQuery, "sorting" do
 
   describe "by date" do
     it "puts the most recent first and the undated last" do
-      create(:anime, title_romaji: "Old", start_date: Date.new(2010, 4, 1), popularity: 1)
-      create(:anime, title_romaji: "Undated", start_date: nil, popularity: 2)
-      create(:anime, title_romaji: "New", start_date: Date.new(2024, 10, 5), popularity: 3)
+      create(:title, title_romaji: "Old", start_date: Date.new(2010, 4, 1), popularity: 1)
+      create(:title, title_romaji: "Undated", start_date: nil, popularity: 2)
+      create(:title, title_romaji: "New", start_date: Date.new(2024, 10, 5), popularity: 3)
 
       expect(titles_for(sort: "recent")).to eq(%w[New Old Undated])
     end
@@ -48,9 +48,9 @@ RSpec.describe CatalogueQuery, "sorting" do
 
   describe "by title" do
     it "follows the title that is shown, whatever the case" do
-      create(:anime, title_romaji: "Zebra", title_english: "Apple", popularity: 1)
-      create(:anime, title_romaji: "bravo", title_english: nil, popularity: 2)
-      create(:anime, title_romaji: "Charlie", title_english: "", popularity: 3)
+      create(:title, title_romaji: "Zebra", title_english: "Apple", popularity: 1)
+      create(:title, title_romaji: "bravo", title_english: nil, popularity: 2)
+      create(:title, title_romaji: "Charlie", title_english: "", popularity: 3)
 
       expect(titles_for(sort: "title")).to eq(%w[Zebra bravo Charlie])
     end
@@ -61,16 +61,16 @@ RSpec.describe CatalogueQuery, "sorting" do
     let(:scorer) do
       instance_double(MatchScorer).tap do |double|
         allow(double).to receive(:scores) do |ids|
-          Anime.where(id: ids).to_h { |anime| [ anime.id, scores.fetch(anime.title_romaji) ] }
+          Title.where(id: ids).to_h { |anime| [ anime.id, scores.fetch(anime.title_romaji) ] }
         end
       end
     end
 
     before do
-      create(:anime, title_romaji: "Low", popularity: 100)
-      create(:anime, title_romaji: "Top", popularity: 1)
-      create(:anime, title_romaji: "Tie, less popular", popularity: 10)
-      create(:anime, title_romaji: "Tie, more popular", popularity: 20)
+      create(:title, title_romaji: "Low", popularity: 100)
+      create(:title, title_romaji: "Top", popularity: 1)
+      create(:title, title_romaji: "Tie, less popular", popularity: 10)
+      create(:title, title_romaji: "Tie, more popular", popularity: 20)
     end
 
     it "puts the closest first, and the most popular among equals" do
@@ -116,8 +116,8 @@ RSpec.describe CatalogueQuery, "sorting" do
       profile = TasteProfile.new(genre_weights: {}, tag_weights: { "Time Loop" => 1.0 })
       tag = create(:tag, name: "Time Loop")
       5.times do |index|
-        anime = create(:anime, popularity: 100 - index)
-        create(:anime_tag, anime: anime, tag: tag, rank: 100)
+        anime = create(:title, popularity: 100 - index)
+        create(:anime_tag, title: anime, tag: tag, rank: 100)
       end
       built = Hash.new(0)
       counter = ->(*, payload) { built[payload[:class_name]] += payload[:record_count] }

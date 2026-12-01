@@ -48,7 +48,7 @@ class TasteProfile < ApplicationRecord
 
   def record_swipe(anime, liked:)
     transaction do
-      swipe = swipes.find_or_initialize_by(anime: anime)
+      swipe = swipes.find_or_initialize_by(title: anime)
       swipe.update!(liked: liked)
       refresh_weights!
       swipe
@@ -61,14 +61,14 @@ class TasteProfile < ApplicationRecord
   end
 
   def swiped_anime_ids
-    swipes.pluck(:anime_id)
+    swipes.pluck(:title_id)
   end
 
   # The swipes of a guest profile join this one. For an anime swiped on both sides
   # this profile keeps its own verdict. The guest profile disappears afterwards.
   def absorb(guest_profile)
     transaction do
-      guest_profile.swipes.where.not(anime_id: swiped_anime_ids).update_all(taste_profile_id: id)
+      guest_profile.swipes.where.not(title_id: swiped_anime_ids).update_all(taste_profile_id: id)
       guest_profile.destroy!
       refresh_weights!
     end

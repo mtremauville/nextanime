@@ -8,12 +8,12 @@ RSpec.describe CatalogueStudios do
   let!(:idle) { create(:studio, name: "Idle") }
 
   before do
-    2.times { create(:anime, studios: [ mappa ]) }
-    shared = create(:anime)
-    create(:anime_studio, anime: shared, studio: mappa, main: true)
-    create(:anime_studio, anime: shared, studio: bones)
-    create(:anime, studios: [ bones, madhouse ])
-    create(:anime, studios: [ madhouse, ghibli ])
+    2.times { create(:title, studios: [ mappa ]) }
+    shared = create(:title)
+    create(:anime_studio, title: shared, studio: mappa, main: true)
+    create(:anime_studio, title: shared, studio: bones)
+    create(:title, studios: [ bones, madhouse ])
+    create(:title, studios: [ madhouse, ghibli ])
   end
 
   def options_for(**given)

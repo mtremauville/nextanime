@@ -5,7 +5,7 @@ RSpec.describe Molecules::SwipeCardComponent, type: :component do
 
   let(:anime) do
     create(
-      :anime,
+      :title,
       title_romaji: "Jujutsu Kaisen",
       title_english: "Jujutsu Kaisen",
       cover_image_url: "https://img.test/jjk.jpg",
@@ -16,7 +16,7 @@ RSpec.describe Molecules::SwipeCardComponent, type: :component do
   end
 
   before do
-    create(:anime_studio, anime: anime, studio: create(:studio, name: "MAPPA"), main: true)
+    create(:anime_studio, title: anime, studio: create(:studio, name: "MAPPA"), main: true)
   end
 
   it "renders the title" do

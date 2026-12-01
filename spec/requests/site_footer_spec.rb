@@ -11,7 +11,7 @@ RSpec.describe "The site footer", type: :request do
   end
 
   it "credits them on the page of an anime" do
-    get anime_path(create(:anime))
+    get title_path(create(:title))
 
     expect(document).to have_css("footer.na-site-footer", text: notice)
   end

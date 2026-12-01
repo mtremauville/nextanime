@@ -19,7 +19,7 @@ class SwipesController < ApplicationController
   end
 
   def create
-    anime = Anime.find(swipe_params[:anime_id])
+    anime = Title.find(swipe_params[:title_id])
     current_taste_profile.record_swipe(anime, liked: liked_param)
 
     respond_to do |format|
@@ -31,7 +31,7 @@ class SwipesController < ApplicationController
   private
 
   def swipe_params
-    params.permit(:anime_id, :liked, :position, :total)
+    params.permit(:title_id, :liked, :position, :total)
   end
 
   def liked_param

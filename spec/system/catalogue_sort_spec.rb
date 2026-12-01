@@ -2,8 +2,8 @@ require "rails_helper"
 
 RSpec.describe "Sorting the catalogue", type: :system, js: true do
   before do
-    create(:anime, title_romaji: "Popular but average", popularity: 100, average_score: 50, format: :tv)
-    create(:anime, title_romaji: "Rare but loved", popularity: 10, average_score: 90, format: :tv)
+    create(:title, title_romaji: "Popular but average", popularity: 100, average_score: 50, format: :tv)
+    create(:title, title_romaji: "Rare but loved", popularity: 10, average_score: 90, format: :tv)
   end
 
   def titles

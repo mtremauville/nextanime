@@ -5,7 +5,7 @@ RSpec.describe UserDataExport do
 
   let(:user) { create(:user, username: "mika", country: "FR") }
 
-  def anime_summary(anime)
+  def title_summary(anime)
     { anilist_id: anime.anilist_id, title: anime.display_title }
   end
 
@@ -52,15 +52,15 @@ RSpec.describe UserDataExport do
 
     context "when the user swiped" do
       let(:profile) { create(:taste_profile, :with_user, user: user) }
-      let(:liked_anime) { create(:anime) }
-      let(:passed_anime) { create(:anime) }
-      let!(:like) { create(:swipe, taste_profile: profile, anime: liked_anime) }
-      let!(:pass) { create(:swipe, :passed, taste_profile: profile, anime: passed_anime) }
+      let(:liked_anime) { create(:title) }
+      let(:passed_anime) { create(:title) }
+      let!(:like) { create(:swipe, taste_profile: profile, title: liked_anime) }
+      let!(:pass) { create(:swipe, :passed, taste_profile: profile, title: passed_anime) }
 
       it "lists every swipe with its anime and its verdict, oldest first" do
         expect(export[:swipes]).to eq([
-          { anime: anime_summary(liked_anime), liked: true, swiped_at: like.created_at.iso8601 },
-          { anime: anime_summary(passed_anime), liked: false, swiped_at: pass.created_at.iso8601 }
+          { anime: title_summary(liked_anime), liked: true, swiped_at: like.created_at.iso8601 },
+          { anime: title_summary(passed_anime), liked: false, swiped_at: pass.created_at.iso8601 }
         ])
       end
 
@@ -78,12 +78,12 @@ RSpec.describe UserDataExport do
     end
 
     context "when the user follows anime" do
-      let(:anime) { create(:anime) }
-      let!(:entry) { create(:watchlist_entry, user: user, anime: anime, status: :watching, progress: 3) }
+      let(:anime) { create(:title) }
+      let!(:entry) { create(:watchlist_entry, user: user, title: anime, status: :watching, progress: 3) }
 
       it "lists every entry with its anime, its status and its progress" do
         expect(export[:watchlist]).to eq([
-          { anime: anime_summary(anime), status: "watching", progress: 3, added_at: entry.created_at.iso8601 }
+          { anime: title_summary(anime), status: "watching", progress: 3, added_at: entry.created_at.iso8601 }
         ])
       end
 

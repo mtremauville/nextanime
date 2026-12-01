@@ -13,7 +13,7 @@
     <% animes.each_with_index do |anime, index| %>
       <%= tag.div class: "na-swipe-deck__slot",
                   hidden: index.positive?,
-                  data: { swipe_deck_target: "slot", anime_id: anime.id } do %>
+                  data: { swipe_deck_target: "slot", title_id: anime.id } do %>
         <%= render Molecules::SwipeCardComponent.new(anime: anime) %>
       <% end %>
     <% end %>

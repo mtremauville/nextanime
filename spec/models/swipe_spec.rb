@@ -11,19 +11,19 @@ RSpec.describe Swipe, type: :model do
 
   describe "associations" do
     it { is_expected.to belong_to(:taste_profile).required }
-    it { is_expected.to belong_to(:anime).required }
+    it { is_expected.to belong_to(:title).required }
   end
 
   describe "columns" do
     it { is_expected.to have_db_column(:liked).of_type(:boolean).with_options(null: false) }
-    it { is_expected.to have_db_index([ :taste_profile_id, :anime_id ]).unique }
-    it { is_expected.to have_db_index(:anime_id) }
+    it { is_expected.to have_db_index([ :taste_profile_id, :title_id ]).unique }
+    it { is_expected.to have_db_index(:title_id) }
   end
 
   describe "validations" do
     subject { create(:swipe) }
 
-    it { is_expected.to validate_uniqueness_of(:anime_id).scoped_to(:taste_profile_id) }
+    it { is_expected.to validate_uniqueness_of(:title_id).scoped_to(:taste_profile_id) }
     it "is invalid without a choice" do
       swipe = build(:swipe, liked: nil)
 

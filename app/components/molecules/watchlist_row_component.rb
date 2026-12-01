@@ -15,11 +15,13 @@ module Molecules
 
     attr_reader :entry
 
-    delegate :anime, :percent, to: :entry
+    delegate :percent, to: :entry
+
+    def anime = entry.title
 
     def title = anime.display_title
 
-    def meta = AnimeSummary.new(anime).line
+    def meta = TitleSummary.new(anime).line
 
     def status_tone = STATUS_TONES.fetch(entry.status)
 

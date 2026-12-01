@@ -6,7 +6,7 @@ RSpec.describe "Navigation routing", type: :routing do
   end
 
   it "routes /catalogue to the catalogue" do
-    expect(get: "/catalogue").to route_to("animes#index")
+    expect(get: "/catalogue").to route_to("titles#index")
   end
 
   it "routes /recos to the recommendations" do

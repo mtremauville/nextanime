@@ -89,7 +89,7 @@ RSpec.describe "Rate limiting", type: :request do
 
   describe "swipes" do
     it "blocks the 101st swipe of the same address within a minute" do
-      101.times { post swipes_path, params: { anime_id: 0, liked: true }, headers: { "REMOTE_ADDR" => "10.0.0.1" } }
+      101.times { post swipes_path, params: { title_id: 0, liked: true }, headers: { "REMOTE_ADDR" => "10.0.0.1" } }
 
       expect(response).to have_http_status(:too_many_requests)
     end

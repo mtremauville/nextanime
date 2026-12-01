@@ -1,6 +1,6 @@
 FactoryBot.define do
   factory :tmdb_match do
-    anime
+    title
     tmdb_id { 209_867 }
     media_type { :tv }
     checked_at { Time.current }

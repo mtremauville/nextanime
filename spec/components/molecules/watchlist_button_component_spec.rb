@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Molecules::WatchlistButtonComponent, type: :component do
-  let(:anime) { create(:anime) }
+  let(:anime) { create(:title) }
   let(:member) { create(:user) }
   let(:routes) { Rails.application.routes.url_helpers }
 
@@ -13,7 +13,7 @@ RSpec.describe Molecules::WatchlistButtonComponent, type: :component do
     before { render_button(member: member) }
 
     it "posts to the watchlist from a form" do
-      expect(page).to have_css("form[method='post'][action='#{routes.anime_watchlist_entry_path(anime)}']")
+      expect(page).to have_css("form[method='post'][action='#{routes.title_watchlist_entry_path(anime)}']")
     end
 
     it "offers the addition with a primary button" do
@@ -22,7 +22,7 @@ RSpec.describe Molecules::WatchlistButtonComponent, type: :component do
   end
 
   context "with a member who already has the anime" do
-    before { render_button(member: member, entry: create(:watchlist_entry, user: member, anime: anime)) }
+    before { render_button(member: member, entry: create(:watchlist_entry, user: member, title: anime)) }
 
     it "says the anime is in the list and leads to the watchlist" do
       expect(page).to have_link("Dans ma watchlist", href: routes.watchlist_path)

@@ -42,11 +42,11 @@ module Organisms
 
     def platform_options = platforms.map { |platform| [ platform.id, platform.name, (platform.count unless sheet?) ] }
 
-    def format_options = named("animes.formats", CatalogueFilters::FORMATS)
+    def format_options = named("titles.formats", CatalogueFilters::FORMATS)
 
     def status_options = named("catalogue.filters.statuses", CatalogueFilters::STATUSES)
 
-    def season_options = named("animes.seasons", CatalogueFilters::SEASONS)
+    def season_options = named("titles.seasons", CatalogueFilters::SEASONS)
 
     def named(scope, keys) = keys.map { |key| [ key, I18n.t("#{scope}.#{key}") ] }
 

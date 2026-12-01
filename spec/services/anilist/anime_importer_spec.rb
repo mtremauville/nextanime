@@ -14,7 +14,7 @@ RSpec.describe Anilist::AnimeImporter do
       subject(:anime) { importer.import(bebop) }
 
       it "creates the anime" do
-        expect { anime }.to change(Anime, :count).by(1)
+        expect { anime }.to change(Title, :count).by(1)
       end
 
       it "returns the saved anime with its AniList id" do
@@ -197,14 +197,14 @@ RSpec.describe Anilist::AnimeImporter do
 
       it "does not duplicate the anime nor its links" do
         expect { importer.import(bebop) }.not_to change {
-          [ Anime.count, AnimeGenre.count, AnimeTag.count, AnimeStudio.count ]
+          [ Title.count, TitleGenre.count, AnimeTag.count, AnimeStudio.count ]
         }
       end
 
       it "updates the attributes" do
         importer.import(bebop.merge("popularity" => 310_000, "title" => bebop["title"].merge("english" => "Bebop")))
 
-        expect(Anime.find_by(anilist_id: 1)).to have_attributes(popularity: 310_000, title_english: "Bebop")
+        expect(Title.find_by(anilist_id: 1)).to have_attributes(popularity: 310_000, title_english: "Bebop")
       end
 
       it "drops the genres that AniList removed" do
@@ -230,7 +230,7 @@ RSpec.describe Anilist::AnimeImporter do
         broken_tag = { "id" => 101, "name" => "Space", "category" => nil, "rank" => 150, "isAdult" => false }
 
         expect { importer.import(bebop.merge("tags" => [ broken_tag ])) }.to raise_error(ActiveRecord::RecordInvalid)
-        expect([ Anime.count, Genre.count, Tag.count ]).to eq([ 0, 0, 0 ])
+        expect([ Title.count, Genre.count, Tag.count ]).to eq([ 0, 0, 0 ])
       end
 
       it "refuses a format that AniList may have added later" do

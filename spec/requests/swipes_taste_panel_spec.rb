@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Taste profile panel on the swipe page", type: :request do
   let(:page) { Capybara.string(response.body) }
 
-  before { create(:anime, cover_image_url: "https://img.test/cover.jpg") }
+  before { create(:title, cover_image_url: "https://img.test/cover.jpg") }
 
   context "as a visitor" do
     before { get discover_path }

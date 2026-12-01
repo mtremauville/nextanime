@@ -1,7 +1,7 @@
 FactoryBot.define do
   factory :swipe do
     taste_profile
-    anime
+    title
     liked { true }
 
     trait :passed do

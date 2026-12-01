@@ -5,7 +5,7 @@ class SyncAiringAnimeJob < ApplicationJob
   PAUSE_BETWEEN_BATCHES = 2.seconds
 
   def perform
-    Anime.to_sync.pluck(:anilist_id).each_slice(BATCH_SIZE).with_index do |anilist_ids, index|
+    Title.to_sync.pluck(:anilist_id).each_slice(BATCH_SIZE).with_index do |anilist_ids, index|
       SyncAnimeBatchJob.set(wait: PAUSE_BETWEEN_BATCHES * index).perform_later(anilist_ids)
     end
   end

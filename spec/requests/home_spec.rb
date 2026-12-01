@@ -76,8 +76,8 @@ RSpec.describe "Home", type: :request do
 
     context "for a visitor, with the anime of the page in the database" do
       before do
-        create(:anime, anilist_id: 437, cover_image_url: "https://img.test/perfect-blue.jpg")
-        create(:anime, anilist_id: 1535, cover_image_url: "https://img.test/death-note.jpg")
+        create(:title, anilist_id: 437, cover_image_url: "https://img.test/perfect-blue.jpg")
+        create(:title, anilist_id: 1535, cover_image_url: "https://img.test/death-note.jpg")
         get root_path
       end
 

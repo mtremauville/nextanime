@@ -3,12 +3,12 @@ require "rails_helper"
 RSpec.describe "The watchlist in the catalogue", type: :request do
   let(:document) { Capybara.string(response.body) }
   let(:member) { create(:user) }
-  let!(:monster) { create(:anime, title_romaji: "Monster", title_english: nil, popularity: 20) }
-  let!(:pluto) { create(:anime, title_romaji: "Pluto", title_english: nil, popularity: 10) }
+  let!(:monster) { create(:title, title_romaji: "Monster", title_english: nil, popularity: 20) }
+  let!(:pluto) { create(:title, title_romaji: "Pluto", title_english: nil, popularity: 10) }
 
   before do
     sign_in member
-    create(:watchlist_entry, user: member, anime: monster)
+    create(:watchlist_entry, user: member, title: monster)
   end
 
   it "marks the anime that are in the watchlist of the member" do
@@ -24,7 +24,7 @@ RSpec.describe "The watchlist in the catalogue", type: :request do
   end
 
   it "does not mark an anime that is in the watchlist of someone else" do
-    create(:watchlist_entry, user: create(:user), anime: pluto)
+    create(:watchlist_entry, user: create(:user), title: pluto)
 
     get catalogue_path
 

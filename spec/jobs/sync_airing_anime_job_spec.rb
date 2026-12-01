@@ -6,8 +6,8 @@ RSpec.describe SyncAiringAnimeJob, type: :job do
 
   describe "#perform" do
     it "enqueues the airing and the upcoming anime in one batch" do
-      airing = create(:anime, airing_status: :releasing)
-      upcoming = create(:anime, airing_status: :not_yet_released)
+      airing = create(:title, airing_status: :releasing)
+      upcoming = create(:title, airing_status: :not_yet_released)
 
       expect { described_class.perform_now }
         .to have_enqueued_job(SyncAnimeBatchJob)
@@ -15,13 +15,13 @@ RSpec.describe SyncAiringAnimeJob, type: :job do
     end
 
     it "ignores the anime that are over" do
-      create(:anime, airing_status: :finished)
+      create(:title, airing_status: :finished)
 
       expect { described_class.perform_now }.not_to have_enqueued_job(SyncAnimeBatchJob)
     end
 
     it "splits the anime in batches of 50, one pause apart" do
-      create_list(:anime, 51, airing_status: :releasing)
+      create_list(:title, 51, airing_status: :releasing)
 
       freeze_time do
         described_class.perform_now

@@ -1,4 +1,4 @@
-class Anime < ApplicationRecord
+class Title < ApplicationRecord
   enum :format, {
     tv: "TV",
     tv_short: "TV_SHORT",
@@ -28,8 +28,8 @@ class Anime < ApplicationRecord
   scope :to_sync, -> { where(airing_status: SYNCED_STATUSES).order(arel_table[:synced_at].asc.nulls_first) }
   scope :most_popular, ->(count) { order(arel_table[:popularity].desc.nulls_last).limit(count) }
 
-  has_many :anime_genres, dependent: :destroy
-  has_many :genres, through: :anime_genres
+  has_many :title_genres, dependent: :destroy
+  has_many :genres, through: :title_genres
   has_many :anime_tags, dependent: :destroy
   has_many :tags, through: :anime_tags
   has_many :anime_studios, dependent: :destroy

@@ -30,7 +30,7 @@ RSpec.describe SyncAnimeBatchJob, type: :job do
 
     it "refreshes the anime it already knows" do
       first = media.first
-      anime = create(:anime, anilist_id: first.fetch("id"), title_romaji: "Outdated title", synced_at: 3.days.ago)
+      anime = create(:title, anilist_id: first.fetch("id"), title_romaji: "Outdated title", synced_at: 3.days.ago)
 
       freeze_time do
         described_class.perform_now(anilist_ids)
@@ -48,7 +48,7 @@ RSpec.describe SyncAnimeBatchJob, type: :job do
       end
 
       it "skips it and refreshes the others" do
-        expect { described_class.perform_now(anilist_ids) }.to change(Anime, :count).by(1)
+        expect { described_class.perform_now(anilist_ids) }.to change(Title, :count).by(1)
       end
 
       it "tells which anime was skipped" do

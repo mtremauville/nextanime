@@ -7,21 +7,21 @@ RSpec.describe WatchlistEntry, type: :model do
 
   describe "associations" do
     it { is_expected.to belong_to(:user).required }
-    it { is_expected.to belong_to(:anime).required }
+    it { is_expected.to belong_to(:title).required }
   end
 
   describe "columns" do
     it { is_expected.to have_db_column(:status).of_type(:integer).with_options(null: false, default: "plan_to_watch") }
     it { is_expected.to have_db_column(:progress).of_type(:integer).with_options(null: false, default: 0) }
-    it { is_expected.to have_db_index([ :user_id, :anime_id ]).unique }
+    it { is_expected.to have_db_index([ :user_id, :title_id ]).unique }
     it { is_expected.to have_db_index([ :user_id, :status ]) }
-    it { is_expected.to have_db_index(:anime_id) }
+    it { is_expected.to have_db_index(:title_id) }
   end
 
   describe "validations" do
     subject { create(:watchlist_entry) }
 
-    it { is_expected.to validate_uniqueness_of(:anime_id).scoped_to(:user_id) }
+    it { is_expected.to validate_uniqueness_of(:title_id).scoped_to(:user_id) }
     it { is_expected.to validate_numericality_of(:progress).only_integer.is_greater_than_or_equal_to(0) }
   end
 
@@ -50,7 +50,7 @@ RSpec.describe WatchlistEntry, type: :model do
 
   describe "#total_episodes" do
     it "is the episode count of the anime" do
-      entry = build(:watchlist_entry, anime: build(:anime, episodes: 28))
+      entry = build(:watchlist_entry, title: build(:title, episodes: 28))
 
       expect(entry.total_episodes).to eq(28)
     end
@@ -58,7 +58,7 @@ RSpec.describe WatchlistEntry, type: :model do
 
   describe "#percent" do
     def entry_with(progress:, episodes:)
-      build(:watchlist_entry, progress: progress, anime: build(:anime, episodes: episodes))
+      build(:watchlist_entry, progress: progress, title: build(:title, episodes: episodes))
     end
 
     it "is the share of episodes watched" do
@@ -80,7 +80,7 @@ RSpec.describe WatchlistEntry, type: :model do
 
   describe "moving the progress" do
     def entry_at(progress:, episodes: 12, status: "watching")
-      create(:watchlist_entry, status: status, progress: progress, anime: create(:anime, episodes: episodes))
+      create(:watchlist_entry, status: status, progress: progress, title: create(:title, episodes: episodes))
     end
 
     describe "#fully_watched?" do

@@ -5,7 +5,7 @@ RSpec.describe "Side gutters on a phone", type: :system, js: true do
 
   # The mobile mockups keep 16 px between the screen edge and the content.
   let(:gutter) { 16 }
-  let(:anime) { create(:anime) }
+  let(:anime) { create(:title) }
 
   before { page.current_window.resize_to(393, 852) }
 
@@ -16,17 +16,17 @@ RSpec.describe "Side gutters on a phone", type: :system, js: true do
   end
 
   it "keeps the gutter on the title of an anime page" do
-    visit anime_path(anime)
+    visit title_path(anime)
     expect(page).to have_css("main h1")
 
     expect(left_edge_of('document.querySelector("main h1")')).to eq(gutter)
   end
 
   it "keeps the gutter on the 'Où regarder' block of an anime page" do
-    create(:tmdb_match, anime: anime)
+    create(:tmdb_match, title: anime)
     crunchyroll = create(:streaming_platform, name: "Crunchyroll", slug: "crunchyroll")
-    create(:streaming_availability, anime: anime, streaming_platform: crunchyroll, offer_type: :flatrate, country_code: "FR")
-    visit anime_path(anime)
+    create(:streaming_availability, title: anime, streaming_platform: crunchyroll, offer_type: :flatrate, country_code: "FR")
+    visit title_path(anime)
     expect(page).to have_css("main h2", text: "Où regarder")
 
     expect(left_edge_of('document.querySelector(".na-where-to-watch")')).to eq(gutter)

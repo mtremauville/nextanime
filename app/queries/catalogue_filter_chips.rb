@@ -14,7 +14,7 @@ class CatalogueFilterChips
     listed_chips(:genre_ids, genres) +
       listed_chips(:studio_ids, studios) +
       listed_chips(:platform_ids, platforms) +
-      named_chips(:formats, "animes.formats") +
+      named_chips(:formats, "titles.formats") +
       season_chips +
       years_chips +
       named_chips(:statuses, "catalogue.filters.statuses")
@@ -41,7 +41,7 @@ class CatalogueFilterChips
   def season_chips
     return [] unless filters.season
 
-    [ chip(I18n.t("animes.seasons.#{filters.season}"), :season) ]
+    [ chip(I18n.t("titles.seasons.#{filters.season}"), :season) ]
   end
 
   def years_chips

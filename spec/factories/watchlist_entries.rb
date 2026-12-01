@@ -1,7 +1,7 @@
 FactoryBot.define do
   factory :watchlist_entry do
     user
-    anime
+    title
     status { :plan_to_watch }
     progress { 0 }
 

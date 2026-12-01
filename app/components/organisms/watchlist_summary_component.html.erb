@@ -10,7 +10,7 @@
     <section class="na-watch-summary__card na-watch-summary__card--resume">
       <p class="na-eyebrow na-watch-summary__eyebrow"><%= I18n.t("watchlist_entries.summary.resume_title") %></p>
       <p class="na-watch-summary__text"><%= resume_prefix %> <strong><%= resume_anime.display_title %></strong>.</p>
-      <%= render(Atoms::ButtonComponent.new(href: anime_path(resume_anime))) { I18n.t("watchlist_entries.summary.resume_link") } %>
+      <%= render(Atoms::ButtonComponent.new(href: title_path(resume_anime))) { I18n.t("watchlist_entries.summary.resume_link") } %>
     </section>
   <% end %>
 </aside>

@@ -1,7 +1,7 @@
 FactoryBot.define do
-  factory :anime do
+  factory :title do
     sequence(:anilist_id) { |number| number }
-    sequence(:title_romaji) { |number| "Anime #{number}" }
+    sequence(:title_romaji) { |number| "Title #{number}" }
     format { :tv }
     airing_status { :finished }
     episodes { 12 }

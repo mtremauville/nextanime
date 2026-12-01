@@ -1,6 +1,6 @@
 FactoryBot.define do
-  factory :anime_genre do
-    anime
+  factory :title_genre do
+    title
     genre
   end
 end

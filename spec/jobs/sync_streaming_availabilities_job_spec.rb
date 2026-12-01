@@ -6,7 +6,7 @@ RSpec.describe SyncStreamingAvailabilitiesJob, type: :job do
 
   describe "#perform" do
     it "enqueues the whole catalogue in one batch" do
-      animes = create_list(:anime, 3)
+      animes = create_list(:title, 3)
 
       expect { described_class.perform_now }
         .to have_enqueued_job(SyncStreamingAvailabilitiesBatchJob)
@@ -18,7 +18,7 @@ RSpec.describe SyncStreamingAvailabilitiesJob, type: :job do
     end
 
     it "splits the anime in batches of 25, one pause apart" do
-      create_list(:anime, 26)
+      create_list(:title, 26)
 
       freeze_time do
         described_class.perform_now

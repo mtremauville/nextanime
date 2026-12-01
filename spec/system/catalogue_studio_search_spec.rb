@@ -5,7 +5,7 @@ RSpec.describe "Searching the studios of the catalogue filters", type: :system, 
 
   before do
     [ "Madhouse", "Bones", "Kyoto Animation", "Éclair" ].each do |name|
-      create(:anime, title_romaji: "#{name} show", studios: [ create(:studio, name: name) ])
+      create(:title, title_romaji: "#{name} show", studios: [ create(:studio, name: name) ])
     end
   end
 

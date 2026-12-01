@@ -6,8 +6,8 @@ RSpec.describe Organisms::WhereToWatchComponent, type: :component do
   let(:tmdb_page) { "https://www.themoviedb.org/tv/1/watch?locale=FR" }
   let(:entries) do
     [
-      AnimeWhereToWatch::Entry.new(platform: crunchyroll, offer_types: %w[flatrate], url: "https://www.crunchyroll.com/series/ABC"),
-      AnimeWhereToWatch::Entry.new(platform: netflix, offer_types: %w[ads], url: nil)
+      TitleWhereToWatch::Entry.new(platform: crunchyroll, offer_types: %w[flatrate], url: "https://www.crunchyroll.com/series/ABC"),
+      TitleWhereToWatch::Entry.new(platform: netflix, offer_types: %w[ads], url: nil)
     ]
   end
 

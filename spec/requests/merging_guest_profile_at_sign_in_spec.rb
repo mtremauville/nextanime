@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Merging the guest profile at sign in", type: :request do
-  let(:anime) { create(:anime) }
+  let(:anime) { create(:title) }
   let(:password) { "a-long-password-123" }
   let!(:account) { create(:user, password: password, password_confirmation: password) }
 
@@ -10,7 +10,7 @@ RSpec.describe "Merging the guest profile at sign in", type: :request do
   end
 
   context "when the visitor swiped before signing in" do
-    before { post swipes_path, params: { anime_id: anime.id, liked: true } }
+    before { post swipes_path, params: { title_id: anime.id, liked: true } }
 
     it "gives the swipes to an account that has no profile yet" do
       sign_in_through_the_form
@@ -19,7 +19,7 @@ RSpec.describe "Merging the guest profile at sign in", type: :request do
     end
 
     it "adds the swipes to the profile the account already has" do
-      known_anime = create(:anime)
+      known_anime = create(:title)
       create(:taste_profile, :with_user, user: account).record_swipe(known_anime, liked: false)
 
       sign_in_through_the_form
@@ -28,15 +28,15 @@ RSpec.describe "Merging the guest profile at sign in", type: :request do
     end
 
     it "keeps the verdict of the account for an anime swiped on both sides" do
-      new_anime = create(:anime)
-      post swipes_path, params: { anime_id: new_anime.id, liked: true }
+      new_anime = create(:title)
+      post swipes_path, params: { title_id: new_anime.id, liked: true }
       create(:taste_profile, :with_user, user: account).record_swipe(anime, liked: false)
 
       sign_in_through_the_form
 
       swipes = account.reload.taste_profile.swipes
-      expect(swipes.find_by(anime: anime)).not_to be_liked
-      expect(swipes.find_by(anime: new_anime)).to be_liked
+      expect(swipes.find_by(title: anime)).not_to be_liked
+      expect(swipes.find_by(title: new_anime)).to be_liked
     end
 
     it "forgets the guest cookie once the swipes are merged" do

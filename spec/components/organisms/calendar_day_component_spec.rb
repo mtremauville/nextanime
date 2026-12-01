@@ -12,7 +12,7 @@ RSpec.describe Organisms::CalendarDayComponent, type: :component do
   end
 
   def anime_airing(title, hour)
-    create(:anime, title_romaji: title, title_english: nil, next_episode: 1,
+    create(:title, title_romaji: title, title_english: nil, next_episode: 1,
                    next_airing_at: Time.zone.local(2026, 10, 24, hour, 0))
   end
 

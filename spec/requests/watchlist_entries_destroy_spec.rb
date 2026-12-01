@@ -13,7 +13,7 @@ RSpec.describe "Removing an entry from the watchlist", type: :request do
     end
 
     it "keeps the anime and the member" do
-      expect { delete watchlist_entry_path(entry) }.not_to change { [ Anime.count, User.count ] }
+      expect { delete watchlist_entry_path(entry) }.not_to change { [ Title.count, User.count ] }
     end
 
     it "goes back to the watchlist" do
@@ -57,8 +57,8 @@ RSpec.describe "Removing an entry from the watchlist", type: :request do
   describe "the confirmation" do
     it "tells which anime was removed" do
       sign_in member
-      frieren = create(:anime, title_romaji: "Sousou no Frieren", title_english: "Frieren")
-      titled = create(:watchlist_entry, user: member, anime: frieren)
+      frieren = create(:title, title_romaji: "Sousou no Frieren", title_english: "Frieren")
+      titled = create(:watchlist_entry, user: member, title: frieren)
 
       delete watchlist_entry_path(titled)
 

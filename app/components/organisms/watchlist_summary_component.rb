@@ -13,7 +13,7 @@ module Organisms
 
     attr_reader :global_percent, :resume_entry
 
-    def resume_anime = resume_entry.anime
+    def resume_anime = resume_entry.title
 
     def resume_prefix = I18n.t("watchlist_entries.summary.resume_prefix", episode: resume_entry.progress + 1)
   end

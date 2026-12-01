@@ -8,7 +8,7 @@ class SyncStreamingAvailabilitiesBatchJob < ApplicationJob
   TRANSIENT_ERRORS = [ Tmdb::ConnectionError, Tmdb::RateLimitedError ].freeze
 
   def perform(anime_ids, attempt = 1)
-    report = Tmdb::AvailabilitySync.new.call(Anime.where(id: anime_ids))
+    report = Tmdb::AvailabilitySync.new.call(Title.where(id: anime_ids))
     Rails.logger.info("#{self.class.name}: #{report}")
 
     transient, definitive = report.failed.partition { |failure| transient?(failure) }

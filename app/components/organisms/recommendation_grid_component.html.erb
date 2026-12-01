@@ -1,17 +1,17 @@
 <ul class="na-reco-grid">
   <% recommendations.each do |recommendation| %>
-    <% anime = recommendation.anime %>
+    <% anime = recommendation.title %>
     <% summary = summary_for(anime) %>
     <li class="na-reco-grid__item" data-role="recommendation">
       <%= render Molecules::PosterCardComponent.new(
             title: anime.display_title,
-            href: anime_path(anime),
+            href: title_path(anime),
             meta: summary.line,
             tags: summary.genre_labels,
             match: recommendation.match_percentage,
             image_url: anime.cover_image_url,
             reason: explainer&.call(anime),
-            platforms: platforms_by_anime.fetch(anime.id, [])
+            platforms: platforms_by_title.fetch(anime.id, [])
           ) %>
     </li>
   <% end %>

@@ -15,7 +15,7 @@ module Organisms
 
     def confirm_url = watchlist_entry_path(entry, status: status)
 
-    def anime_title = entry.anime.display_title
+    def anime_title = entry.title.display_title
 
     def title = translate(:title, title: anime_title)
 

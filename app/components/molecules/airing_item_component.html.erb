@@ -8,7 +8,7 @@
     <% if in_watchlist %>
       <p class="na-airing__watchlist"><%= watchlist_label %></p>
     <% end %>
-    <%= link_to title, anime_path(anime), class: "na-airing__title" %>
+    <%= link_to title, title_path(anime), class: "na-airing__title" %>
     <p class="na-airing__episode"><%= episode_label %></p>
   </div>
   <time class="na-airing__time" datetime="<%= airing_time.iso8601 %>"><%= clock %></time>

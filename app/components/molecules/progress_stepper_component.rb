@@ -14,7 +14,7 @@ module Molecules
 
     def path = watchlist_entry_path(entry, status: status)
 
-    def label_for(move) = I18n.t("watchlist_entries.stepper.#{move}", title: entry.anime.display_title)
+    def label_for(move) = I18n.t("watchlist_entries.stepper.#{move}", title: entry.title.display_title)
 
     def rewind_disabled? = entry.progress.zero?
 

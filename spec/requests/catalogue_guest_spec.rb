@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Catalogue seen by a visitor", type: :request do
-  let!(:anime) { create(:anime, title_romaji: "Perfect Blue") }
+  let!(:anime) { create(:title, title_romaji: "Perfect Blue") }
 
   def page = Capybara.string(response.body)
 
@@ -14,11 +14,11 @@ RSpec.describe "Catalogue seen by a visitor", type: :request do
   it "links each card to the page of its anime" do
     get catalogue_path
 
-    expect(page).to have_link("Perfect Blue", href: anime_path(anime))
+    expect(page).to have_link("Perfect Blue", href: title_path(anime))
   end
 
   it "opens the page of an anime to a visitor" do
-    get anime_path(anime)
+    get title_path(anime)
 
     expect(response).to have_http_status(:ok)
   end

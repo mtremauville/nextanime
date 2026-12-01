@@ -2,9 +2,9 @@ require "rails_helper"
 
 RSpec.describe "Filtering the catalogue", type: :system, js: true do
   before do
-    create(:anime, title_romaji: "Series one", format: :tv)
-    create(:anime, title_romaji: "Series two", format: :tv)
-    create(:anime, title_romaji: "A film", format: :movie)
+    create(:title, title_romaji: "Series one", format: :tv)
+    create(:title, title_romaji: "Series two", format: :tv)
+    create(:title, title_romaji: "A film", format: :movie)
   end
 
   def titles
@@ -35,7 +35,7 @@ RSpec.describe "Filtering the catalogue", type: :system, js: true do
     end
 
     it "keeps the filters from page to page" do
-      create_list(:anime, 12, format: :tv)
+      create_list(:title, 12, format: :tv)
 
       visit catalogue_path(formats: %w[tv])
       find("a[rel='next']").click
@@ -55,8 +55,8 @@ RSpec.describe "Filtering the catalogue", type: :system, js: true do
     end
 
     it "applies the first year as soon as the field is left" do
-      create(:anime, title_romaji: "Old", season_year: 1990)
-      create(:anime, title_romaji: "New", season_year: 2010)
+      create(:title, title_romaji: "Old", season_year: 1990)
+      create(:title, title_romaji: "New", season_year: 2010)
       visit catalogue_path
 
       fill_in "Année minimale", with: "2000"

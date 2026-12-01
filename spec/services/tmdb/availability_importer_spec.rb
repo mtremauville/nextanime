@@ -6,8 +6,8 @@ RSpec.describe Tmdb::AvailabilityImporter do
   let(:client) { instance_double(Tmdb::Client, watch_providers: providers) }
   let(:linker) { instance_double(Tmdb::AnimeLinker) }
   let(:providers) { JSON.parse(file_fixture("tmdb/watch_providers.json").read).fetch("results") }
-  let(:anime) { create(:anime) }
-  let(:tmdb_match) { create(:tmdb_match, anime: anime, tmdb_id: 209_867, media_type: :tv) }
+  let(:anime) { create(:title) }
+  let(:tmdb_match) { create(:tmdb_match, title: anime, tmdb_id: 209_867, media_type: :tv) }
 
   before { allow(linker).to receive(:link).with(anime).and_return(tmdb_match) }
 
@@ -110,7 +110,7 @@ RSpec.describe Tmdb::AvailabilityImporter do
     end
 
     context "when no TMDB title was found for the anime" do
-      let(:tmdb_match) { create(:tmdb_match, :unmatched, anime: anime) }
+      let(:tmdb_match) { create(:tmdb_match, :unmatched, title: anime) }
 
       it "does not ask TMDB for any provider" do
         importer.import(anime)

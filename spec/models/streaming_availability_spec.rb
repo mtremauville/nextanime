@@ -8,14 +8,14 @@ RSpec.describe StreamingAvailability, type: :model do
   end
 
   describe "associations" do
-    it { is_expected.to belong_to(:anime) }
+    it { is_expected.to belong_to(:title) }
     it { is_expected.to belong_to(:streaming_platform) }
   end
 
   describe "columns" do
     it { is_expected.to have_db_column(:country_code).of_type(:string).with_options(null: false) }
     it { is_expected.to have_db_column(:offer_type).of_type(:string).with_options(null: false) }
-    it { is_expected.to have_db_index(%i[anime_id streaming_platform_id country_code offer_type]).unique(true) }
+    it { is_expected.to have_db_index(%i[title_id streaming_platform_id country_code offer_type]).unique(true) }
     it { is_expected.to have_db_index(%i[streaming_platform_id country_code]) }
   end
 
@@ -43,19 +43,19 @@ RSpec.describe StreamingAvailability, type: :model do
       let(:stored) { create(:streaming_availability) }
 
       it "rejects it again" do
-        duplicate = build(:streaming_availability, anime: stored.anime, streaming_platform: stored.streaming_platform)
+        duplicate = build(:streaming_availability, title: stored.title, streaming_platform: stored.streaming_platform)
 
         expect(duplicate).not_to be_valid
       end
 
       it "accepts the same offer in another country" do
-        other = build(:streaming_availability, anime: stored.anime, streaming_platform: stored.streaming_platform, country_code: "BE")
+        other = build(:streaming_availability, title: stored.title, streaming_platform: stored.streaming_platform, country_code: "BE")
 
         expect(other).to be_valid
       end
 
       it "accepts another type of offer" do
-        other = build(:streaming_availability, anime: stored.anime, streaming_platform: stored.streaming_platform, offer_type: :free)
+        other = build(:streaming_availability, title: stored.title, streaming_platform: stored.streaming_platform, offer_type: :free)
 
         expect(other).to be_valid
       end

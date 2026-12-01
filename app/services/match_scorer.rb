@@ -39,12 +39,12 @@ class MatchScorer
   end
 
   def genre_names_by_anime(anime_ids)
-    rows = AnimeGenre.where(anime_id: anime_ids).joins(:genre).pluck(:anime_id, "genres.name")
+    rows = TitleGenre.where(title_id: anime_ids).joins(:genre).pluck(:title_id, "genres.name")
     rows.group_by(&:first).transform_values { |group| group.map(&:last) }
   end
 
   def ranked_tags_by_anime(anime_ids)
-    rows = AnimeTag.where(anime_id: anime_ids).joins(:tag).pluck(:anime_id, :rank, "tags.name")
+    rows = AnimeTag.where(title_id: anime_ids).joins(:tag).pluck(:title_id, :rank, "tags.name")
     rows.group_by(&:first).transform_values { |group| group.map { |_, rank, name| [ rank, name ] } }
   end
 

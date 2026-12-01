@@ -1,15 +1,15 @@
 require "rails_helper"
 
-RSpec.describe AnimeDetails do
+RSpec.describe TitleDetails do
   BLANK = {
     format: nil, start_date: nil, episodes: nil, airing_status: nil, season: nil,
     season_year: nil, average_score: nil, description: nil
   }.freeze
 
   def anime_with(studio: nil, genres: [], tags: {}, **attributes)
-    anime = create(:anime, **BLANK, **attributes, genres: genres.map { |name| create(:genre, name: name) })
-    create(:anime_studio, anime: anime, studio: create(:studio, name: studio), main: true) if studio
-    tags.each { |name, rank| create(:anime_tag, anime: anime, tag: create(:tag, name: name), rank: rank) }
+    anime = create(:title, **BLANK, **attributes, genres: genres.map { |name| create(:genre, name: name) })
+    create(:anime_studio, title: anime, studio: create(:studio, name: studio), main: true) if studio
+    tags.each { |name, rank| create(:anime_tag, title: anime, tag: create(:tag, name: name), rank: rank) }
     anime.reload
   end
 
@@ -131,9 +131,9 @@ RSpec.describe AnimeDetails do
     end
 
     it "leaves out the format when it is unknown" do
-      details = described_class.new(build(:anime, format: nil))
+      details = described_class.new(build(:title, format: nil))
 
-      expect(details.information.map(&:first)).not_to include(I18n.t("animes.information.format"))
+      expect(details.information.map(&:first)).not_to include(I18n.t("titles.information.format"))
     end
   end
 end

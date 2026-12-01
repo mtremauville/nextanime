@@ -1,15 +1,15 @@
 require "rails_helper"
 
-RSpec.describe Organisms::AnimeHeroComponent, type: :component do
+RSpec.describe Organisms::TitleHeroComponent, type: :component do
   let(:anime) do
-    create(:anime, title_romaji: "Chainsaw Man", title_english: nil, title_native: "チェンソーマン",
+    create(:title, title_romaji: "Chainsaw Man", title_english: nil, title_native: "チェンソーマン",
                    format: :tv, start_date: Date.new(2022, 10, 12), airing_status: :finished, episodes: 12,
                    cover_image_url: "/cover.jpg", banner_image_url: "/banner.jpg",
                    genres: [ create(:genre, name: "Action"), create(:genre, name: "Surnaturel") ])
   end
 
   def render_hero(subject_anime = anime, **options)
-    render_inline(described_class.new(anime: subject_anime, details: AnimeDetails.new(subject_anime), **options))
+    render_inline(described_class.new(anime: subject_anime, details: TitleDetails.new(subject_anime), **options))
   end
 
   it "makes the title the main heading" do
@@ -45,7 +45,7 @@ RSpec.describe Organisms::AnimeHeroComponent, type: :component do
   end
 
   it "falls back on gradients when the anime has no image" do
-    render_hero(create(:anime, cover_image_url: nil, banner_image_url: nil))
+    render_hero(create(:title, cover_image_url: nil, banner_image_url: nil))
 
     expect(page).to have_no_css("img")
     expect(page).to have_css(".na-anime-hero__banner")
@@ -67,7 +67,7 @@ RSpec.describe Organisms::AnimeHeroComponent, type: :component do
 
   describe "actions" do
     it "shows the actions the page gives it" do
-      render_inline(described_class.new(anime: anime, details: AnimeDetails.new(anime))) do |hero|
+      render_inline(described_class.new(anime: anime, details: TitleDetails.new(anime))) do |hero|
         hero.with_actions { "Do something" }
       end
 

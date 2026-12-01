@@ -2,8 +2,8 @@ require "rails_helper"
 
 RSpec.describe MatchScorer do
   def anime_with(genres: [], tags: {})
-    anime = create(:anime, genres: genres.map { |name| create(:genre, name: name) })
-    tags.each { |name, rank| create(:anime_tag, anime: anime, tag: create(:tag, name: name), rank: rank) }
+    anime = create(:title, genres: genres.map { |name| create(:genre, name: name) })
+    tags.each { |name, rank| create(:anime_tag, title: anime, tag: create(:tag, name: name), rank: rank) }
     anime.reload
   end
 

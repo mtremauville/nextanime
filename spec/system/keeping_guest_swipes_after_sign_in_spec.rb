@@ -6,7 +6,7 @@ RSpec.describe "Keeping the guest swipes after sign in", type: :system, js: true
   let(:visible_slot) { ".na-swipe-deck__slot:not([hidden])" }
 
   before do
-    create_list(:anime, 4, cover_image_url: "https://img.test/cover.jpg")
+    create_list(:title, 4, cover_image_url: "https://img.test/cover.jpg")
   end
 
   # The guard keeps "0 %" from matching inside "100 %".
@@ -16,14 +16,14 @@ RSpec.describe "Keeping the guest swipes after sign in", type: :system, js: true
 
   def swipe_as_a_guest
     visit discover_path
-    guest_swiped_id = find(visible_slot)["data-anime-id"].to_i
+    guest_swiped_id = find(visible_slot)["data-title-id"].to_i
     click_button "J'aime cet anime"
     expect(page).to have_percent(25)
     guest_swiped_id
   end
 
   def give_the_account_a_swipe_on_another_anime(guest_swiped_id)
-    known_anime = Anime.where.not(id: guest_swiped_id).first
+    known_anime = Title.where.not(id: guest_swiped_id).first
     create(:taste_profile, :with_user, user: account).record_swipe(known_anime, liked: false)
     known_anime.id
   end
@@ -43,8 +43,8 @@ RSpec.describe "Keeping the guest swipes after sign in", type: :system, js: true
 
     expect(page).to have_current_path(discover_path)
     expect(page).to have_percent(50)
-    expect(page).to have_no_css("[data-anime-id='#{guest_swiped_id}']", visible: :all)
-    expect(page).to have_no_css("[data-anime-id='#{account_swiped_id}']", visible: :all)
+    expect(page).to have_no_css("[data-title-id='#{guest_swiped_id}']", visible: :all)
+    expect(page).to have_no_css("[data-title-id='#{account_swiped_id}']", visible: :all)
   end
 
   it "stores the guest swipes in the profile of the account" do

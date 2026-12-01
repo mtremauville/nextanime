@@ -23,10 +23,10 @@ class WatchlistOverview
     (watched * PERCENT / known.sum { |_progress, episodes| episodes }).round
   end
 
-  def resume_entry = entries.watching.includes(:anime).order(updated_at: :desc).first
+  def resume_entry = entries.watching.includes(:title).order(updated_at: :desc).first
 
   def listed(status)
-    by_recency = entries.preload(anime: :main_studio).order(created_at: :desc, id: :desc)
+    by_recency = entries.preload(title: :main_studio).order(created_at: :desc, id: :desc)
     status ? by_recency.where(status: status) : by_recency
   end
 
@@ -34,5 +34,5 @@ class WatchlistOverview
 
   attr_reader :entries
 
-  def progress_rows = entries.joins(:anime).pluck(:progress, "animes.episodes")
+  def progress_rows = entries.joins(:title).pluck(:progress, "titles.episodes")
 end

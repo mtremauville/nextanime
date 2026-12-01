@@ -23,7 +23,7 @@ RSpec.describe ImportTopAnimeJob, type: :job do
     before { stub_anilist }
 
     it "imports every anime of the page" do
-      expect { described_class.perform_now(page: 1, remaining: 500) }.to change(Anime, :count).by(2)
+      expect { described_class.perform_now(page: 1, remaining: 500) }.to change(Title, :count).by(2)
     end
 
     it "asks AniList for the requested page" do
@@ -66,8 +66,8 @@ RSpec.describe ImportTopAnimeJob, type: :job do
 
     context "when fewer anime are wanted than the page holds" do
       it "imports only what remains" do
-        expect { described_class.perform_now(page: 1, remaining: 1) }.to change(Anime, :count).by(1)
-        expect(Anime.pick(:anilist_id)).to eq(1)
+        expect { described_class.perform_now(page: 1, remaining: 1) }.to change(Title, :count).by(1)
+        expect(Title.pick(:anilist_id)).to eq(1)
       end
     end
 
@@ -79,8 +79,8 @@ RSpec.describe ImportTopAnimeJob, type: :job do
       end
 
       it "skips it and imports the others" do
-        expect { described_class.perform_now(page: 1, remaining: 500) }.to change(Anime, :count).by(1)
-        expect(Anime.pick(:anilist_id)).to eq(154_587)
+        expect { described_class.perform_now(page: 1, remaining: 500) }.to change(Title, :count).by(1)
+        expect(Title.pick(:anilist_id)).to eq(154_587)
       end
 
       it "tells which anime was skipped" do
@@ -119,7 +119,7 @@ RSpec.describe ImportTopAnimeJob, type: :job do
       it "imports nothing meanwhile" do
         stub_anilist(body: {}, status: 429)
 
-        expect { described_class.perform_now(page: 1, remaining: 500) }.not_to change(Anime, :count)
+        expect { described_class.perform_now(page: 1, remaining: 500) }.not_to change(Title, :count)
       end
 
       it "gives up after too many attempts" do

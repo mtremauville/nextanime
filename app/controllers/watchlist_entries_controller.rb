@@ -9,15 +9,15 @@ class WatchlistEntriesController < ApplicationController
     @overview = WatchlistOverview.new(policy_scope(WatchlistEntry))
     @status = status_filter
     @entries = @overview.listed(@status)
-    @platforms_by_anime = PlatformsByAnime.new(animes: @entries.map(&:anime), country_code: current_country_code).call
+    @platforms_by_title = PlatformsByTitle.new(animes: @entries.map(&:title), country_code: current_country_code).call
   end
 
   def create
-    anime = Anime.find(params[:anime_id])
-    entry = current_user.watchlist_entries.build(anime: anime)
+    anime = Title.find(params[:title_id])
+    entry = current_user.watchlist_entries.build(title: anime)
     authorize entry
     put_in_list(entry)
-    redirect_to anime_path(anime), notice: t(".added"), status: :see_other
+    redirect_to title_path(anime), notice: t(".added"), status: :see_other
   end
 
   def update
@@ -30,7 +30,7 @@ class WatchlistEntriesController < ApplicationController
     entry = own_entry
     entry.destroy!
     redirect_to watchlist_path(status: status_filter),
-                notice: t(".removed", title: entry.anime.display_title), status: :see_other
+                notice: t(".removed", title: entry.title.display_title), status: :see_other
   end
 
   private
@@ -51,6 +51,6 @@ class WatchlistEntriesController < ApplicationController
   def put_in_list(entry)
     entry.save!
   rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
-    current_user.watchlist_entries.find_by!(anime: entry.anime)
+    current_user.watchlist_entries.find_by!(title: entry.title)
   end
 end

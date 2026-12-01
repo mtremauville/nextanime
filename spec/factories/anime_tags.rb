@@ -1,6 +1,6 @@
 FactoryBot.define do
   factory :anime_tag do
-    anime
+    title
     tag
     rank { 80 }
   end

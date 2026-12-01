@@ -3,7 +3,7 @@
 <% elsif entry %>
   <%= render Atoms::ButtonComponent.new(variant: :outline, href: watchlist_path) do %>Dans ma watchlist<% end %>
 <% else %>
-  <%= form_with url: anime_watchlist_entry_path(anime), method: :post do %>
+  <%= form_with url: title_watchlist_entry_path(anime), method: :post do %>
     <%= render Atoms::ButtonComponent.new(type: "submit") do %>+ Ajouter à ma watchlist<% end %>
   <% end %>
 <% end %>
