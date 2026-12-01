@@ -232,4 +232,38 @@ RSpec.describe Tmdb::Client do
 
     it_behaves_like "a call that handles the TMDB failures"
   end
+
+  describe "#genres" do
+    let(:url) { %r{api\.themoviedb\.org/3/genre/} }
+    let(:perform) { -> { client.genres(media_type: :movie) } }
+
+    before do
+      stub_request(:get, "#{base_url}/genre/movie/list").with(query: hash_including({})).to_return(json_response("genres_movie.json"))
+      stub_request(:get, "#{base_url}/genre/tv/list").with(query: hash_including({})).to_return(json_response("genres_tv.json"))
+    end
+
+    it "lists the genres of the films on the movie endpoint" do
+      client.genres(media_type: :movie)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/genre/movie/list").with(query: hash_including("language" => "fr-FR"))
+    end
+
+    it "lists the genres of the series on the tv endpoint" do
+      client.genres(media_type: :tv)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/genre/tv/list").with(query: hash_including("language" => "fr-FR"))
+    end
+
+    it "returns the genres with their id and name" do
+      genres = client.genres(media_type: :tv)
+
+      expect(genres).to include({ "id" => 16, "name" => "Animation" }, { "id" => 10_765, "name" => "Sci-Fi & Fantasy" })
+    end
+
+    it "refuses an unknown media type" do
+      expect { client.genres(media_type: :book) }.to raise_error(ArgumentError, /Unknown media type/)
+    end
+
+    it_behaves_like "a call that handles the TMDB failures"
+  end
 end

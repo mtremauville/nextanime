@@ -50,6 +50,11 @@ module Tmdb
       get("#{segment}/#{Integer(tmdb_id)}", params).tap { |sheet| require_key(sheet, "id") }
     end
 
+    # The genres of the films or of the series, with their TMDB id and their French name.
+    def genres(media_type:)
+      require_key(get("genre/#{media_segment(media_type)}/list", language: LANGUAGE), "genres")
+    end
+
     private
 
     def results(path, params = {})
