@@ -23,6 +23,9 @@ class Title < ApplicationRecord
     summer: "SUMMER",
     fall: "FALL"
   }, prefix: true, validate: { allow_nil: true }
+
+  enum :kind, { movie: "movie", tv: "tv" }, prefix: true, validate: { allow_nil: true }
+
   SYNCED_STATUSES = %i[releasing not_yet_released].freeze
 
   scope :to_sync, -> { where(airing_status: SYNCED_STATUSES).order(arel_table[:synced_at].asc.nulls_first) }
@@ -43,12 +46,21 @@ class Title < ApplicationRecord
   has_many :streaming_availabilities, dependent: :destroy
   has_one :tmdb_match, dependent: :destroy
 
-  validates :anilist_id, presence: true, uniqueness: true
-  validates :title_romaji, presence: true
+  validates :anilist_id, presence: true, unless: :from_tmdb?
+  validates :anilist_id, uniqueness: true, allow_nil: true
+  validates :title_romaji, presence: true, unless: :from_tmdb?
+  validates :title, :kind, presence: true, if: :from_tmdb?
+  validates :tmdb_id, uniqueness: { scope: :kind }, allow_nil: true
   validates :average_score, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 100 }, allow_nil: true
   validates :episodes, :duration, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
 
   def display_title
-    title_english.presence || title_romaji
+    title.presence || title_english.presence || title_romaji
+  end
+
+  private
+
+  def from_tmdb?
+    tmdb_id.present?
   end
 end

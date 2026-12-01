@@ -8,8 +8,9 @@ RSpec.describe Title, type: :model do
   end
 
   describe "columns" do
-    it { is_expected.to have_db_column(:anilist_id).of_type(:integer).with_options(null: false) }
-    it { is_expected.to have_db_column(:title_romaji).of_type(:string).with_options(null: false) }
+    it { is_expected.to have_db_column(:anilist_id).of_type(:integer).with_options(null: true) }
+    it { is_expected.to have_db_column(:title_romaji).of_type(:string).with_options(null: true) }
+    it { is_expected.to have_db_index(%i[kind tmdb_id]).unique }
     it { is_expected.to have_db_column(:description).of_type(:text) }
     it { is_expected.to have_db_column(:next_airing_at).of_type(:datetime) }
     it { is_expected.to have_db_index(:anilist_id).unique(true) }
@@ -163,5 +164,76 @@ RSpec.describe Title, type: :model do
     it "keeps only the requested number of anime" do
       expect(described_class.most_popular(2)).to eq([ famous, common ])
     end
+  end
+
+  describe "a title from TMDB" do
+    let(:tmdb_attributes) { { anilist_id: nil, title_romaji: nil, kind: "movie", tmdb_id: 603, title: "Matrix" } }
+
+    it "is valid with a kind, a TMDB id and a title, without AniList data" do
+      expect(build(:title, **tmdb_attributes)).to be_valid
+    end
+
+    it "requires a title" do
+      title = build(:title, **tmdb_attributes, title: nil)
+
+      expect(title).not_to be_valid
+      expect(title.errors[:title]).to be_present
+    end
+
+    it "requires a kind" do
+      title = build(:title, **tmdb_attributes, kind: nil)
+
+      expect(title).not_to be_valid
+      expect(title.errors[:kind]).to be_present
+    end
+
+    it "refuses a kind other than movie or tv" do
+      expect(build(:title, **tmdb_attributes, kind: "book")).not_to be_valid
+    end
+
+    it "refuses the same TMDB id twice for the same kind" do
+      create(:title, **tmdb_attributes)
+      duplicate = build(:title, **tmdb_attributes)
+
+      expect(duplicate).not_to be_valid
+      expect(duplicate.errors[:tmdb_id]).to be_present
+    end
+
+    it "accepts the same TMDB id for a film and for a series" do
+      create(:title, **tmdb_attributes)
+
+      expect(build(:title, **tmdb_attributes, kind: "tv")).to be_valid
+    end
+
+    it "is refused by the database when the TMDB id comes without a kind" do
+      title = build(:title, **tmdb_attributes, kind: nil)
+
+      expect { title.save(validate: false) }.to raise_error(ActiveRecord::CheckViolation, /titles_tmdb_id_and_kind_together/)
+    end
+
+    it "is refused by the database when it has no source id at all" do
+      title = build(:title, anilist_id: nil, kind: nil, tmdb_id: nil, title_romaji: "Orphan")
+
+      expect { title.save(validate: false) }.to raise_error(ActiveRecord::CheckViolation, /titles_have_a_source_id/)
+    end
+
+    describe "#display_title" do
+      it "is the TMDB title when there is no AniList data" do
+        expect(build(:title, **tmdb_attributes).display_title).to eq("Matrix")
+      end
+
+      it "prefers the TMDB title to the AniList ones" do
+        title = build(:title, title: "Matrix", title_english: "The Matrix", title_romaji: "Matorikkusu")
+
+        expect(title.display_title).to eq("Matrix")
+      end
+    end
+  end
+
+  it "still requires an AniList id when it has no TMDB id" do
+    title = build(:title, anilist_id: nil, tmdb_id: nil, kind: nil)
+
+    expect(title).not_to be_valid
+    expect(title.errors[:anilist_id]).to be_present
   end
 end

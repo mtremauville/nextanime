@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_094740) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_134709) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -143,8 +143,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_094740) do
   end
 
   create_table "titles", force: :cascade do |t|
-    t.integer "anilist_id", null: false
-    t.string "title_romaji", null: false
+    t.integer "anilist_id"
+    t.string "title_romaji"
     t.string "title_english"
     t.string "title_native"
     t.text "description"
@@ -157,7 +157,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_094740) do
     t.integer "episodes"
     t.integer "duration"
     t.integer "average_score"
-    t.integer "popularity"
+    t.float "popularity"
     t.date "start_date"
     t.date "end_date"
     t.integer "next_episode"
@@ -165,7 +165,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_094740) do
     t.datetime "synced_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "kind"
+    t.integer "tmdb_id"
+    t.string "title"
+    t.string "original_title"
+    t.text "overview"
+    t.string "poster_path"
+    t.string "backdrop_path"
+    t.date "release_date"
+    t.string "original_language"
+    t.float "vote_average"
+    t.integer "vote_count"
     t.index ["anilist_id"], name: "index_titles_on_anilist_id", unique: true
+    t.index ["kind", "tmdb_id"], name: "index_titles_on_kind_and_tmdb_id", unique: true
+    t.check_constraint "(tmdb_id IS NULL) = (kind IS NULL)", name: "titles_tmdb_id_and_kind_together"
+    t.check_constraint "anilist_id IS NOT NULL OR tmdb_id IS NOT NULL", name: "titles_have_a_source_id"
   end
 
   create_table "tmdb_matches", force: :cascade do |t|
