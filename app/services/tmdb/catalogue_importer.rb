@@ -7,6 +7,7 @@ module Tmdb
       "tv" => { title: "name", original_title: "original_name", release_date: "first_air_date" }
     }.freeze
     SHARED_KEYS = %w[overview poster_path backdrop_path original_language vote_average vote_count popularity].freeze
+    DEFAULT_PAGES = 5
 
     Failure = Data.define(:page, :error)
 
