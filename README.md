@@ -59,15 +59,17 @@ Le catalogue est vide au départ. Les deux imports AniList sont des jobs : la co
 bin/rails "anilist:import[500]"          # les 500 anime les plus populaires
 bin/rails "anilist:import_airing[500]"   # jusqu'à 500 anime en cours de diffusion
 bin/rails "tmdb:import_availabilities[100]"   # où regarder les 100 plus populaires (voir ci-dessous)
+bin/rails "tmdb:import[movie,5]"              # les 100 films les plus populaires de TMDB (5 pages de 20)
+bin/rails "tmdb:import[tv,5]"                 # les 100 séries les plus populaires de TMDB
 ```
 
-Sans argument, la limite est de 500 anime (100 pour les disponibilités). L'import des disponibilités se lance une fois le catalogue importé.
+Sans argument, la limite est de 500 anime (100 pour les disponibilités). Pour `tmdb:import`, le premier argument (`movie` ou `tv`) est obligatoire et le second est le nombre de pages de 20 titres (5 par défaut). L'import des disponibilités se lance une fois le catalogue importé.
 
 La progression des imports AniList se suit dans `log/development.log` : chaque page importée y donne une ligne `Performed` (`ImportTopAnimeJob` ou `ImportAiringAnimeJob`).
 
 ### Disponibilités de streaming (jeton TMDB)
 
-Seul l'import des disponibilités a besoin d'un jeton TMDB. Il est lu dans les credentials Rails sous `tmdb.read_access_token`. Le fichier `config/credentials.yml.enc` du dépôt est chiffré avec la clé de l'auteur : pour utiliser le tien, crée un compte sur [TMDB](https://www.themoviedb.org/), récupère ton « API Read Access Token », puis :
+Les imports TMDB (le catalogue et les disponibilités) ont besoin d'un jeton TMDB. Il est lu dans les credentials Rails sous `tmdb.read_access_token`. Le fichier `config/credentials.yml.enc` du dépôt est chiffré avec la clé de l'auteur : pour utiliser le tien, crée un compte sur [TMDB](https://www.themoviedb.org/), récupère ton « API Read Access Token », puis :
 
 ```bash
 rm config/credentials.yml.enc
