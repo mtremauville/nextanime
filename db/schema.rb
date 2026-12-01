@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_134709) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_135828) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -39,7 +39,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_134709) do
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "tmdb_genre_id"
     t.index ["name"], name: "index_genres_on_name", unique: true
+    t.index ["tmdb_genre_id"], name: "index_genres_on_tmdb_genre_id", unique: true
   end
 
   create_table "recommendations", force: :cascade do |t|
