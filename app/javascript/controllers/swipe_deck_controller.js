@@ -85,7 +85,7 @@ export default class extends Controller {
     this.positionValue += 1
     slot.hidden = true
     this.showCurrentSlot()
-    this.record(slot.dataset.animeId, liked)
+    this.record(slot.dataset.titleId, liked)
   }
 
   showCurrentSlot() {
@@ -93,12 +93,12 @@ export default class extends Controller {
     if (slot) slot.hidden = false
   }
 
-  async record(animeId, liked) {
+  async record(titleId, liked) {
     const response = await fetch(this.urlValue, {
       method: "POST",
       headers: { "X-CSRF-Token": this.csrfToken, "Accept": "text/vnd.turbo-stream.html" },
       body: new URLSearchParams({
-        anime_id: animeId,
+        title_id: titleId,
         liked: liked,
         position: this.offsetValue + this.positionValue,
         total: this.totalValue

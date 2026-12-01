@@ -5,7 +5,7 @@
     <div class="na-watch-row__poster na-poster--violet"></div>
   <% end %>
   <div class="na-watch-row__main">
-    <%= link_to title, anime_path(anime), class: "na-watch-row__title" %>
+    <%= link_to title, title_path(anime), class: "na-watch-row__title" %>
     <% if meta %>
       <p class="na-watch-row__meta"><%= meta %></p>
       <%= render Molecules::PlatformLineComponent.new(platforms: @platforms) %>

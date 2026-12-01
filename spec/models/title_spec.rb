@@ -1,7 +1,7 @@
 require "rails_helper"
 
-RSpec.describe Anime, type: :model do
-  subject(:anime) { build(:anime) }
+RSpec.describe Title, type: :model do
+  subject(:anime) { build(:title) }
 
   it "has a valid factory" do
     expect(anime).to be_valid
@@ -68,8 +68,8 @@ RSpec.describe Anime, type: :model do
 
   describe "associations" do
     it { is_expected.to have_many(:watchlist_entries).dependent(:destroy) }
-    it { is_expected.to have_many(:anime_genres).dependent(:destroy) }
-    it { is_expected.to have_many(:genres).through(:anime_genres) }
+    it { is_expected.to have_many(:title_genres).dependent(:destroy) }
+    it { is_expected.to have_many(:genres).through(:title_genres) }
 
     it { is_expected.to have_many(:anime_tags).dependent(:destroy) }
     it { is_expected.to have_many(:tags).through(:anime_tags) }
@@ -82,50 +82,50 @@ RSpec.describe Anime, type: :model do
     it { is_expected.to have_many(:streaming_availabilities).dependent(:destroy) }
     it { is_expected.to have_one(:tmdb_match).dependent(:destroy) }
     it "removes its genre links when destroyed" do
-      anime = create(:anime, genres: [ create(:genre) ])
+      anime = create(:title, genres: [ create(:genre) ])
 
-      expect { anime.destroy }.to change(AnimeGenre, :count).by(-1)
+      expect { anime.destroy }.to change(TitleGenre, :count).by(-1)
     end
   end
 
   describe ".to_sync" do
     it "keeps the anime that are airing or not yet released" do
-      airing = create(:anime, airing_status: :releasing)
-      upcoming = create(:anime, airing_status: :not_yet_released)
+      airing = create(:title, airing_status: :releasing)
+      upcoming = create(:title, airing_status: :not_yet_released)
 
       expect(described_class.to_sync).to contain_exactly(airing, upcoming)
     end
 
     it "ignores the anime that are over" do
-      create(:anime, airing_status: :finished)
-      create(:anime, airing_status: :cancelled)
-      create(:anime, airing_status: nil)
+      create(:title, airing_status: :finished)
+      create(:title, airing_status: :cancelled)
+      create(:title, airing_status: nil)
 
       expect(described_class.to_sync).to be_empty
     end
 
     it "starts with the least recently synchronized anime" do
-      recent = create(:anime, airing_status: :releasing, synced_at: 1.hour.ago)
-      oldest = create(:anime, airing_status: :releasing, synced_at: 3.days.ago)
-      never = create(:anime, airing_status: :releasing, synced_at: nil)
+      recent = create(:title, airing_status: :releasing, synced_at: 1.hour.ago)
+      oldest = create(:title, airing_status: :releasing, synced_at: 3.days.ago)
+      never = create(:title, airing_status: :releasing, synced_at: nil)
 
       expect(described_class.to_sync).to eq([ never, oldest, recent ])
     end
   end
 
   describe "#main_studio" do
-    let(:anime) { create(:anime) }
+    let(:anime) { create(:title) }
     let(:main_studio) { create(:studio) }
 
     it "returns the studio flagged as main" do
-      create(:anime_studio, anime: anime, studio: create(:studio), main: false)
-      create(:anime_studio, anime: anime, studio: main_studio, main: true)
+      create(:anime_studio, title: anime, studio: create(:studio), main: false)
+      create(:anime_studio, title: anime, studio: main_studio, main: true)
 
       expect(anime.main_studio).to eq(main_studio)
     end
 
     it "is nil when no studio is flagged as main" do
-      create(:anime_studio, anime: anime, main: false)
+      create(:anime_studio, title: anime, main: false)
 
       expect(anime.main_studio).to be_nil
     end
@@ -133,28 +133,28 @@ RSpec.describe Anime, type: :model do
 
   describe "#display_title" do
     it "prefers the English title" do
-      anime = build(:anime, title_romaji: "Shingeki no Kyojin", title_english: "Attack on Titan")
+      anime = build(:title, title_romaji: "Shingeki no Kyojin", title_english: "Attack on Titan")
 
       expect(anime.display_title).to eq("Attack on Titan")
     end
 
     it "falls back to the romaji title when there is no English title" do
-      anime = build(:anime, title_romaji: "Shingeki no Kyojin", title_english: nil)
+      anime = build(:title, title_romaji: "Shingeki no Kyojin", title_english: nil)
 
       expect(anime.display_title).to eq("Shingeki no Kyojin")
     end
 
     it "falls back to the romaji title when the English title is blank" do
-      anime = build(:anime, title_romaji: "Shingeki no Kyojin", title_english: "")
+      anime = build(:title, title_romaji: "Shingeki no Kyojin", title_english: "")
 
       expect(anime.display_title).to eq("Shingeki no Kyojin")
     end
   end
   describe ".most_popular" do
-    let!(:niche) { create(:anime, popularity: 100) }
-    let!(:famous) { create(:anime, popularity: 90_000) }
-    let!(:unrated) { create(:anime, popularity: nil) }
-    let!(:common) { create(:anime, popularity: 5_000) }
+    let!(:niche) { create(:title, popularity: 100) }
+    let!(:famous) { create(:title, popularity: 90_000) }
+    let!(:unrated) { create(:title, popularity: nil) }
+    let!(:common) { create(:title, popularity: 5_000) }
 
     it "lists the most popular anime first and the unrated ones last" do
       expect(described_class.most_popular(10)).to eq([ famous, common, niche, unrated ])

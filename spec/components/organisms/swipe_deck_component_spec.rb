@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Organisms::SwipeDeckComponent, type: :component do
   subject(:render_deck) { render_inline(described_class.new(animes: animes, completed: completed)) }
 
-  let(:animes) { create_list(:anime, 3, cover_image_url: "https://img.test/cover.jpg") }
+  let(:animes) { create_list(:title, 3, cover_image_url: "https://img.test/cover.jpg") }
   let(:completed) { 0 }
 
   it "is a labelled region" do
@@ -52,7 +52,7 @@ RSpec.describe Organisms::SwipeDeckComponent, type: :component do
 
     animes.each do |anime|
       expect(page).to have_css(
-        ".na-swipe-deck__slot[data-swipe-deck-target='slot'][data-anime-id='#{anime.id}']", visible: :all
+        ".na-swipe-deck__slot[data-swipe-deck-target='slot'][data-title-id='#{anime.id}']", visible: :all
       )
     end
   end

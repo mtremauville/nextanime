@@ -6,9 +6,9 @@ RSpec.describe Tmdb::AvailabilitySync do
   let(:importer) { instance_double(Tmdb::AvailabilityImporter) }
   let(:found) { instance_double(TmdbMatch, matched?: true) }
   let(:missing) { instance_double(TmdbMatch, matched?: false) }
-  let(:matched_anime) { create(:anime) }
-  let(:unmatched_anime) { create(:anime) }
-  let(:failing_anime) { create(:anime) }
+  let(:matched_anime) { create(:title) }
+  let(:unmatched_anime) { create(:title) }
+  let(:failing_anime) { create(:title) }
 
   describe "#call" do
     before do
@@ -57,11 +57,11 @@ RSpec.describe Tmdb::AvailabilitySync do
   end
 
   describe Tmdb::AvailabilitySync::Report do
-    let(:frieren) { build_stubbed(:anime, title_romaji: "Frieren", anilist_id: 7) }
-    let(:other) { build_stubbed(:anime) }
+    let(:frieren) { build_stubbed(:title, title_romaji: "Frieren", anilist_id: 7) }
+    let(:other) { build_stubbed(:title) }
     let(:failure) do
       Tmdb::AvailabilitySync::Failure.new(
-        anime: build_stubbed(:anime, title_romaji: "Broken", anilist_id: 9),
+        anime: build_stubbed(:title, title_romaji: "Broken", anilist_id: 9),
         error: Tmdb::ConnectionError.new("Could not reach TMDB: timeout")
       )
     end

@@ -14,12 +14,12 @@ RSpec.describe "Account deletion", type: :request do
     context "when signed in" do
       let(:user) { create(:user) }
       let(:profile) { create(:taste_profile, :with_user, user: user) }
-      let(:anime) { create(:anime) }
+      let(:anime) { create(:title) }
 
       before do
-        create(:swipe, taste_profile: profile, anime: anime)
-        create(:recommendation, taste_profile: profile, anime: anime)
-        create(:watchlist_entry, user: user, anime: anime)
+        create(:swipe, taste_profile: profile, title: anime)
+        create(:recommendation, taste_profile: profile, title: anime)
+        create(:watchlist_entry, user: user, title: anime)
         sign_in user
       end
 
@@ -35,7 +35,7 @@ RSpec.describe "Account deletion", type: :request do
       end
 
       it "keeps the anime catalog" do
-        expect { delete user_registration_path }.not_to change(Anime, :count)
+        expect { delete user_registration_path }.not_to change(Title, :count)
       end
 
       it "leaves the data of other accounts alone" do

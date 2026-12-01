@@ -13,25 +13,25 @@ RSpec.describe "tmdb:import_availabilities" do
   before do
     task.reenable
     allow(Tmdb::AvailabilitySync).to receive(:new).and_return(sync)
-    allow(Anime).to receive(:most_popular).and_call_original
+    allow(Title).to receive(:most_popular).and_call_original
     allow($stdout).to receive(:puts)
   end
 
   it "takes the 100 most popular anime by default" do
     task.invoke
 
-    expect(Anime).to have_received(:most_popular).with(100)
+    expect(Title).to have_received(:most_popular).with(100)
   end
 
   it "accepts another limit" do
     task.invoke("25")
 
-    expect(Anime).to have_received(:most_popular).with(25)
+    expect(Title).to have_received(:most_popular).with(25)
   end
 
   it "imports the availabilities of the most popular anime" do
-    popular = create(:anime, popularity: 900)
-    create(:anime, popularity: 10)
+    popular = create(:title, popularity: 900)
+    create(:title, popularity: 10)
 
     task.invoke("1")
 

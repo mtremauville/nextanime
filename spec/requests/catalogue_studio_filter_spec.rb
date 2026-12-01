@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Catalogue studio filter", type: :request do
   let!(:mappa) { create(:studio, name: "MAPPA") }
 
-  before { 2.times { create(:anime, studios: [ mappa ]) } }
+  before { 2.times { create(:title, studios: [ mappa ]) } }
 
   def html = Capybara.string(response.body)
 

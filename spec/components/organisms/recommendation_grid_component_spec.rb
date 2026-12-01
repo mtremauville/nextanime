@@ -4,12 +4,12 @@ RSpec.describe Organisms::RecommendationGridComponent, type: :component do
   subject(:render_grid) { render_inline(described_class.new(recommendations: recommendations)) }
 
   let(:perfect_blue) do
-    create(:anime, title_romaji: "Perfect Blue", title_english: nil, format: :movie, start_date: Date.new(1997, 8, 5),
+    create(:title, title_romaji: "Perfect Blue", title_english: nil, format: :movie, start_date: Date.new(1997, 8, 5),
                    cover_image_url: "/perfect-blue.jpg", genres: [ create(:genre, name: "Thriller") ])
   end
-  let(:monster) { create(:anime, title_romaji: "Monster", title_english: nil, format: :tv) }
+  let(:monster) { create(:title, title_romaji: "Monster", title_english: nil, format: :tv) }
   let(:recommendations) do
-    [ Recommendation.new(anime: perfect_blue, score: 0.94), Recommendation.new(anime: monster, score: 0.8) ]
+    [ Recommendation.new(title: perfect_blue, score: 0.94), Recommendation.new(title: monster, score: 0.8) ]
   end
 
   it "renders one item per recommendation" do
@@ -91,7 +91,7 @@ RSpec.describe Organisms::RecommendationGridComponent, type: :component do
     let(:netflix) { create(:streaming_platform, name: "Netflix", slug: "netflix") }
 
     it "shows the platforms that are known for each anime, on its own card" do
-      render_inline(described_class.new(recommendations: recommendations, platforms_by_anime: { perfect_blue.id => [ netflix ] }))
+      render_inline(described_class.new(recommendations: recommendations, platforms_by_title: { perfect_blue.id => [ netflix ] }))
 
       items = page.all("[data-role='recommendation']")
       expect(items.first).to have_css(".na-platform-badges", text: "Netflix")

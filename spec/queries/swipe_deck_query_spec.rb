@@ -6,25 +6,25 @@ RSpec.describe SwipeDeckQuery do
 
   def anime(**attributes)
     defaults = { cover_image_url: "https://img.test/cover.jpg", format: :tv, start_date: Date.new(2021, 1, 1) }
-    create(:anime, **defaults.merge(attributes))
+    create(:title, **defaults.merge(attributes))
   end
 
   describe "#call" do
     it "returns at most the requested number of anime" do
-      create_list(:anime, 5, cover_image_url: "https://img.test/cover.jpg")
+      create_list(:title, 5, cover_image_url: "https://img.test/cover.jpg")
 
       expect(described_class.new(size: 3).call.size).to eq(3)
     end
 
     it "builds a deck of 20 anime by default" do
-      create_list(:anime, 30, cover_image_url: "https://img.test/cover.jpg")
+      create_list(:title, 30, cover_image_url: "https://img.test/cover.jpg")
 
       expect(described_class.new.call.size).to eq(20)
     end
 
     it "ignores the anime without a cover" do
       with_cover = anime
-      create(:anime, cover_image_url: nil)
+      create(:title, cover_image_url: nil)
 
       expect(described_class.new.call).to eq([ with_cover ])
     end
@@ -99,7 +99,7 @@ RSpec.describe SwipeDeckQuery do
   end
 
   describe "excluding anime already swiped" do
-    let!(:animes) { create_list(:anime, 3, cover_image_url: "https://img.test/cover.jpg") }
+    let!(:animes) { create_list(:title, 3, cover_image_url: "https://img.test/cover.jpg") }
 
     it "keeps every anime when nothing is excluded" do
       expect(described_class.new.call).to include(*animes)

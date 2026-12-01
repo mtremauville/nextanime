@@ -5,7 +5,7 @@ RSpec.describe AiringCalendar do
   let(:calendar) { described_class.new(from: friday) }
 
   def airing_at(day, hour, minute = 0)
-    create(:anime, next_episode: 4, next_airing_at: Time.zone.local(day.year, day.month, day.day, hour, minute))
+    create(:title, next_episode: 4, next_airing_at: Time.zone.local(day.year, day.month, day.day, hour, minute))
   end
 
   def airings_of(day) = calendar.days.find { |entry| entry.date == day }.airings
@@ -51,7 +51,7 @@ RSpec.describe AiringCalendar do
     end
 
     it "leaves out an anime whose next airing is unknown" do
-      create(:anime, next_airing_at: nil)
+      create(:title, next_airing_at: nil)
 
       expect(calendar.days.flat_map(&:airings)).to be_empty
     end

@@ -23,7 +23,7 @@ class AiringCalendar
   def empty? = airings.empty?
 
   # The enum lists the seasons in the order of the year, three months each.
-  def season = Anime.seasons.keys.fetch((first_day.month - 1) / MONTHS_PER_SEASON)
+  def season = Title.seasons.keys.fetch((first_day.month - 1) / MONTHS_PER_SEASON)
 
   def year = first_day.year
 
@@ -32,7 +32,7 @@ class AiringCalendar
   attr_reader :first_day
 
   def airings
-    @airings ||= Anime.where(next_airing_at: window).order(:next_airing_at, :id).to_a
+    @airings ||= Title.where(next_airing_at: window).order(:next_airing_at, :id).to_a
   end
 
   # Dates are read in the time zone of the application, so an episode at 00:30 in Paris

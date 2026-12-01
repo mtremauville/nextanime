@@ -9,6 +9,6 @@ class CalendarController < ApplicationController
   private
 
   def watched_anime_ids
-    current_user.watchlist_entries.pluck(:anime_id).to_set
+    current_user.watchlist_entries.pluck(:title_id).to_set
   end
 end

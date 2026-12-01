@@ -6,11 +6,11 @@ RSpec.describe RecommendationBuilder do
   let(:romance) { create(:genre, name: "Romance") }
 
   def anime_of(*genres)
-    create(:anime, genres: genres)
+    create(:title, genres: genres)
   end
 
   def recommended_anime_ids
-    profile.recommendations.pluck(:anime_id)
+    profile.recommendations.pluck(:title_id)
   end
 
   it "scores every anime the profile has not swiped yet" do
@@ -19,14 +19,14 @@ RSpec.describe RecommendationBuilder do
 
     described_class.new(profile).call
 
-    scores = profile.recommendations.to_h { |recommendation| [ recommendation.anime_id, recommendation.score.to_f ] }
+    scores = profile.recommendations.to_h { |recommendation| [ recommendation.title_id, recommendation.score.to_f ] }
     expect(scores).to eq(loved.id => 1.0, rejected.id => 0.0)
   end
 
   it "leaves out the anime the profile already swiped" do
     seen = anime_of(action)
     unseen = anime_of(action)
-    profile.swipes.create!(anime: seen, liked: true)
+    profile.swipes.create!(title: seen, liked: true)
 
     described_class.new(profile).call
 
@@ -48,7 +48,7 @@ RSpec.describe RecommendationBuilder do
     still_unseen = anime_of(action)
     described_class.new(profile).call
 
-    profile.swipes.create!(anime: swiped_later, liked: false)
+    profile.swipes.create!(title: swiped_later, liked: false)
     described_class.new(profile).call
 
     expect(recommended_anime_ids).to eq([ still_unseen.id ])
@@ -86,7 +86,7 @@ RSpec.describe RecommendationBuilder do
     last_one = anime_of(action)
     described_class.new(profile).call
 
-    profile.swipes.create!(anime: last_one, liked: true)
+    profile.swipes.create!(title: last_one, liked: true)
     described_class.new(profile).call
 
     expect(profile.recommendations).to be_empty
@@ -105,7 +105,7 @@ RSpec.describe RecommendationBuilder do
 
     it "is stale again once the profile swiped another anime" do
       described_class.new(profile).call
-      profile.swipes.create!(anime: anime_of(action), liked: true)
+      profile.swipes.create!(title: anime_of(action), liked: true)
 
       expect(described_class.new(profile.reload)).to be_stale
     end

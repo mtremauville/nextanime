@@ -14,7 +14,7 @@ RSpec.describe "The calendar page", type: :request do
   end
 
   def anime_airing(title, day, hour, minute, episode)
-    create(:anime, title_romaji: title, title_english: nil, next_episode: episode,
+    create(:title, title_romaji: title, title_english: nil, next_episode: episode,
                    next_airing_at: Time.zone.local(2026, 10, day, hour, minute))
   end
 
@@ -71,7 +71,7 @@ RSpec.describe "The calendar page", type: :request do
     show_calendar
 
     friday = html.find("section[aria-label='Aujourd\\'hui · vendredi 23']")
-    expect(friday).to have_link("Glitch Samurai", href: anime_path(anime))
+    expect(friday).to have_link("Glitch Samurai", href: title_path(anime))
     expect(friday).to have_text("Épisode 4")
     expect(friday).to have_text("20:00")
   end
@@ -97,7 +97,7 @@ RSpec.describe "The calendar page", type: :request do
     before { anime_airing("Neon Requiem", 24, 18, 30, 3) }
 
     it "marks the airing anime that are in the watchlist of the member" do
-      member.watchlist_entries.create!(anime: watched)
+      member.watchlist_entries.create!(title: watched)
 
       show_calendar
 
@@ -112,7 +112,7 @@ RSpec.describe "The calendar page", type: :request do
     end
 
     it "does not mark the anime that are in the watchlist of another member" do
-      create(:user).watchlist_entries.create!(anime: watched)
+      create(:user).watchlist_entries.create!(title: watched)
 
       show_calendar
 

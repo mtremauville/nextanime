@@ -2,7 +2,7 @@ module Anilist
   class AnimeImporter
     def import(media)
       ApplicationRecord.transaction do
-        anime = Anime.find_or_initialize_by(anilist_id: media.fetch("id"))
+        anime = Title.find_or_initialize_by(anilist_id: media.fetch("id"))
         anime.update!(attributes_from(media))
 
         replace_genres(anime, media.fetch("genres"))

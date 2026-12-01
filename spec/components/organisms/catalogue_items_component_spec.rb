@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Organisms::CatalogueItemsComponent, type: :component do
-  let(:monster) { create(:anime, title_english: "Monster", cover_image_url: "https://img.test/monster.jpg") }
+  let(:monster) { create(:title, title_english: "Monster", cover_image_url: "https://img.test/monster.jpg") }
   let(:scorer) { instance_double(MatchScorer, percentage: 87) }
 
   def render_items(animes:, scorer: nil)
@@ -9,7 +9,7 @@ RSpec.describe Organisms::CatalogueItemsComponent, type: :component do
   end
 
   it "renders one item for each anime" do
-    render_items(animes: [ monster, create(:anime, title_english: "Frieren") ])
+    render_items(animes: [ monster, create(:title, title_english: "Frieren") ])
 
     expect(page).to have_css("li[data-role='catalogue-item']", count: 2)
   end
@@ -41,8 +41,8 @@ RSpec.describe Organisms::CatalogueItemsComponent, type: :component do
 
   describe "the anime of the watchlist" do
     it "marks the anime whose id it is given, and only them" do
-      monster = create(:anime, title_romaji: "Monster", title_english: nil)
-      pluto = create(:anime, title_romaji: "Pluto", title_english: nil)
+      monster = create(:title, title_romaji: "Monster", title_english: nil)
+      pluto = create(:title, title_romaji: "Pluto", title_english: nil)
 
       render_inline(described_class.new(animes: [ monster, pluto ], listed_ids: Set.new([ monster.id ])))
 
@@ -54,13 +54,13 @@ RSpec.describe Organisms::CatalogueItemsComponent, type: :component do
     let(:netflix) { create(:streaming_platform, name: "Netflix", slug: "netflix") }
 
     it "shows the platforms that are known for an anime" do
-      render_inline(described_class.new(animes: [ monster ], platforms_by_anime: { monster.id => [ netflix ] }))
+      render_inline(described_class.new(animes: [ monster ], platforms_by_title: { monster.id => [ netflix ] }))
 
       expect(page).to have_css(".na-platform-badges .visually-hidden", text: "Disponible sur Netflix")
     end
 
     it "shows no platform for an anime that has none" do
-      render_inline(described_class.new(animes: [ monster ], platforms_by_anime: {}))
+      render_inline(described_class.new(animes: [ monster ], platforms_by_title: {}))
 
       expect(page).to have_no_css(".na-platform-badges")
     end

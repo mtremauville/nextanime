@@ -14,17 +14,17 @@ RSpec.describe TasteProfileCalculator do
   end
 
   def anime_with_genres(*names)
-    create(:anime).tap do |anime|
-      names.each { |name| create(:anime_genre, anime: anime, genre: genre_named(name)) }
+    create(:title).tap do |anime|
+      names.each { |name| create(:title_genre, title: anime, genre: genre_named(name)) }
     end
   end
 
   def anime_with_tag(name, rank:)
-    create(:anime).tap { |anime| create(:anime_tag, anime: anime, tag: tag_named(name), rank: rank) }
+    create(:title).tap { |anime| create(:anime_tag, title: anime, tag: tag_named(name), rank: rank) }
   end
 
   def swipe(anime, liked:, on: profile)
-    create(:swipe, taste_profile: on, anime: anime, liked: liked)
+    create(:swipe, taste_profile: on, title: anime, liked: liked)
   end
 
   context "without any swipe" do

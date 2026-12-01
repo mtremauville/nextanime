@@ -16,7 +16,7 @@ class RecommendationsController < ApplicationController
     return unless recommendable?(taste_profile)
 
     @recommendations = ranked_recommendations(taste_profile)
-    @platforms_by_anime = PlatformsByAnime.new(animes: @recommendations.map(&:anime), country_code: current_country_code).call
+    @platforms_by_title = PlatformsByTitle.new(animes: @recommendations.map(&:title), country_code: current_country_code).call
     @explainer = MatchExplainer.new(taste_profile)
   end
 
@@ -32,9 +32,9 @@ class RecommendationsController < ApplicationController
     builder = RecommendationBuilder.new(taste_profile)
     builder.call if builder.stale?
 
-    recommendations = taste_profile.recommendations.preload(anime: [ :genres, :main_studio, { anime_tags: :tag } ])
+    recommendations = taste_profile.recommendations.preload(title: [ :genres, :main_studio, { anime_tags: :tag } ])
     formats = KINDS[@kind]
-    recommendations = recommendations.joins(:anime).merge(Anime.where(format: formats)) if formats
+    recommendations = recommendations.joins(:title).merge(Title.where(format: formats)) if formats
 
     recommendations.order(score: :desc, id: :asc).limit(DISPLAYED).to_a
   end

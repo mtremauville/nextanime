@@ -2,8 +2,8 @@ require "rails_helper"
 
 RSpec.describe Molecules::WatchlistRowComponent, type: :component do
   def render_row(status: "watching", progress: 14, episodes: 28, cover_image_url: nil)
-    anime = create(:anime, episodes: episodes, cover_image_url: cover_image_url)
-    entry = create(:watchlist_entry, status: status, progress: progress, anime: anime)
+    anime = create(:title, episodes: episodes, cover_image_url: cover_image_url)
+    entry = create(:watchlist_entry, status: status, progress: progress, title: anime)
     render_inline(described_class.new(entry: entry))
     entry
   end
@@ -11,12 +11,12 @@ RSpec.describe Molecules::WatchlistRowComponent, type: :component do
   it "links the title to the page of the anime" do
     entry = render_row
 
-    expect(page).to have_link(entry.anime.display_title, href: Rails.application.routes.url_helpers.anime_path(entry.anime))
+    expect(page).to have_link(entry.title.display_title, href: Rails.application.routes.url_helpers.title_path(entry.title))
   end
 
   it "sums the anime up under its title" do
     entry = render_row
-    line = AnimeSummary.new(entry.anime).line
+    line = TitleSummary.new(entry.title).line
 
     expect(line).to be_present
     expect(page).to have_css(".na-watch-row__meta", text: line)
@@ -78,7 +78,7 @@ RSpec.describe Molecules::WatchlistRowComponent, type: :component do
   end
 
   it "shows what is put in its actions slot" do
-    entry = create(:watchlist_entry, :watching, anime: create(:anime, episodes: 12))
+    entry = create(:watchlist_entry, :watching, title: create(:title, episodes: 12))
 
     render_inline(described_class.new(entry: entry)) { |row| row.with_actions { "Mes boutons" } }
 

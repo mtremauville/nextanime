@@ -67,7 +67,7 @@ RSpec.describe "Taste profile reset", type: :request do
       end
 
       it "leaves alone the swipes the browser holds for the visitor" do
-        post swipes_path, params: { anime_id: create(:anime).id, liked: true }
+        post swipes_path, params: { title_id: create(:title).id, liked: true }
 
         expect { delete reset_taste_profile_path }.not_to change(Swipe, :count)
       end

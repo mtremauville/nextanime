@@ -8,7 +8,7 @@ RSpec.describe "Accessibility of the pages", type: :system, js: true do
   let(:wcag_aa) { %i[wcag2a wcag2aa wcag21a wcag21aa] }
   let(:genre) { create(:genre, name: "Thriller") }
   let!(:anime) do
-    create(:anime, title_romaji: "Close Series", title_english: nil, genres: [ genre ], format: :tv,
+    create(:title, title_romaji: "Close Series", title_english: nil, genres: [ genre ], format: :tv,
                    description: "A dark story.", episodes: 12, cover_image_url: "https://img.test/cover.jpg")
   end
   let(:user) { create(:user) }
@@ -32,7 +32,7 @@ RSpec.describe "Accessibility of the pages", type: :system, js: true do
 
   before do
     3.times do |index|
-      create(:anime, title_romaji: "Anime #{index}", title_english: nil, genres: [ genre ], popularity: 100 - index,
+      create(:title, title_romaji: "Title #{index}", title_english: nil, genres: [ genre ], popularity: 100 - index,
                      cover_image_url: "https://img.test/cover.jpg")
     end
     Warden.test_mode!
@@ -42,7 +42,7 @@ RSpec.describe "Accessibility of the pages", type: :system, js: true do
 
   def sign_in_with_a_taste_profile
     user.create_taste_profile!.record_swipe(anime, liked: true)
-    create(:watchlist_entry, :watching, user: user, anime: create(:anime, episodes: 13))
+    create(:watchlist_entry, :watching, user: user, title: create(:title, episodes: 13))
     login_as(user, scope: :user)
   end
 
@@ -75,7 +75,7 @@ RSpec.describe "Accessibility of the pages", type: :system, js: true do
         end
 
         it "has no WCAG AA violation on the page of an anime" do
-          expect_no_violation_on(anime_path(anime), theme: theme)
+          expect_no_violation_on(title_path(anime), theme: theme)
         end
 
         context "when signed in" do
@@ -144,7 +144,7 @@ RSpec.describe "Accessibility of the pages", type: :system, js: true do
         end
 
         it "has no WCAG AA violation in the catalogue with an active filter" do
-          create(:anime, title_romaji: "Film", title_english: nil, format: :movie, genres: [ genre ])
+          create(:title, title_romaji: "Film", title_english: nil, format: :movie, genres: [ genre ])
           visit catalogue_path(formats: %w[movie tv])
           expect(page).to have_css(".na-filter-chip")
           audit_in_theme(theme)
@@ -210,7 +210,7 @@ RSpec.describe "Accessibility of the pages", type: :system, js: true do
     end
 
     it "keeps every control at least 44 px wide and high on the page of an anime" do
-      visit anime_path(anime)
+      visit title_path(anime)
       expect_no_small_target
     end
 
@@ -319,7 +319,7 @@ RSpec.describe "Accessibility of the pages", type: :system, js: true do
     end
 
     it "shows where the focus is on every control of the page of an anime" do
-      visit anime_path(anime)
+      visit title_path(anime)
       expect_a_visible_focus_everywhere
     end
 

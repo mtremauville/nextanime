@@ -4,11 +4,11 @@ RSpec.describe "Opening the page of an anime", type: :system, js: true do
   include Warden::Test::Helpers
 
   let(:thriller) { create(:genre, name: "Thriller") }
-  let!(:liked) { create(:anime, title_romaji: "Liked One", title_english: nil, genres: [ thriller ], format: :tv) }
+  let!(:liked) { create(:title, title_romaji: "Liked One", title_english: nil, genres: [ thriller ], format: :tv) }
   let(:user) { create(:user) }
 
   before do
-    create(:anime, title_romaji: "Close Series", title_english: nil, genres: [ thriller ], format: :tv,
+    create(:title, title_romaji: "Close Series", title_english: nil, genres: [ thriller ], format: :tv,
                    description: "A dark story.", episodes: 12)
     user.create_taste_profile!.record_swipe(liked, liked: true)
     Warden.test_mode!

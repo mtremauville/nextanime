@@ -4,7 +4,7 @@ module Molecules
 
     def initialize(anime:)
       @anime = anime
-      @summary = AnimeSummary.new(anime)
+      @summary = TitleSummary.new(anime)
       super()
     end
 

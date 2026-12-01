@@ -2,14 +2,14 @@ class WatchlistEntry < ApplicationRecord
   FULL_PERCENT = 100
 
   belongs_to :user
-  belongs_to :anime
+  belongs_to :title
 
   enum :status, { plan_to_watch: 0, watching: 1, completed: 2 }, validate: true
 
-  validates :anime_id, uniqueness: { scope: :user_id }
+  validates :title_id, uniqueness: { scope: :user_id }
   validates :progress, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
-  def total_episodes = anime.episodes
+  def total_episodes = title.episodes
 
   # Nil while the number of episodes is unknown (an anime still airing).
   def percent

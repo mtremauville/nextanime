@@ -55,8 +55,8 @@ RSpec.describe "Catalogue active filters", type: :request do
     let(:bones) { create(:studio, name: "Bones") }
 
     before do
-      create(:anime, studios: [ mappa ])
-      create(:anime, studios: [ bones ])
+      create(:title, studios: [ mappa ])
+      create(:title, studios: [ bones ])
     end
 
     it "shows a chip named after the selected studio" do

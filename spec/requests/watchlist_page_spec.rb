@@ -50,7 +50,7 @@ RSpec.describe "The watchlist page", type: :request do
     context "with entries" do
       let!(:to_watch) { create(:watchlist_entry, user: member) }
       let!(:being_watched) do
-        Array.new(2) { create(:watchlist_entry, :watching, user: member, anime: create(:anime, episodes: 12)) }
+        Array.new(2) { create(:watchlist_entry, :watching, user: member, title: create(:title, episodes: 12)) }
       end
 
       it "is titled after the watchlist" do
@@ -71,7 +71,7 @@ RSpec.describe "The watchlist page", type: :request do
         get watchlist_path
 
         expect(html).to have_css("li.na-watch-row", count: 3)
-        expect(html).to have_link(to_watch.anime.display_title)
+        expect(html).to have_link(to_watch.title.display_title)
       end
 
       it "does not list the entries of other members" do
@@ -79,7 +79,7 @@ RSpec.describe "The watchlist page", type: :request do
 
         get watchlist_path
 
-        expect(html).to have_no_text(other_entry.anime.display_title)
+        expect(html).to have_no_text(other_entry.title.display_title)
       end
 
       it "offers a filter by status with the number of entries of each" do
@@ -212,9 +212,9 @@ RSpec.describe "The watchlist page", type: :request do
     let(:crunchyroll) { create(:streaming_platform, name: "Crunchyroll") }
 
     def list_anime_on(platform, country_code: "FR")
-      anime = create(:anime)
-      create(:watchlist_entry, user: member, anime: anime)
-      create(:streaming_availability, anime: anime, streaming_platform: platform,
+      anime = create(:title)
+      create(:watchlist_entry, user: member, title: anime)
+      create(:streaming_availability, title: anime, streaming_platform: platform,
                                       country_code: country_code, offer_type: "flatrate")
       anime
     end

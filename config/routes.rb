@@ -23,8 +23,8 @@ Rails.application.routes.draw do
   resource :data_export, only: :show, path: "profil/export"
   resource :country, only: :update
   resource :privacy_policy, only: :show, path: "confidentialite"
-  get "catalogue", to: "animes#index", as: :catalogue
-  resources :animes, only: :show, path: "anime" do
+  get "catalogue", to: "titles#index", as: :catalogue
+  resources :titles, only: :show, path: "anime" do
     resource :watchlist_entry, only: :create, path: "watchlist"
   end
   get "recos", to: "recommendations#index", as: :recommendations

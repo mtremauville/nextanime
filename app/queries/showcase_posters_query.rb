@@ -11,7 +11,7 @@ class ShowcasePostersQuery
   }.freeze
 
   def call
-    covers = Anime.where(anilist_id: ANILIST_IDS.values)
+    covers = Title.where(anilist_id: ANILIST_IDS.values)
                   .where.not(cover_image_url: nil)
                   .pluck(:anilist_id, :cover_image_url)
                   .to_h

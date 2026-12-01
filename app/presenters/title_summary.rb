@@ -1,6 +1,6 @@
 # The short labels that describe an anime on a card: what it is, who made it,
 # how long it runs and what it is about.
-class AnimeSummary
+class TitleSummary
   MAX_GENRES = 3
   SEPARATOR = " · ".freeze
 
@@ -23,11 +23,11 @@ class AnimeSummary
   def studio_name = anime.main_studio&.name
 
   def format_label
-    I18n.t("animes.formats.#{anime.format}") if anime.format
+    I18n.t("titles.formats.#{anime.format}") if anime.format
   end
 
   def episodes_label
-    I18n.t("animes.episodes", count: anime.episodes) if anime.episodes
+    I18n.t("titles.episodes", count: anime.episodes) if anime.episodes
   end
 
   def joined(parts) = parts.compact.join(SEPARATOR).presence

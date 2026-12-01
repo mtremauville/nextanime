@@ -9,7 +9,7 @@ RSpec.describe Tmdb::AnimeLinker do
   let(:series_results) { JSON.parse(file_fixture("tmdb/search_tv.json").read).fetch("results") }
   let(:movie_results) { JSON.parse(file_fixture("tmdb/search_movie.json").read).fetch("results") }
   let(:anime) do
-    create(:anime, title_english: "Frieren: Beyond Journey's End", title_romaji: "Sousou no Frieren", season_year: 2023)
+    create(:title, title_english: "Frieren: Beyond Journey's End", title_romaji: "Sousou no Frieren", season_year: 2023)
   end
 
   describe "#link" do
@@ -20,7 +20,7 @@ RSpec.describe Tmdb::AnimeLinker do
     end
 
     it "searches a film as a movie" do
-      film = create(:anime, title_english: "Spirited Away", format: :movie, season_year: 2001)
+      film = create(:title, title_english: "Spirited Away", format: :movie, season_year: 2001)
       allow(client).to receive(:search).and_return(movie_results)
 
       match = linker.link(film)
@@ -37,7 +37,7 @@ RSpec.describe Tmdb::AnimeLinker do
     end
 
     it "searches only once when both titles are the same" do
-      same_titles = create(:anime, title_english: "Frieren", title_romaji: "Frieren", season_year: 2023)
+      same_titles = create(:title, title_english: "Frieren", title_romaji: "Frieren", season_year: 2023)
       allow(client).to receive(:search).and_return([])
 
       linker.link(same_titles)
@@ -46,7 +46,7 @@ RSpec.describe Tmdb::AnimeLinker do
     end
 
     it "does not search with a title that is missing" do
-      romaji_only = create(:anime, title_english: nil, title_romaji: "Sousou no Frieren", season_year: 2023)
+      romaji_only = create(:title, title_english: nil, title_romaji: "Sousou no Frieren", season_year: 2023)
       allow(client).to receive(:search).and_return([])
 
       linker.link(romaji_only)
@@ -59,7 +59,7 @@ RSpec.describe Tmdb::AnimeLinker do
         match = linker.link(anime)
 
         expect(match).to be_persisted
-        expect(match).to have_attributes(anime: anime, tmdb_id: 209_867, media_type: "tv", checked_at: Time.current)
+        expect(match).to have_attributes(title: anime, tmdb_id: 209_867, media_type: "tv", checked_at: Time.current)
       end
     end
 
@@ -74,7 +74,7 @@ RSpec.describe Tmdb::AnimeLinker do
     end
 
     context "when the anime already has a match" do
-      before { create(:tmdb_match, anime: anime, tmdb_id: 42, media_type: :tv) }
+      before { create(:tmdb_match, title: anime, tmdb_id: 42, media_type: :tv) }
 
       it "keeps it without searching again" do
         expect(linker.link(anime).tmdb_id).to eq(42)
@@ -83,7 +83,7 @@ RSpec.describe Tmdb::AnimeLinker do
     end
 
     context "when the anime could not be matched before" do
-      before { create(:tmdb_match, :unmatched, anime: anime) }
+      before { create(:tmdb_match, :unmatched, title: anime) }
 
       it "searches again and updates the same record" do
         expect { linker.link(anime) }.not_to change(TmdbMatch, :count)
@@ -93,7 +93,7 @@ RSpec.describe Tmdb::AnimeLinker do
   end
   describe "#link with a qualifier in the title" do
     it "searches without the qualifier" do
-      qualified = create(:anime, title_english: "JoJo's Bizarre Adventure (TV)", title_romaji: "JoJo no Kimyou na Bouken (TV)", season_year: 2012)
+      qualified = create(:title, title_english: "JoJo's Bizarre Adventure (TV)", title_romaji: "JoJo no Kimyou na Bouken (TV)", season_year: 2012)
       allow(client).to receive(:search).and_return([])
 
       linker.link(qualified)
@@ -102,7 +102,7 @@ RSpec.describe Tmdb::AnimeLinker do
     end
 
     it "does not search twice for titles that only differ by their qualifier" do
-      doubled = create(:anime, title_english: "Frieren (TV)", title_romaji: "Frieren", season_year: 2023)
+      doubled = create(:title, title_english: "Frieren (TV)", title_romaji: "Frieren", season_year: 2023)
       allow(client).to receive(:search).and_return([])
 
       linker.link(doubled)
@@ -118,7 +118,7 @@ RSpec.describe Tmdb::AnimeLinker do
       }
     end
     let(:third_season) do
-      create(:anime, title_english: "Attack on Titan Season 3", title_romaji: "Shingeki no Kyojin Season 3", season_year: 2018)
+      create(:title, title_english: "Attack on Titan Season 3", title_romaji: "Shingeki no Kyojin Season 3", season_year: 2018)
     end
 
     before do
@@ -139,7 +139,7 @@ RSpec.describe Tmdb::AnimeLinker do
     end
 
     it "searches the title of the series only once when both titles lead to the same one" do
-      haikyu = create(:anime, title_english: "Haikyu!! 2nd Season", title_romaji: "Haikyu!! 2", season_year: 2015)
+      haikyu = create(:title, title_english: "Haikyu!! 2nd Season", title_romaji: "Haikyu!! 2", season_year: 2015)
 
       linker.link(haikyu)
 

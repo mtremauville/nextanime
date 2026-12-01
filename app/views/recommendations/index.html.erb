@@ -41,6 +41,6 @@
           link_variant: :outline
         ) %>
   <% else %>
-    <%= render Organisms::RecommendationGridComponent.new(recommendations: @recommendations, explainer: @explainer, platforms_by_anime: @platforms_by_anime) %>
+    <%= render Organisms::RecommendationGridComponent.new(recommendations: @recommendations, explainer: @explainer, platforms_by_title: @platforms_by_title) %>
   <% end %>
 <% end %>

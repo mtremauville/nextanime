@@ -28,10 +28,10 @@ class SwipeDeckQuery
   attr_reader :size, :excluding, :random
 
   def candidates
-    Anime.where.not(cover_image_url: nil)
+    Title.where.not(cover_image_url: nil)
          .where.not(id: excluding)
          .includes(:genres, :main_studio)
-         .order(Anime.arel_table[:popularity].desc.nulls_last)
+         .order(Title.arel_table[:popularity].desc.nulls_last)
          .limit(CANDIDATES_LIMIT)
   end
 

@@ -78,7 +78,7 @@ RSpec.describe TasteProfile, type: :model do
 
   describe "#record_swipe" do
     let(:profile) { create(:taste_profile) }
-    let(:anime) { create(:anime) }
+    let(:anime) { create(:title) }
 
     it "stores a like" do
       swipe = profile.record_swipe(anime, liked: true)
@@ -97,7 +97,7 @@ RSpec.describe TasteProfile, type: :model do
       profile.record_swipe(anime, liked: false)
 
       expect { profile.record_swipe(anime, liked: true) }.not_to change(Swipe, :count)
-      expect(profile.swipes.find_by(anime: anime).liked).to be(true)
+      expect(profile.swipes.find_by(title: anime).liked).to be(true)
     end
   end
 
@@ -105,8 +105,8 @@ RSpec.describe TasteProfile, type: :model do
     let(:profile) { create(:taste_profile) }
 
     it "lists the anime the visitor liked or passed" do
-      liked = create(:anime)
-      passed = create(:anime)
+      liked = create(:title)
+      passed = create(:title)
       profile.record_swipe(liked, liked: true)
       profile.record_swipe(passed, liked: false)
 
@@ -145,7 +145,7 @@ RSpec.describe TasteProfile, type: :model do
     end
 
     it "keeps the swipes of the visitor" do
-      anime = create(:anime)
+      anime = create(:title)
       profile.record_swipe(anime, liked: true)
 
       described_class.attach_session_profile("visitor-token", to: user)
@@ -231,10 +231,10 @@ RSpec.describe TasteProfile, type: :model do
     subject(:profile) { create(:taste_profile) }
 
     it "stores the weights computed from the swipes" do
-      anime = create(:anime)
-      create(:anime_genre, anime: anime, genre: create(:genre, name: "Action"))
-      create(:anime_tag, anime: anime, tag: create(:tag, name: "Démons"), rank: 80)
-      create(:swipe, taste_profile: profile, anime: anime, liked: true)
+      anime = create(:title)
+      create(:title_genre, title: anime, genre: create(:genre, name: "Action"))
+      create(:anime_tag, title: anime, tag: create(:tag, name: "Démons"), rank: 80)
+      create(:swipe, taste_profile: profile, title: anime, liked: true)
 
       profile.refresh_weights!
 
@@ -256,7 +256,7 @@ RSpec.describe TasteProfile, type: :model do
     subject(:profile) { create(:taste_profile) }
 
     let(:anime) do
-      create(:anime).tap { |action| create(:anime_genre, anime: action, genre: create(:genre, name: "Action")) }
+      create(:title).tap { |action| create(:title_genre, title: action, genre: create(:genre, name: "Action")) }
     end
 
     it "follow a like" do
@@ -335,11 +335,11 @@ RSpec.describe TasteProfile, type: :model do
     subject(:account_profile) { create(:taste_profile, :with_user) }
 
     let(:guest_profile) { create(:taste_profile) }
-    let(:shared_anime) { create(:anime) }
+    let(:shared_anime) { create(:title) }
 
     it "takes the swipes of the guest that the account does not know yet" do
-      new_anime = create(:anime)
-      create(:swipe, taste_profile: guest_profile, anime: new_anime)
+      new_anime = create(:title)
+      create(:swipe, taste_profile: guest_profile, title: new_anime)
 
       account_profile.absorb(guest_profile)
 
@@ -347,25 +347,25 @@ RSpec.describe TasteProfile, type: :model do
     end
 
     it "keeps the verdict of the account for an anime swiped on both sides" do
-      create(:swipe, taste_profile: account_profile, anime: shared_anime, liked: true)
-      create(:swipe, :passed, taste_profile: guest_profile, anime: shared_anime)
+      create(:swipe, taste_profile: account_profile, title: shared_anime, liked: true)
+      create(:swipe, :passed, taste_profile: guest_profile, title: shared_anime)
 
       account_profile.absorb(guest_profile)
 
-      expect(account_profile.swipes.find_by(anime: shared_anime)).to be_liked
+      expect(account_profile.swipes.find_by(title: shared_anime)).to be_liked
     end
 
     it "forgets the swipes of the guest that are in conflict" do
-      create(:swipe, taste_profile: account_profile, anime: shared_anime)
-      create(:swipe, :passed, taste_profile: guest_profile, anime: shared_anime)
+      create(:swipe, taste_profile: account_profile, title: shared_anime)
+      create(:swipe, :passed, taste_profile: guest_profile, title: shared_anime)
 
       expect { account_profile.absorb(guest_profile) }.to change(Swipe, :count).from(2).to(1)
     end
 
     it "computes the weights again from the swipes of both profiles" do
       action = create(:genre, name: "Action")
-      create(:swipe, taste_profile: account_profile, anime: create(:anime, genres: [ action ]))
-      create(:swipe, taste_profile: guest_profile, anime: create(:anime, genres: [ action ]))
+      create(:swipe, taste_profile: account_profile, title: create(:title, genres: [ action ]))
+      create(:swipe, taste_profile: guest_profile, title: create(:title, genres: [ action ]))
 
       account_profile.absorb(guest_profile)
 
@@ -408,7 +408,7 @@ RSpec.describe TasteProfile, type: :model do
       end
 
       it "brings the swipes of the guest into the profile of the account" do
-        anime = create(:anime)
+        anime = create(:title)
         guest_profile.record_swipe(anime, liked: true)
 
         described_class.merge_session_profile("visitor-token", into: user)

@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Browsing the catalogue", type: :system, js: true do
   before do
     13.times do |index|
-      create(:anime, title_romaji: "Anime #{index}", title_english: nil, popularity: 1000 - index,
+      create(:title, title_romaji: "Title #{index}", title_english: nil, popularity: 1000 - index,
                      cover_image_url: "https://img.test/cover.jpg")
     end
   end
@@ -17,7 +17,7 @@ RSpec.describe "Browsing the catalogue", type: :system, js: true do
     within("nav[aria-label='Pagination']") { click_link "Suivant →" }
 
     expect(page).to have_css("[data-role='catalogue-item']", count: 1)
-    expect(page).to have_css("h2", text: "Anime 12")
+    expect(page).to have_css("h2", text: "Title 12")
     expect(page).to have_current_path(catalogue_path(page: 2))
   end
 
@@ -40,7 +40,7 @@ RSpec.describe "Browsing the catalogue", type: :system, js: true do
 
   def create_monsters
     13.times do |index|
-      create(:anime, title_romaji: "Monster #{index}", title_english: nil, popularity: 500 - index,
+      create(:title, title_romaji: "Monster #{index}", title_english: nil, popularity: 500 - index,
                      cover_image_url: "https://img.test/cover.jpg")
     end
   end
@@ -74,6 +74,6 @@ RSpec.describe "Browsing the catalogue", type: :system, js: true do
 
     expect(page).to have_css("[data-role='catalogue-item']", count: 13)
     expect(page).to have_css("h2", text: "Monster 12")
-    expect(page).to have_no_css("h2", text: "Anime 0")
+    expect(page).to have_no_css("h2", text: "Title 0")
   end
 end

@@ -6,7 +6,7 @@ RSpec.describe "Keeping the guest swipes after sign up", type: :system, js: true
   let(:visible_slot) { ".na-swipe-deck__slot:not([hidden])" }
 
   before do
-    create_list(:anime, 3, cover_image_url: "https://img.test/cover.jpg")
+    create_list(:title, 3, cover_image_url: "https://img.test/cover.jpg")
   end
 
   # The guard keeps "0 %" from matching inside "100 %".
@@ -25,7 +25,7 @@ RSpec.describe "Keeping the guest swipes after sign up", type: :system, js: true
 
   it "does not offer again the anime swiped as a guest" do
     visit discover_path
-    swiped_id = find(visible_slot)["data-anime-id"].to_i
+    swiped_id = find(visible_slot)["data-title-id"].to_i
     click_button "J'aime cet anime"
     expect(page).to have_percent(33)
 
@@ -33,12 +33,12 @@ RSpec.describe "Keeping the guest swipes after sign up", type: :system, js: true
 
     expect(page).to have_current_path(discover_path)
     expect(page).to have_percent(33)
-    expect(page).to have_no_css("[data-anime-id='#{swiped_id}']", visible: :all)
+    expect(page).to have_no_css("[data-title-id='#{swiped_id}']", visible: :all)
   end
 
   it "stores the guest swipes on the new account" do
     visit discover_path
-    swiped_id = find(visible_slot)["data-anime-id"].to_i
+    swiped_id = find(visible_slot)["data-title-id"].to_i
     click_button "J'aime cet anime"
     expect(page).to have_percent(33)
 

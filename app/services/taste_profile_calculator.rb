@@ -32,8 +32,8 @@ class TasteProfileCalculator
 
     swipes.each do |swipe|
       direction = swipe.liked ? 1 : -1
-      swipe.anime.genres.each { |genre| genres.add(genre.name, direction) }
-      swipe.anime.anime_tags.each { |anime_tag| tags.add(anime_tag.tag.name, direction * anime_tag.rank / MAX_RANK) }
+      swipe.title.genres.each { |genre| genres.add(genre.name, direction) }
+      swipe.title.anime_tags.each { |anime_tag| tags.add(anime_tag.tag.name, direction * anime_tag.rank / MAX_RANK) }
     end
 
     { genre_weights: genres.affinities, tag_weights: tags.affinities }
@@ -44,6 +44,6 @@ class TasteProfileCalculator
   attr_reader :taste_profile
 
   def swipes
-    taste_profile.swipes.includes(anime: [ :genres, { anime_tags: :tag } ])
+    taste_profile.swipes.includes(title: [ :genres, { anime_tags: :tag } ])
   end
 end

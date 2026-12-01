@@ -9,7 +9,7 @@ RSpec.describe Tag, type: :model do
 
   describe "associations" do
     it { is_expected.to have_many(:anime_tags).dependent(:destroy) }
-    it { is_expected.to have_many(:animes).through(:anime_tags) }
+    it { is_expected.to have_many(:titles).through(:anime_tags) }
   end
 
   describe "columns" do

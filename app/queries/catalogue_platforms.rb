@@ -27,6 +27,6 @@ class CataloguePlatforms
     @counts ||= StreamingAvailability.where(country_code: country_code)
                                      .group(:streaming_platform_id)
                                      .distinct
-                                     .count(:anime_id)
+                                     .count(:title_id)
   end
 end

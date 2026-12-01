@@ -7,7 +7,7 @@ RSpec.describe "Watchlist layout on a phone", type: :system, js: true do
 
   before do
     page.current_window.resize_to(393, 852)
-    create(:watchlist_entry, :watching, user: user, anime: create(:anime, episodes: 13))
+    create(:watchlist_entry, :watching, user: user, title: create(:title, episodes: 13))
     Warden.test_mode!
     login_as(user, scope: :user)
   end

@@ -7,7 +7,7 @@ RSpec.describe Recommendation, type: :model do
 
   describe "associations" do
     it { is_expected.to belong_to(:taste_profile).required }
-    it { is_expected.to belong_to(:anime).required }
+    it { is_expected.to belong_to(:title).required }
   end
 
   describe "columns" do
@@ -15,15 +15,15 @@ RSpec.describe Recommendation, type: :model do
     it { is_expected.to have_db_column(:explanation).of_type(:text) }
     it { is_expected.to have_db_column(:explanation_digest).of_type(:string) }
     it { is_expected.to have_db_column(:explained_at).of_type(:datetime) }
-    it { is_expected.to have_db_index([ :taste_profile_id, :anime_id ]).unique }
+    it { is_expected.to have_db_index([ :taste_profile_id, :title_id ]).unique }
     it { is_expected.to have_db_index([ :taste_profile_id, :score ]) }
-    it { is_expected.to have_db_index(:anime_id) }
+    it { is_expected.to have_db_index(:title_id) }
   end
 
   describe "validations" do
     subject { create(:recommendation) }
 
-    it { is_expected.to validate_uniqueness_of(:anime_id).scoped_to(:taste_profile_id) }
+    it { is_expected.to validate_uniqueness_of(:title_id).scoped_to(:taste_profile_id) }
     it { is_expected.to validate_presence_of(:score) }
     it { is_expected.to validate_numericality_of(:score).is_greater_than_or_equal_to(0).is_less_than_or_equal_to(1) }
   end

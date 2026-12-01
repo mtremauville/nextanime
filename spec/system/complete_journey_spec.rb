@@ -10,7 +10,7 @@ RSpec.describe "The journey of a new visitor", type: :system, js: true do
 
   before do
     %w[One Two Three].each do |name|
-      create(:anime, title_romaji: "Journey #{name}", title_english: nil, genres: [ thriller ],
+      create(:title, title_romaji: "Journey #{name}", title_english: nil, genres: [ thriller ],
                      format: :tv, episodes: 12, cover_image_url: "https://img.test/cover.jpg")
     end
   end
@@ -24,7 +24,7 @@ RSpec.describe "The journey of a new visitor", type: :system, js: true do
     visit root_path
     within(".na-hero") { click_link "Commencer à swiper" }
     expect(page).to have_current_path(discover_path)
-    swiped_id = find(visible_slot)["data-anime-id"].to_i
+    swiped_id = find(visible_slot)["data-title-id"].to_i
     click_button "J'aime cet anime"
     expect(page).to have_percent(33)
     swiped_id
@@ -44,7 +44,7 @@ RSpec.describe "The journey of a new visitor", type: :system, js: true do
     visit recommendations_path
     expect(page).to have_css("[data-role='recommendation']", count: 2)
 
-    anime = Anime.where.not(id: swiped_id).order(:id).first
+    anime = Title.where.not(id: swiped_id).order(:id).first
     within("[data-role='recommendation']", text: anime.display_title) { click_link anime.display_title }
     expect(page).to have_css("h1", text: anime.display_title)
     anime

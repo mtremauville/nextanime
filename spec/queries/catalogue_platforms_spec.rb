@@ -7,7 +7,7 @@ RSpec.describe CataloguePlatforms do
   let!(:idle) { create(:streaming_platform, name: "Idle") }
 
   def offer(anime, platform, country_code: "FR", offer_type: "flatrate")
-    create(:streaming_availability, anime: anime, streaming_platform: platform,
+    create(:streaming_availability, title: anime, streaming_platform: platform,
                                     country_code: country_code, offer_type: offer_type)
   end
 
@@ -16,14 +16,14 @@ RSpec.describe CataloguePlatforms do
   end
 
   before do
-    2.times { offer(create(:anime), crunchyroll) }
-    shared = create(:anime)
+    2.times { offer(create(:title), crunchyroll) }
+    shared = create(:title)
     offer(shared, crunchyroll)
     offer(shared, netflix)
     offer(shared, netflix, offer_type: "ads")
-    offer(create(:anime), netflix)
-    2.times { offer(create(:anime), disney) }
-    offer(create(:anime), disney, country_code: "US")
+    offer(create(:title), netflix)
+    2.times { offer(create(:title), disney) }
+    offer(create(:title), disney, country_code: "US")
   end
 
   it "lists the platforms of the country with their anime, the most offered first and by name among equals" do

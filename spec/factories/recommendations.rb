@@ -1,7 +1,7 @@
 FactoryBot.define do
   factory :recommendation do
     taste_profile
-    anime
+    title
     score { 0.87 }
   end
 end

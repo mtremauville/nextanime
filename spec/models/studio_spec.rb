@@ -9,7 +9,7 @@ RSpec.describe Studio, type: :model do
 
   describe "associations" do
     it { is_expected.to have_many(:anime_studios).dependent(:destroy) }
-    it { is_expected.to have_many(:animes).through(:anime_studios) }
+    it { is_expected.to have_many(:titles).through(:anime_studios) }
   end
 
   describe "columns" do

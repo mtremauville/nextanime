@@ -1,16 +1,16 @@
 require "rails_helper"
 
 RSpec.describe "Swipe sessions", type: :request do
-  before { create_list(:anime, 25, cover_image_url: "https://img.test/cover.jpg") }
+  before { create_list(:title, 25, cover_image_url: "https://img.test/cover.jpg") }
 
   def deck_ids
     Capybara.string(response.body)
             .all("[data-swipe-deck-target='slot']", visible: :all)
-            .map { |slot| slot["data-anime-id"].to_i }
+            .map { |slot| slot["data-title-id"].to_i }
   end
 
-  def swipe(anime_id, liked: true)
-    post swipes_path, params: { anime_id: anime_id, liked: liked }
+  def swipe(title_id, liked: true)
+    post swipes_path, params: { title_id: title_id, liked: liked }
   end
 
   it "shows a session of 20 cards" do
@@ -59,7 +59,7 @@ RSpec.describe "Swipe sessions", type: :request do
   it "draws a new session once the 20 cards have been swiped" do
     get discover_path
     drawn = deck_ids
-    drawn.each { |anime_id| swipe(anime_id, liked: false) }
+    drawn.each { |title_id| swipe(title_id, liked: false) }
 
     get discover_path
 

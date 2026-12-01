@@ -71,8 +71,8 @@ RSpec.describe "Catalogue filters sheet", type: :system, js: true do
     end
 
     it "filters the catalogue from the sheet and closes it" do
-      create(:anime, title_romaji: "Series", format: :tv)
-      create(:anime, title_romaji: "Film", format: :movie)
+      create(:title, title_romaji: "Series", format: :tv)
+      create(:title, title_romaji: "Film", format: :movie)
       visit catalogue_path
       expect(page).to have_css("[data-role='catalogue-item']", count: 2)
 

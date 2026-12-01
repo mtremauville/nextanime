@@ -1,6 +1,6 @@
 FactoryBot.define do
   factory :anime_studio do
-    anime
+    title
     studio
     main { false }
   end

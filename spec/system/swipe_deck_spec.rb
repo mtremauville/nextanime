@@ -4,7 +4,7 @@ RSpec.describe "Swiping the deck", type: :system, js: true do
   let(:visible_slot) { ".na-swipe-deck__slot:not([hidden])" }
 
   before do
-    create_list(:anime, 3, cover_image_url: "https://img.test/cover.jpg")
+    create_list(:title, 3, cover_image_url: "https://img.test/cover.jpg")
     visit discover_path
   end
 
@@ -14,7 +14,7 @@ RSpec.describe "Swiping the deck", type: :system, js: true do
   end
 
   def displayed_anime_id
-    find(visible_slot)["data-anime-id"].to_i
+    find(visible_slot)["data-title-id"].to_i
   end
 
   it "starts on the first card" do
@@ -38,7 +38,7 @@ RSpec.describe "Swiping the deck", type: :system, js: true do
     click_button "J'aime cet anime"
     expect(page).to have_percent(33)
 
-    expect(Swipe.last).to have_attributes(anime_id: first_id, liked: true)
+    expect(Swipe.last).to have_attributes(title_id: first_id, liked: true)
   end
 
   it "records the pass for the anime that was on screen" do
@@ -47,7 +47,7 @@ RSpec.describe "Swiping the deck", type: :system, js: true do
     click_button "Passer cet anime"
     expect(page).to have_percent(33)
 
-    expect(Swipe.last).to have_attributes(anime_id: first_id, liked: false)
+    expect(Swipe.last).to have_attributes(title_id: first_id, liked: false)
   end
 
   it "moves the progress up while the visitor swipes" do
@@ -66,7 +66,7 @@ RSpec.describe "Swiping the deck", type: :system, js: true do
       find("body").send_keys(:arrow_right)
 
       expect(page).to have_percent(33)
-      expect(Swipe.last).to have_attributes(anime_id: first_id, liked: true)
+      expect(Swipe.last).to have_attributes(title_id: first_id, liked: true)
     end
 
     it "passes with the left arrow" do
@@ -75,7 +75,7 @@ RSpec.describe "Swiping the deck", type: :system, js: true do
       find("body").send_keys(:arrow_left)
 
       expect(page).to have_percent(33)
-      expect(Swipe.last).to have_attributes(anime_id: first_id, liked: false)
+      expect(Swipe.last).to have_attributes(title_id: first_id, liked: false)
     end
 
     it "leaves the arrows to the country selector" do
@@ -109,7 +109,7 @@ RSpec.describe "Swiping the deck", type: :system, js: true do
       drag_card_by(180)
 
       expect(page).to have_percent(33)
-      expect(Swipe.last).to have_attributes(anime_id: first_id, liked: true)
+      expect(Swipe.last).to have_attributes(title_id: first_id, liked: true)
     end
 
     it "passes when the card is dragged to the left" do
@@ -118,7 +118,7 @@ RSpec.describe "Swiping the deck", type: :system, js: true do
       drag_card_by(-180)
 
       expect(page).to have_percent(33)
-      expect(Swipe.last).to have_attributes(anime_id: first_id, liked: false)
+      expect(Swipe.last).to have_attributes(title_id: first_id, liked: false)
     end
 
     it "keeps the card when the drag is too short" do
@@ -144,7 +144,7 @@ RSpec.describe "Swiping the deck", type: :system, js: true do
   end
 
   it "starts a new session from the end of the previous one" do
-    create_list(:anime, 2, cover_image_url: "https://img.test/cover.jpg")
+    create_list(:title, 2, cover_image_url: "https://img.test/cover.jpg")
     click_button "J'aime cet anime"
     expect(page).to have_percent(33)
     click_button "J'aime cet anime"

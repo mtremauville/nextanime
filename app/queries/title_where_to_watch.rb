@@ -1,6 +1,6 @@
 # What the "where to watch" block of the page of an anime shows for a country: the platforms that
 # offer the anime there, the best offers first, each with the link to watch it.
-class AnimeWhereToWatch
+class TitleWhereToWatch
   Entry = Data.define(:platform, :offer_types, :url)
 
   OFFER_RANK = %w[flatrate free ads].each_with_index.to_h.freeze

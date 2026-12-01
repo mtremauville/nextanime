@@ -6,7 +6,7 @@ RSpec.describe "Refreshing the taste panel while swiping", type: :system, js: tr
 
   before do
     thriller = create(:genre, name: "Thriller")
-    create_list(:anime, 3, cover_image_url: "https://img.test/cover.jpg", genres: [ thriller ])
+    create_list(:title, 3, cover_image_url: "https://img.test/cover.jpg", genres: [ thriller ])
     visit discover_path
   end
 

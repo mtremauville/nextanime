@@ -3,16 +3,16 @@ module Organisms
   class CatalogueGridComponent < ViewComponent::Base
     DOM_ID = "catalogue-grid".freeze
 
-    def initialize(animes:, scorer: nil, listed_ids: Set.new, platforms_by_anime: {})
+    def initialize(animes:, scorer: nil, listed_ids: Set.new, platforms_by_title: {})
       @animes = animes
       @scorer = scorer
       @listed_ids = listed_ids
-      @platforms_by_anime = platforms_by_anime
+      @platforms_by_title = platforms_by_title
       super()
     end
 
     private
 
-    attr_reader :animes, :scorer, :listed_ids, :platforms_by_anime
+    attr_reader :animes, :scorer, :listed_ids, :platforms_by_title
   end
 end

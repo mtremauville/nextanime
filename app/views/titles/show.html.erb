@@ -7,7 +7,7 @@
     <%= link_to t(".back_to_catalogue"), catalogue_path, class: "na-anime-page__back" %>
   <% end %>
 
-  <%= render Organisms::AnimeHeroComponent.new(anime: @anime, details: @details, match_percent: @match_percent, reason: @reason) do |hero| %>
+  <%= render Organisms::TitleHeroComponent.new(anime: @anime, details: @details, match_percent: @match_percent, reason: @reason) do |hero| %>
     <% hero.with_actions do %>
       <%= render Molecules::WatchlistButtonComponent.new(anime: @anime, member: current_user, entry: @watchlist_entry) %>
     <% end %>

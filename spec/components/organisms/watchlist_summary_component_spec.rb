@@ -24,13 +24,13 @@ RSpec.describe Organisms::WatchlistSummaryComponent, type: :component do
   it "invites to resume at the episode after the last one watched" do
     render_summary(resume_entry: entry)
 
-    expect(page).to have_text("Tu en étais à l'épisode 15 de #{entry.anime.display_title}")
+    expect(page).to have_text("Tu en étais à l'épisode 15 de #{entry.title.display_title}")
   end
 
   it "links to the page of the anime to resume" do
     render_summary(resume_entry: entry)
 
-    expect(page).to have_link("Voir la fiche", href: Rails.application.routes.url_helpers.anime_path(entry.anime))
+    expect(page).to have_link("Voir la fiche", href: Rails.application.routes.url_helpers.title_path(entry.title))
   end
 
   it "has nothing to resume without an entry being watched" do

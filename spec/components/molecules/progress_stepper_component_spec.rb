@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Molecules::ProgressStepperComponent, type: :component do
   def render_stepper(progress: 3, episodes: 12, status: nil)
-    entry = create(:watchlist_entry, :watching, progress: progress, anime: create(:anime, episodes: episodes))
+    entry = create(:watchlist_entry, :watching, progress: progress, title: create(:title, episodes: episodes))
     render_inline(described_class.new(entry: entry, status: status))
     entry
   end
@@ -23,7 +23,7 @@ RSpec.describe Molecules::ProgressStepperComponent, type: :component do
 
   it "names each button after the anime" do
     entry = render_stepper
-    title = entry.anime.display_title
+    title = entry.title.display_title
 
     expect(page).to have_css("button[aria-label='Un épisode de plus pour #{title}']")
     expect(page).to have_css("button[aria-label='Un épisode de moins pour #{title}']")

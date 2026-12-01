@@ -43,15 +43,15 @@ class UserDataExport
     profile = user.taste_profile
     return [] unless profile
 
-    profile.swipes.includes(:anime).order(:created_at, :id).map do |swipe|
-      { anime: anime_summary(swipe.anime), liked: swipe.liked, swiped_at: swipe.created_at.iso8601 }
+    profile.swipes.includes(:title).order(:created_at, :id).map do |swipe|
+      { anime: title_summary(swipe.title), liked: swipe.liked, swiped_at: swipe.created_at.iso8601 }
     end
   end
 
   def watchlist
-    user.watchlist_entries.includes(:anime).order(:created_at, :id).map do |entry|
+    user.watchlist_entries.includes(:title).order(:created_at, :id).map do |entry|
       {
-        anime: anime_summary(entry.anime),
+        anime: title_summary(entry.title),
         status: entry.status,
         progress: entry.progress,
         added_at: entry.created_at.iso8601
@@ -59,7 +59,7 @@ class UserDataExport
     end
   end
 
-  def anime_summary(anime)
+  def title_summary(anime)
     { anilist_id: anime.anilist_id, title: anime.display_title }
   end
 end

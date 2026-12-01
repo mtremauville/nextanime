@@ -1,9 +1,9 @@
 require "rails_helper"
 
-RSpec.describe AnimeSummary do
+RSpec.describe TitleSummary do
   def anime_with(studio: nil, **attributes)
-    anime = create(:anime, format: nil, start_date: nil, episodes: nil, **attributes)
-    create(:anime_studio, anime: anime, studio: create(:studio, name: studio), main: true) if studio
+    anime = create(:title, format: nil, start_date: nil, episodes: nil, **attributes)
+    create(:anime_studio, title: anime, studio: create(:studio, name: studio), main: true) if studio
     anime.reload
   end
 

@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Moving the progress of a watchlist entry", type: :request do
   let(:member) { create(:user) }
-  let(:entry) { create(:watchlist_entry, :watching, user: member, progress: 3, anime: create(:anime, episodes: 12)) }
+  let(:entry) { create(:watchlist_entry, :watching, user: member, progress: 3, title: create(:title, episodes: 12)) }
 
   context "when a member is signed in" do
     before { sign_in member }
@@ -20,7 +20,7 @@ RSpec.describe "Moving the progress of a watchlist entry", type: :request do
     end
 
     it "completes the anime on its last episode" do
-      last = create(:watchlist_entry, :watching, user: member, progress: 11, anime: create(:anime, episodes: 12))
+      last = create(:watchlist_entry, :watching, user: member, progress: 11, title: create(:title, episodes: 12))
 
       patch watchlist_entry_path(last), params: { move: "advance" }
 

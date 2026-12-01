@@ -12,14 +12,14 @@ RSpec.describe TmdbMatch, type: :model do
   end
 
   describe "associations" do
-    it { is_expected.to belong_to(:anime) }
+    it { is_expected.to belong_to(:title) }
   end
 
   describe "columns" do
     it { is_expected.to have_db_column(:tmdb_id).of_type(:integer) }
     it { is_expected.to have_db_column(:media_type).of_type(:string) }
     it { is_expected.to have_db_column(:checked_at).of_type(:datetime).with_options(null: false) }
-    it { is_expected.to have_db_index(:anime_id).unique(true) }
+    it { is_expected.to have_db_index(:title_id).unique(true) }
   end
 
   describe "media types" do
@@ -33,7 +33,7 @@ RSpec.describe TmdbMatch, type: :model do
 
   describe "validations" do
     it { is_expected.to validate_presence_of(:checked_at) }
-    it { is_expected.to validate_uniqueness_of(:anime_id) }
+    it { is_expected.to validate_uniqueness_of(:title_id) }
 
     it "rejects a TMDB id without media type" do
       expect(build(:tmdb_match, media_type: nil)).not_to be_valid

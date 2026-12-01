@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Molecules::AiringItemComponent, type: :component do
   let(:anime) do
-    create(:anime, title_romaji: "Sousou no Frieren", title_english: "Frieren",
+    create(:title, title_romaji: "Sousou no Frieren", title_english: "Frieren",
                    cover_image_url: "https://img.example/frieren.jpg",
                    next_episode: 4, next_airing_at: Time.zone.local(2026, 10, 23, 20, 0))
   end
@@ -34,7 +34,7 @@ RSpec.describe Molecules::AiringItemComponent, type: :component do
   end
 
   it "shows a colored block when the anime has no poster" do
-    render_item(create(:anime, cover_image_url: nil, next_episode: 1, next_airing_at: Time.zone.local(2026, 10, 23, 20, 0)))
+    render_item(create(:title, cover_image_url: nil, next_episode: 1, next_airing_at: Time.zone.local(2026, 10, 23, 20, 0)))
 
     expect(page).to have_no_css("img")
     expect(page).to have_css("div.na-airing__poster.na-poster--violet")
@@ -42,7 +42,7 @@ RSpec.describe Molecules::AiringItemComponent, type: :component do
 
   describe "when the anime is in the watchlist" do
     let(:anime) do
-      create(:anime, title_romaji: "Glitch Samurai", title_english: nil, next_episode: 4,
+      create(:title, title_romaji: "Glitch Samurai", title_english: nil, next_episode: 4,
                      next_airing_at: Time.zone.local(2026, 10, 23, 20, 0))
     end
 

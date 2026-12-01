@@ -8,8 +8,8 @@ RSpec.describe Genre, type: :model do
   end
 
   describe "associations" do
-    it { is_expected.to have_many(:anime_genres).dependent(:destroy) }
-    it { is_expected.to have_many(:animes).through(:anime_genres) }
+    it { is_expected.to have_many(:title_genres).dependent(:destroy) }
+    it { is_expected.to have_many(:titles).through(:title_genres) }
   end
 
   describe "columns" do

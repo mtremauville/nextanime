@@ -3,8 +3,8 @@ require "rails_helper"
 RSpec.describe Molecules::TagGaugeListComponent, type: :component do
   let(:tags) do
     [
-      AnimeDetails::RankedTag.new(name: "Démons", rank: 92),
-      AnimeDetails::RankedTag.new(name: "Humour noir", rank: 55)
+      TitleDetails::RankedTag.new(name: "Démons", rank: 92),
+      TitleDetails::RankedTag.new(name: "Humour noir", rank: 55)
     ]
   end
 

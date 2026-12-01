@@ -5,7 +5,7 @@ RSpec.describe SyncStreamingAvailabilitiesBatchJob, type: :job do
   include ActiveSupport::Testing::TimeHelpers
 
   let(:sync) { instance_double(Tmdb::AvailabilitySync, call: report) }
-  let(:animes) { create_list(:anime, 2) }
+  let(:animes) { create_list(:title, 2) }
   let(:report) { build_report(matched: animes) }
 
   def build_report(matched: [], unmatched: [], failed: [])
@@ -24,7 +24,7 @@ RSpec.describe SyncStreamingAvailabilitiesBatchJob, type: :job do
 
   describe "#perform" do
     it "synchronizes the given anime only" do
-      create(:anime)
+      create(:title)
 
       described_class.perform_now(animes.map(&:id))
 

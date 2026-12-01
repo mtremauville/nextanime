@@ -7,7 +7,7 @@ RSpec.describe "Catalogue without result", type: :request do
 
   describe "GET /catalogue" do
     it "says that nothing matches and offers the whole catalogue" do
-      create(:anime, title_romaji: "Monster")
+      create(:title, title_romaji: "Monster")
 
       get catalogue_path, params: { q: "zzz" }
 
@@ -23,7 +23,7 @@ RSpec.describe "Catalogue without result", type: :request do
     end
 
     it "keeps the chips, so that a filter can be removed from there" do
-      create(:anime, title_romaji: "Series", format: :tv)
+      create(:title, title_romaji: "Series", format: :tv)
 
       get catalogue_path, params: { formats: %w[movie] }
 
@@ -31,7 +31,7 @@ RSpec.describe "Catalogue without result", type: :request do
     end
 
     it "does not show the empty state when there is something to show" do
-      create(:anime, title_romaji: "Monster")
+      create(:title, title_romaji: "Monster")
 
       get catalogue_path
 

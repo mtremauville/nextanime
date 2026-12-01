@@ -8,18 +8,18 @@ RSpec.describe AnimeTag, type: :model do
   end
 
   describe "associations" do
-    it { is_expected.to belong_to(:anime) }
+    it { is_expected.to belong_to(:title) }
     it { is_expected.to belong_to(:tag) }
   end
 
   describe "columns" do
     it { is_expected.to have_db_column(:rank).of_type(:integer).with_options(null: false) }
-    it { is_expected.to have_db_index(%i[anime_id tag_id]).unique(true) }
+    it { is_expected.to have_db_index(%i[title_id tag_id]).unique(true) }
     it { is_expected.to have_db_index(:tag_id) }
   end
 
   describe "validations" do
-    it { is_expected.to validate_uniqueness_of(:tag_id).scoped_to(:anime_id) }
+    it { is_expected.to validate_uniqueness_of(:tag_id).scoped_to(:title_id) }
 
     it do
       expect(anime_tag).to validate_numericality_of(:rank)

@@ -1,6 +1,6 @@
 # Everything the page of an anime shows, ready to display: the labels of its header,
 # its tags ranked by relevance and the lines of its information card.
-class AnimeDetails
+class TitleDetails
   MAX_TAGS = 8
   INFORMATION_KEYS = %i[format episodes studio season status score].freeze
 
@@ -8,10 +8,10 @@ class AnimeDetails
 
   def initialize(anime)
     @anime = anime
-    @summary = AnimeSummary.new(anime)
+    @summary = TitleSummary.new(anime)
   end
 
-  def eyebrow = joined([ summary.badge, status_label ], AnimeSummary::SEPARATOR)
+  def eyebrow = joined([ summary.badge, status_label ], TitleSummary::SEPARATOR)
 
   def meta = summary.meta
 
@@ -20,11 +20,11 @@ class AnimeDetails
   def season_label = joined([ season_name, anime.season_year ], " ")
 
   def status_label
-    I18n.t("animes.statuses.#{anime.airing_status}") if anime.airing_status
+    I18n.t("titles.statuses.#{anime.airing_status}") if anime.airing_status
   end
 
   def score_label
-    I18n.t("animes.score", score: anime.average_score) if anime.average_score
+    I18n.t("titles.score", score: anime.average_score) if anime.average_score
   end
 
   def tags
@@ -39,7 +39,7 @@ class AnimeDetails
     values = [ format_label, anime.episodes&.to_s, anime.main_studio&.name, season_label, status_label, score_label ]
 
     INFORMATION_KEYS.zip(values).filter_map do |key, value|
-      [ I18n.t("animes.information.#{key}"), value ] if value.present?
+      [ I18n.t("titles.information.#{key}"), value ] if value.present?
     end
   end
 
@@ -48,11 +48,11 @@ class AnimeDetails
   attr_reader :anime, :summary
 
   def format_label
-    I18n.t("animes.formats.#{anime.format}") if anime.format
+    I18n.t("titles.formats.#{anime.format}") if anime.format
   end
 
   def season_name
-    I18n.t("animes.seasons.#{anime.season}") if anime.season
+    I18n.t("titles.seasons.#{anime.season}") if anime.season
   end
 
   def joined(parts, separator) = parts.compact.join(separator).presence

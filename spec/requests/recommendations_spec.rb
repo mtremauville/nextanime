@@ -37,7 +37,7 @@ RSpec.describe "Recommendations", type: :request do
     context "with passes only" do
       it "invites to swipe" do
         sign_in user
-        user.create_taste_profile!.record_swipe(create(:anime), liked: false)
+        user.create_taste_profile!.record_swipe(create(:title), liked: false)
 
         get recommendations_path
 
@@ -47,9 +47,9 @@ RSpec.describe "Recommendations", type: :request do
     end
 
     context "with a like" do
-      let!(:liked) { create(:anime, genres: [ thriller ], format: :tv) }
-      let!(:close) { create(:anime, genres: [ thriller ], format: :tv) }
-      let!(:neutral) { create(:anime, genres: [ cooking ], format: :movie) }
+      let!(:liked) { create(:title, genres: [ thriller ], format: :tv) }
+      let!(:close) { create(:title, genres: [ thriller ], format: :tv) }
+      let!(:neutral) { create(:title, genres: [ cooking ], format: :movie) }
 
       before do
         sign_in user
@@ -140,9 +140,9 @@ RSpec.describe "Recommendations", type: :request do
       end
 
       it "gives the swipes of the visitor to the account, whose recommendations are then ready" do
-        liked = create(:anime, genres: [ thriller ])
-        other = create(:anime, genres: [ thriller ])
-        post swipes_path, params: { anime_id: liked.id, liked: true, position: 1, total: 24 }
+        liked = create(:title, genres: [ thriller ])
+        other = create(:title, genres: [ thriller ])
+        post swipes_path, params: { title_id: liked.id, liked: true, position: 1, total: 24 }
 
         post user_session_path, params: { user: { email: user.email, password: user.password } }
         get recommendations_path
@@ -153,9 +153,9 @@ RSpec.describe "Recommendations", type: :request do
   end
 
   describe "GET /recos, the page as a whole" do
-    let!(:liked) { create(:anime, genres: [ thriller ], format: :tv) }
-    let!(:series) { create(:anime, genres: [ thriller ], format: :tv) }
-    let!(:movie) { create(:anime, genres: [ thriller ], format: :movie) }
+    let!(:liked) { create(:title, genres: [ thriller ], format: :tv) }
+    let!(:series) { create(:title, genres: [ thriller ], format: :tv) }
+    let!(:movie) { create(:title, genres: [ thriller ], format: :movie) }
 
     before do
       sign_in user
@@ -211,8 +211,8 @@ RSpec.describe "Recommendations", type: :request do
   end
 
   describe "GET /recos once every anime has been swiped" do
-    let!(:liked) { create(:anime, genres: [ thriller ]) }
-    let!(:passed) { create(:anime, genres: [ cooking ]) }
+    let!(:liked) { create(:title, genres: [ thriller ]) }
+    let!(:passed) { create(:title, genres: [ cooking ]) }
 
     before do
       sign_in user
@@ -244,11 +244,11 @@ RSpec.describe "Recommendations", type: :request do
 
   describe "GET /recos explanation of the match" do
     let(:mind_games) { create(:tag, name: "Mind Games") }
-    let(:liked) { create(:anime, genres: [ thriller ]) }
+    let(:liked) { create(:title, genres: [ thriller ]) }
     let!(:candidates) do
       Array.new(3) do |index|
-        create(:anime, title_romaji: "Candidate #{index}", title_english: nil, genres: [ thriller ]).tap do |anime|
-          create(:anime_tag, anime: anime, tag: mind_games, rank: 70)
+        create(:title, title_romaji: "Candidate #{index}", title_english: nil, genres: [ thriller ]).tap do |anime|
+          create(:anime_tag, title: anime, tag: mind_games, rank: 70)
         end
       end
     end
@@ -263,7 +263,7 @@ RSpec.describe "Recommendations", type: :request do
     end
 
     before do
-      create(:anime_tag, anime: liked, tag: mind_games, rank: 80)
+      create(:anime_tag, title: liked, tag: mind_games, rank: 80)
       sign_in user
       user.create_taste_profile!.record_swipe(liked, liked: true)
     end
@@ -282,8 +282,8 @@ RSpec.describe "Recommendations", type: :request do
     end
   end
   describe "the platforms of the recommended anime" do
-    let(:liked) { create(:anime, genres: [ thriller ]) }
-    let(:close) { create(:anime, genres: [ thriller ]) }
+    let(:liked) { create(:title, genres: [ thriller ]) }
+    let(:close) { create(:title, genres: [ thriller ]) }
     let(:netflix) { create(:streaming_platform, name: "Netflix", slug: "netflix") }
 
     before do
@@ -292,7 +292,7 @@ RSpec.describe "Recommendations", type: :request do
     end
 
     it "shows the platforms of a recommended anime in France by default" do
-      create(:streaming_availability, anime: close, streaming_platform: netflix, country_code: "FR")
+      create(:streaming_availability, title: close, streaming_platform: netflix, country_code: "FR")
 
       get recommendations_path
 
@@ -300,7 +300,7 @@ RSpec.describe "Recommendations", type: :request do
     end
 
     it "shows the platforms of the country that was chosen" do
-      create(:streaming_availability, anime: close, streaming_platform: netflix, country_code: "CH")
+      create(:streaming_availability, title: close, streaming_platform: netflix, country_code: "CH")
       patch country_path, params: { country: "CH" }
 
       get recommendations_path
@@ -309,7 +309,7 @@ RSpec.describe "Recommendations", type: :request do
     end
 
     it "does not show the platforms of another country" do
-      create(:streaming_availability, anime: close, streaming_platform: netflix, country_code: "CH")
+      create(:streaming_availability, title: close, streaming_platform: netflix, country_code: "CH")
 
       get recommendations_path
 

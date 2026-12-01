@@ -5,8 +5,8 @@ RSpec.describe WatchlistOverview do
   let(:overview) { described_class.new(WatchlistEntry.where(user: user)) }
 
   def add_entry(*traits, progress: nil, episodes: 12, **attributes)
-    anime = create(:anime, episodes: episodes)
-    entry_attributes = { user: user, anime: anime, **attributes }
+    anime = create(:title, episodes: episodes)
+    entry_attributes = { user: user, title: anime, **attributes }
     entry_attributes[:progress] = progress if progress
     create(:watchlist_entry, *traits, **entry_attributes)
   end
@@ -95,8 +95,8 @@ RSpec.describe WatchlistOverview do
       add_entry
       entry = overview.listed(nil).to_a.first
 
-      expect(entry.association(:anime)).to be_loaded
-      expect(entry.anime.association(:main_studio)).to be_loaded
+      expect(entry.association(:title)).to be_loaded
+      expect(entry.title.association(:main_studio)).to be_loaded
     end
   end
 end
