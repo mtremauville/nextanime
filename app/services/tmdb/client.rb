@@ -7,6 +7,8 @@ module Tmdb
     MEDIA_TYPES = %w[tv movie].freeze
     OPEN_TIMEOUT_SECONDS = 5
     READ_TIMEOUT_SECONDS = 15
+    LANGUAGE = "fr-FR".freeze
+    POPULARITY_ORDER = "popularity.desc".freeze
     NETWORK_ERRORS = [
       Net::OpenTimeout, Net::ReadTimeout, SocketError, SystemCallError, IOError, OpenSSL::SSL::SSLError
     ].freeze
@@ -23,6 +25,14 @@ module Tmdb
     # The offers of a title, by country code (FR, US...).
     def watch_providers(media_type:, tmdb_id:)
       results("#{media_segment(media_type)}/#{Integer(tmdb_id)}/watch/providers")
+    end
+
+    # A page of the most popular titles, films or series.
+    def discover(media_type:, page:)
+      results(
+        "discover/#{media_segment(media_type)}",
+        language: LANGUAGE, include_adult: false, sort_by: POPULARITY_ORDER, page: Integer(page)
+      )
     end
 
     private

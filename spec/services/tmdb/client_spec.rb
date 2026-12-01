@@ -127,4 +127,56 @@ RSpec.describe Tmdb::Client do
 
     it_behaves_like "a call that handles the TMDB failures"
   end
+
+  describe "#discover" do
+    let(:url) { %r{api\.themoviedb\.org/3/discover/} }
+    let(:perform) { -> { client.discover(media_type: :movie, page: 1) } }
+
+    before do
+      stub_request(:get, "#{base_url}/discover/movie").with(query: hash_including({})).to_return(json_response("discover_movie.json"))
+      stub_request(:get, "#{base_url}/discover/tv").with(query: hash_including({})).to_return(json_response("discover_tv.json"))
+    end
+
+    it "lists the films on the movie endpoint, most popular first" do
+      client.discover(media_type: :movie, page: 1)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/discover/movie").with(query: hash_including("sort_by" => "popularity.desc"))
+    end
+
+    it "lists the series on the tv endpoint" do
+      client.discover(media_type: :tv, page: 1)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/discover/tv").with(query: hash_including("page" => "1"))
+    end
+
+    it "asks for the page given" do
+      client.discover(media_type: :movie, page: 3)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/discover/movie").with(query: hash_including("page" => "3"))
+    end
+
+    it "asks for French texts" do
+      client.discover(media_type: :movie, page: 1)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/discover/movie").with(query: hash_including("language" => "fr-FR"))
+    end
+
+    it "leaves the adult titles out" do
+      client.discover(media_type: :movie, page: 1)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/discover/movie").with(query: hash_including("include_adult" => "false"))
+    end
+
+    it "returns the results of the page" do
+      results = client.discover(media_type: :movie, page: 1)
+
+      expect(results.map { |result| result["id"] }).to eq([ 129, 603 ])
+    end
+
+    it "refuses an unknown media type" do
+      expect { client.discover(media_type: :book, page: 1) }.to raise_error(ArgumentError, /Unknown media type/)
+    end
+
+    it_behaves_like "a call that handles the TMDB failures"
+  end
 end

@@ -1,0 +1,21 @@
+{
+  "page": 1,
+  "results": [
+    {
+      "id": 209867,
+      "name": "Frieren",
+      "original_name": "葬送のフリーレン",
+      "overview": "Après la défaite du roi démon, l'elfe Frieren poursuit son voyage.",
+      "poster_path": "/frieren.jpg",
+      "backdrop_path": "/frieren_backdrop.jpg",
+      "first_air_date": "2023-09-29",
+      "genre_ids": [16, 10765],
+      "original_language": "ja",
+      "vote_average": 8.8,
+      "vote_count": 1200,
+      "popularity": 120.3
+    }
+  ],
+  "total_pages": 500,
+  "total_results": 10000
+}
