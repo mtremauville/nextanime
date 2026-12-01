@@ -1,4 +1,4 @@
-# Says in one sentence why an anime fits a taste profile: the tags, then the genres,
+# Says in one sentence why an anime fits a taste profile: the keywords, then the genres,
 # that the profile loves and the anime carries. Nothing is said when there is nothing in common.
 class MatchExplainer
   LIMIT = 3
@@ -10,7 +10,7 @@ class MatchExplainer
   end
 
   def call(anime)
-    names = (loved_tags(anime) + loved_genres(anime)).first(LIMIT)
+    names = (loved_keywords(anime) + loved_genres(anime)).first(LIMIT)
     return if names.empty?
 
     I18n.t("match_explanation.sentence", names: names.to_sentence(**JOINERS))
@@ -20,7 +20,7 @@ class MatchExplainer
 
   attr_reader :genre_weights, :keyword_weights
 
-  def loved_tags(anime) = loved(anime.anime_tags.map { |anime_tag| anime_tag.tag.name }, keyword_weights)
+  def loved_keywords(anime) = loved(anime.keywords.map(&:name), keyword_weights)
 
   def loved_genres(anime) = loved(anime.genres.map(&:name), genre_weights)
 

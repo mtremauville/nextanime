@@ -45,7 +45,7 @@ class RecommendationBuilder
   end
 
   def candidates
-    Title.where.not(id: taste_profile.swiped_anime_ids).includes(:genres, anime_tags: :tag)
+    Title.where.not(id: taste_profile.swiped_anime_ids).includes(:genres, :keywords)
   end
 
   def save(scores)

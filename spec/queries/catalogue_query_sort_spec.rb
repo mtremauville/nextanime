@@ -112,12 +112,12 @@ RSpec.describe CatalogueQuery, "sorting" do
   end
 
   describe "the sort by match on a larger catalogue" do
-    it "only builds the tags of the anime of the page" do
+    it "builds no keyword for the anime it ranks" do
       profile = TasteProfile.new(genre_weights: {}, keyword_weights: { "Time Loop" => 1.0 })
-      tag = create(:tag, name: "Time Loop")
+      keyword = create(:keyword, name: "Time Loop")
       5.times do |index|
         anime = create(:title, popularity: 100 - index)
-        create(:anime_tag, title: anime, tag: tag, rank: 100)
+        create(:title_keyword, title: anime, keyword: keyword)
       end
       built = Hash.new(0)
       counter = ->(*, payload) { built[payload[:class_name]] += payload[:record_count] }
@@ -126,7 +126,7 @@ RSpec.describe CatalogueQuery, "sorting" do
         CatalogueQuery.new(per_page: 2, sort: "match", scorer: MatchScorer.new(profile)).call
       end
 
-      expect(built["AnimeTag"]).to eq(2)
+      expect(built.values_at("TitleKeyword", "Keyword")).to eq([ 0, 0 ])
     end
   end
 end

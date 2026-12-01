@@ -9,8 +9,8 @@ RSpec.describe TasteProfileCalculator do
     Genre.find_by(name: name) || create(:genre, name: name)
   end
 
-  def tag_named(name)
-    Tag.find_by(name: name) || create(:tag, name: name)
+  def keyword_named(name)
+    Keyword.find_by(name: name) || create(:keyword, name: name)
   end
 
   def anime_with_genres(*names)
@@ -19,8 +19,10 @@ RSpec.describe TasteProfileCalculator do
     end
   end
 
-  def anime_with_tag(name, rank:)
-    create(:title).tap { |anime| create(:anime_tag, title: anime, tag: tag_named(name), rank: rank) }
+  def anime_with_keywords(*names)
+    create(:title).tap do |anime|
+      names.each { |name| create(:title_keyword, title: anime, keyword: keyword_named(name)) }
+    end
   end
 
   def swipe(anime, liked:, on: profile)
@@ -92,36 +94,55 @@ RSpec.describe TasteProfileCalculator do
     end
   end
 
-  describe "tag weights" do
-    it "weighs a swipe by the rank of the tag" do
-      swipe(anime_with_tag("Manipulation", rank: 80), liked: true)
+  describe "keyword weights" do
+    it "gives a positive weight to a liked keyword, smoothed for a single swipe" do
+      swipe(anime_with_keywords("time travel"), liked: true)
 
-      expect(weights[:keyword_weights]).to eq("Manipulation" => 0.2857)
+      expect(weights[:keyword_weights]).to eq("time travel" => 0.3333)
     end
 
-    it "barely counts a tag that hardly describes the anime" do
-      swipe(anime_with_tag("Manipulation", rank: 10), liked: true)
+    it "gives a negative weight to a passed keyword" do
+      swipe(anime_with_keywords("time travel"), liked: false)
 
-      expect(weights[:keyword_weights]).to eq("Manipulation" => 0.0476)
+      expect(weights[:keyword_weights]).to eq("time travel" => -0.3333)
     end
 
-    it "gives a negative weight to a passed tag" do
-      swipe(anime_with_tag("Manipulation", rank: 50), liked: false)
+    it "grows with the likes" do
+      5.times { swipe(anime_with_keywords("time travel"), liked: true) }
 
-      expect(weights[:keyword_weights]).to eq("Manipulation" => -0.2)
+      expect(weights[:keyword_weights]).to eq("time travel" => 0.7143)
     end
 
-    it "adds up the ranks of the swipes sharing a tag" do
-      swipe(anime_with_tag("Manipulation", rank: 100), liked: true)
-      swipe(anime_with_tag("Manipulation", rank: 50), liked: true)
+    it "balances the likes against the passes" do
+      3.times { swipe(anime_with_keywords("time travel"), liked: true) }
+      swipe(anime_with_keywords("time travel"), liked: false)
 
-      expect(weights[:keyword_weights]).to eq("Manipulation" => 0.4286)
+      expect(weights[:keyword_weights]).to eq("time travel" => 0.3333)
+    end
+
+    it "counts every keyword of the title" do
+      swipe(anime_with_keywords("time travel", "dystopia"), liked: true)
+
+      expect(weights[:keyword_weights]).to eq("time travel" => 0.3333, "dystopia" => 0.3333)
+    end
+
+    it "weighs each keyword on its own" do
+      swipe(anime_with_keywords("time travel"), liked: true)
+      swipe(anime_with_keywords("dystopia"), liked: false)
+
+      expect(weights[:keyword_weights]).to eq("time travel" => 0.3333, "dystopia" => -0.3333)
     end
 
     it "leaves the genres alone" do
-      swipe(anime_with_tag("Manipulation", rank: 80), liked: true)
+      swipe(anime_with_keywords("time travel"), liked: true)
 
       expect(weights[:genre_weights]).to eq({})
+    end
+
+    it "ignores the swipes of other profiles" do
+      swipe(anime_with_keywords("time travel"), liked: true, on: create(:taste_profile))
+
+      expect(weights[:keyword_weights]).to eq({})
     end
   end
 end

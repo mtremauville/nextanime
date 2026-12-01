@@ -233,13 +233,13 @@ RSpec.describe TasteProfile, type: :model do
     it "stores the weights computed from the swipes" do
       anime = create(:title)
       create(:title_genre, title: anime, genre: create(:genre, name: "Action"))
-      create(:anime_tag, title: anime, tag: create(:tag, name: "Démons"), rank: 80)
+      create(:title_keyword, title: anime, keyword: create(:keyword, name: "Démons"))
       create(:swipe, taste_profile: profile, title: anime, liked: true)
 
       profile.refresh_weights!
 
       expect(profile.reload.genre_weights).to eq("Action" => 0.3333)
-      expect(profile.keyword_weights).to eq("Démons" => 0.2857)
+      expect(profile.keyword_weights).to eq("Démons" => 0.3333)
     end
 
     it "forgets the weights of swipes that no longer exist" do
