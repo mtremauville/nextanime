@@ -61,9 +61,10 @@ bin/rails "anilist:import_airing[500]"   # jusqu'à 500 anime en cours de diffus
 bin/rails "tmdb:import_availabilities[100]"   # où regarder les 100 plus populaires (voir ci-dessous)
 bin/rails "tmdb:import[movie,5]"              # les 100 films les plus populaires de TMDB (5 pages de 20)
 bin/rails "tmdb:import[tv,5]"                 # les 100 séries les plus populaires de TMDB
+bin/rails "tmdb:enrich[100]"                  # mots-clés et où regarder des 100 titres les plus populaires pas encore enrichis
 ```
 
-Sans argument, la limite est de 500 anime (100 pour les disponibilités). Pour `tmdb:import`, le premier argument (`movie` ou `tv`) est obligatoire et le second est le nombre de pages de 20 titres (5 par défaut). L'import des disponibilités se lance une fois le catalogue importé.
+Sans argument, la limite est de 500 anime (100 pour les disponibilités). Pour `tmdb:import`, le premier argument (`movie` ou `tv`) est obligatoire et le second est le nombre de pages de 20 titres (5 par défaut). L'import des disponibilités se lance une fois le catalogue importé. L'enrichissement (`tmdb:enrich`) se lance ensuite : il traite les titres TMDB les plus populaires qui n'ont pas encore été enrichis (100 par défaut), avec un appel TMDB par titre.
 
 La progression des imports AniList se suit dans `log/development.log` : chaque page importée y donne une ligne `Performed` (`ImportTopAnimeJob` ou `ImportAiringAnimeJob`).
 
