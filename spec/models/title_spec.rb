@@ -241,4 +241,33 @@ RSpec.describe Title, type: :model do
     it { is_expected.to have_many(:title_keywords).dependent(:destroy) }
     it { is_expected.to have_many(:keywords).through(:title_keywords) }
   end
+
+  describe "enrichment" do
+    let(:tmdb_attributes) { { anilist_id: nil, title_romaji: nil, kind: "movie", title: "Matrix" } }
+
+    it { is_expected.to have_db_column(:enriched_at).of_type(:datetime) }
+
+    describe ".awaiting_enrichment" do
+      it "keeps the TMDB titles that were never enriched" do
+        waiting = create(:title, **tmdb_attributes, tmdb_id: 1)
+        create(:title, **tmdb_attributes, tmdb_id: 2, enriched_at: Time.current)
+
+        expect(described_class.awaiting_enrichment).to contain_exactly(waiting)
+      end
+
+      it "leaves out the titles that come from AniList" do
+        create(:title)
+
+        expect(described_class.awaiting_enrichment).to be_empty
+      end
+    end
+  end
+
+  describe "watch_links" do
+    it { is_expected.to have_db_column(:watch_links).of_type(:jsonb).with_options(null: false) }
+
+    it "is empty until the title is enriched" do
+      expect(described_class.new.watch_links).to eq({})
+    end
+  end
 end
