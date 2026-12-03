@@ -21,7 +21,7 @@ class TitlesController < ApplicationController
   end
 
   def show
-    @anime = Title.includes(:genres, :main_studio, anime_tags: :tag).find(params[:id])
+    @anime = Title.includes(:genres, :main_studio, :keywords).find(params[:id])
     @details = TitleDetails.new(@anime)
     assign_match(existing_taste_profile)
     assign_watchlist_entry

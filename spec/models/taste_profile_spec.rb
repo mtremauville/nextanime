@@ -15,7 +15,7 @@ RSpec.describe TasteProfile, type: :model do
     end
 
     it "starts with empty tag weights" do
-      expect(profile.tag_weights).to eq({})
+      expect(profile.keyword_weights).to eq({})
     end
   end
 
@@ -182,7 +182,7 @@ RSpec.describe TasteProfile, type: :model do
 
   describe "#reset!" do
     subject(:profile) do
-      create(:taste_profile, genre_weights: { "Action" => 0.8 }, tag_weights: { "Isekai" => 0.4 })
+      create(:taste_profile, genre_weights: { "Action" => 0.8 }, keyword_weights: { "Isekai" => 0.4 })
     end
 
     it "removes the swipes" do
@@ -201,7 +201,7 @@ RSpec.describe TasteProfile, type: :model do
       profile.reset!
 
       expect(profile.reload.genre_weights).to eq({})
-      expect(profile.reload.tag_weights).to eq({})
+      expect(profile.reload.keyword_weights).to eq({})
     end
 
     it "keeps the profile and its owner" do
@@ -233,22 +233,22 @@ RSpec.describe TasteProfile, type: :model do
     it "stores the weights computed from the swipes" do
       anime = create(:title)
       create(:title_genre, title: anime, genre: create(:genre, name: "Action"))
-      create(:anime_tag, title: anime, tag: create(:tag, name: "Démons"), rank: 80)
+      create(:title_keyword, title: anime, keyword: create(:keyword, name: "Démons"))
       create(:swipe, taste_profile: profile, title: anime, liked: true)
 
       profile.refresh_weights!
 
       expect(profile.reload.genre_weights).to eq("Action" => 0.3333)
-      expect(profile.tag_weights).to eq("Démons" => 0.2857)
+      expect(profile.keyword_weights).to eq("Démons" => 0.3333)
     end
 
     it "forgets the weights of swipes that no longer exist" do
-      profile.update!(genre_weights: { "Action" => 0.5 }, tag_weights: { "Démons" => 0.5 })
+      profile.update!(genre_weights: { "Action" => 0.5 }, keyword_weights: { "Démons" => 0.5 })
 
       profile.refresh_weights!
 
       expect(profile.reload.genre_weights).to eq({})
-      expect(profile.tag_weights).to eq({})
+      expect(profile.keyword_weights).to eq({})
     end
   end
 
@@ -316,18 +316,18 @@ RSpec.describe TasteProfile, type: :model do
     end
   end
 
-  describe "#top_tags" do
+  describe "#top_keywords" do
     it "lists the best tags first and leaves out the avoided ones" do
-      taste_profile = build(:taste_profile, tag_weights: { "Gore" => -0.4, "Mystery" => 0.3, "Time travel" => 0.6 })
+      taste_profile = build(:taste_profile, keyword_weights: { "Gore" => -0.4, "Mystery" => 0.3, "Time travel" => 0.6 })
 
-      expect(taste_profile.top_tags).to eq([ [ "Time travel", 0.6 ], [ "Mystery", 0.3 ] ])
+      expect(taste_profile.top_keywords).to eq([ [ "Time travel", 0.6 ], [ "Mystery", 0.3 ] ])
     end
 
     it "keeps the eight best tags by default" do
-      taste_profile = build(:taste_profile, tag_weights: (1..10).to_h { |index| [ "Tag #{index}", index / 10.0 ] })
+      taste_profile = build(:taste_profile, keyword_weights: (1..10).to_h { |index| [ "Tag #{index}", index / 10.0 ] })
 
-      expect(taste_profile.top_tags.size).to eq(8)
-      expect(taste_profile.top_tags.first).to eq([ "Tag 10", 1.0 ])
+      expect(taste_profile.top_keywords.size).to eq(8)
+      expect(taste_profile.top_keywords.first).to eq([ "Tag 10", 1.0 ])
     end
   end
 
@@ -446,7 +446,7 @@ RSpec.describe TasteProfile, type: :model do
     let(:profile) do
       build(:taste_profile,
             genre_weights: { "Thriller" => 0.9, "Comedy" => -0.4, "Drama" => 0.3 },
-            tag_weights: { "Mind Games" => 0.6, "Gore" => 0.1, "Ecchi" => -0.2 })
+            keyword_weights: { "Mind Games" => 0.6, "Gore" => 0.1, "Ecchi" => -0.2 })
     end
 
     it "mixes the genres and the tags the profile loves, the most loved first" do
@@ -466,7 +466,7 @@ RSpec.describe TasteProfile, type: :model do
     end
 
     it "is empty while the profile loves nothing" do
-      empty_profile = build(:taste_profile, genre_weights: {}, tag_weights: {})
+      empty_profile = build(:taste_profile, genre_weights: {}, keyword_weights: {})
 
       expect(empty_profile.dominant_tastes).to eq([])
     end

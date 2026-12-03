@@ -243,42 +243,42 @@ RSpec.describe "Recommendations", type: :request do
   end
 
   describe "GET /recos explanation of the match" do
-    let(:mind_games) { create(:tag, name: "Mind Games") }
+    let(:mind_games) { create(:keyword, name: "Mind Games") }
     let(:liked) { create(:title, genres: [ thriller ]) }
     let!(:candidates) do
       Array.new(3) do |index|
         create(:title, title_romaji: "Candidate #{index}", title_english: nil, genres: [ thriller ]).tap do |anime|
-          create(:anime_tag, title: anime, tag: mind_games, rank: 70)
+          create(:title_keyword, title: anime, keyword: mind_games)
         end
       end
     end
 
-    def tag_query_count
+    def keyword_query_count
       count = 0
       counter = lambda do |*, payload|
-        count += 1 if payload[:sql].match?(/FROM "(anime_tags|tags)"/)
+        count += 1 if payload[:sql].match?(/FROM "(title_keywords|keywords)"/)
       end
       ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { yield }
       count
     end
 
     before do
-      create(:anime_tag, title: liked, tag: mind_games, rank: 80)
+      create(:title_keyword, title: liked, keyword: mind_games)
       sign_in user
       user.create_taste_profile!.record_swipe(liked, liked: true)
     end
 
-    it "tells why each anime fits, from the tags and genres in common" do
+    it "tells why each anime fits, from the keywords and genres in common" do
       get recommendations_path
 
       expect(cards.size).to eq(3)
       expect(page).to have_css(".na-poster-card__reason", text: "Parce que tu aimes Mind Games et Thriller.", count: 3)
     end
 
-    it "loads the tags of all the recommendations at once" do
+    it "loads the keywords of all the recommendations at once" do
       get recommendations_path
 
-      expect(tag_query_count { get recommendations_path }).to be <= 2
+      expect(keyword_query_count { get recommendations_path }).to be <= 2
     end
   end
   describe "the platforms of the recommended anime" do

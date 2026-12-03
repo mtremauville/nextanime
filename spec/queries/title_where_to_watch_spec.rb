@@ -3,7 +3,15 @@ require "rails_helper"
 RSpec.describe TitleWhereToWatch do
   subject(:where_to_watch) { described_class.new(anime: anime, country_code: "FR") }
 
-  let(:anime) { create(:title) }
+  let(:watch_links) do
+    { "FR" => "https://www.themoviedb.org/movie/1/watch?locale=FR", "BE" => "https://www.themoviedb.org/movie/1/watch?locale=BE" }
+  end
+  let(:enriched_at) { Time.current }
+  let(:title) { "Dune" }
+  let(:anime) do
+    create(:title, anilist_id: nil, title_romaji: nil, kind: "movie", tmdb_id: 1,
+                   title: title, watch_links: watch_links, enriched_at: enriched_at)
+  end
   let(:crunchyroll) { create(:streaming_platform, name: "Crunchyroll", slug: "crunchyroll") }
   let(:netflix) { create(:streaming_platform, name: "Netflix", slug: "netflix") }
   let(:unlisted) { create(:streaming_platform, name: "Unlisted platform", slug: "unlisted-platform") }
@@ -49,39 +57,23 @@ RSpec.describe TitleWhereToWatch do
       expect(where_to_watch.entries.map { |entry| entry.platform.name }).to eq(%w[Crunchyroll Netflix])
     end
 
-    it "links to the streaming link of AniList when the platform has one" do
-      offer(crunchyroll)
-      create(:streaming_link, title: anime, streaming_platform: crunchyroll, url: "https://www.crunchyroll.com/series/ABC")
-
-      expect(where_to_watch.entries.first.url).to eq("https://www.crunchyroll.com/series/ABC")
-    end
-
-    it "links to the first streaming link when the platform has several" do
-      offer(crunchyroll)
-      create(:streaming_link, title: anime, streaming_platform: crunchyroll, url: "https://www.crunchyroll.com/series/FIRST")
-      create(:streaming_link, title: anime, streaming_platform: crunchyroll, url: "https://www.crunchyroll.com/series/SECOND")
-
-      expect(where_to_watch.entries.first.url).to eq("https://www.crunchyroll.com/series/FIRST")
-    end
-
-    it "links to the home page of the platform when AniList gives no link, never to TMDB" do
+    it "links to the home page of the platform when it has no search, never to TMDB" do
       offer(sooner)
-      create(:tmdb_match, title: anime, watch_links: { "FR" => "https://www.themoviedb.org/tv/1/watch?locale=FR" })
 
       expect(where_to_watch.entries.first.url).to eq("https://www.sooner.be")
     end
 
-    context "when AniList gives no link and the platform has a search" do
-      let(:anime) { create(:title, title_english: "Frieren Season 2") }
+    context "when the platform has a search" do
+      let(:title) { "Frieren Season 2" }
 
-      it "searches the title of the series, without its season" do
+      it "searches the title as the catalogue shows it" do
         offer(netflix)
 
-        expect(where_to_watch.entries.first.url).to eq("https://www.netflix.com/search?q=Frieren")
+        expect(where_to_watch.entries.first.url).to eq(netflix.search_url("Frieren Season 2"))
       end
     end
 
-    it "has no link when the platform has neither a streaming link nor a home page" do
+    it "has no link when the platform has neither a search nor a home page" do
       offer(unlisted)
 
       expect(where_to_watch.entries.first.url).to be_nil
@@ -90,39 +82,38 @@ RSpec.describe TitleWhereToWatch do
 
   describe "#tmdb_page_url" do
     it "gives the watch page of TMDB for the country" do
-      create(:tmdb_match, title: anime, watch_links: {
-        "FR" => "https://www.themoviedb.org/tv/1/watch?locale=FR", "BE" => "https://www.themoviedb.org/tv/1/watch?locale=BE"
-      })
-
-      expect(where_to_watch.tmdb_page_url).to eq("https://www.themoviedb.org/tv/1/watch?locale=FR")
+      expect(where_to_watch.tmdb_page_url).to eq("https://www.themoviedb.org/movie/1/watch?locale=FR")
     end
 
-    it "is nil when TMDB has no watch page for the country" do
-      create(:tmdb_match, title: anime, watch_links: {})
+    context "when TMDB has no watch page for the country" do
+      let(:watch_links) { { "BE" => "https://www.themoviedb.org/movie/1/watch?locale=BE" } }
 
-      expect(where_to_watch.tmdb_page_url).to be_nil
+      it "is nil" do
+        expect(where_to_watch.tmdb_page_url).to be_nil
+      end
     end
 
-    it "is nil when the anime was never looked up" do
-      expect(where_to_watch.tmdb_page_url).to be_nil
+    context "when the title was never enriched" do
+      let(:watch_links) { {} }
+      let(:enriched_at) { nil }
+
+      it "is nil" do
+        expect(where_to_watch.tmdb_page_url).to be_nil
+      end
     end
   end
 
   describe "#known?" do
-    it "is true when the anime is matched with TMDB" do
-      create(:tmdb_match, title: anime)
-
+    it "is true when the title was enriched" do
       expect(where_to_watch).to be_known
     end
 
-    it "is false when TMDB does not know the anime" do
-      create(:tmdb_match, :unmatched, title: anime)
+    context "when the title was never enriched" do
+      let(:enriched_at) { nil }
 
-      expect(where_to_watch).not_to be_known
-    end
-
-    it "is false when the anime was never looked up" do
-      expect(where_to_watch).not_to be_known
+      it "is false" do
+        expect(where_to_watch).not_to be_known
+      end
     end
   end
 end

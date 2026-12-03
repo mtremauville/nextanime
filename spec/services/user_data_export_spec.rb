@@ -6,7 +6,7 @@ RSpec.describe UserDataExport do
   let(:user) { create(:user, username: "mika", country: "FR") }
 
   def title_summary(anime)
-    { anilist_id: anime.anilist_id, title: anime.display_title }
+    { anilist_id: anime.anilist_id, kind: anime.kind, tmdb_id: anime.tmdb_id, title: anime.display_title }
   end
 
   it "says when the export was made" do
@@ -35,11 +35,11 @@ RSpec.describe UserDataExport do
 
     it "holds the weights learned from the swipes" do
       profile = create(:taste_profile, :with_user, user: user,
-                       genre_weights: { "Action" => 0.5 }, tag_weights: { "Mecha" => 0.2 })
+                       genre_weights: { "Action" => 0.5 }, keyword_weights: { "Mecha" => 0.2 })
 
       expect(export[:taste_profile]).to eq(
         genre_weights: { "Action" => 0.5 },
-        tag_weights: { "Mecha" => 0.2 },
+        keyword_weights: { "Mecha" => 0.2 },
         created_at: profile.created_at.iso8601
       )
     end
@@ -85,6 +85,13 @@ RSpec.describe UserDataExport do
         expect(export[:watchlist]).to eq([
           { anime: title_summary(anime), status: "watching", progress: 3, added_at: entry.created_at.iso8601 }
         ])
+      end
+
+      it "identifies a TMDB title by its kind and its TMDB id" do
+        movie = create(:title, kind: "movie", tmdb_id: 603, title: "The Matrix", anilist_id: nil)
+        create(:watchlist_entry, user: user, title: movie)
+
+        expect(export[:watchlist].last[:anime]).to eq(anilist_id: nil, kind: "movie", tmdb_id: 603, title: "The Matrix")
       end
 
       it "leaves out the entries of other people" do

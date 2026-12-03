@@ -52,9 +52,9 @@ RSpec.describe "Profile page", type: :request do
 
       context "with a taste profile" do
         let(:genre_weights) { { "Thriller" => 0.8, "Comedy" => -0.3 } }
-        let(:tag_weights) { { "Mystery" => 0.5 } }
+        let(:keyword_weights) { { "Mystery" => 0.5 } }
         let(:taste_profile) do
-          create(:taste_profile, :with_user, user: user, genre_weights: genre_weights, tag_weights: tag_weights)
+          create(:taste_profile, :with_user, user: user, genre_weights: genre_weights, keyword_weights: keyword_weights)
         end
 
         before do

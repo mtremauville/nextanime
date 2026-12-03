@@ -176,40 +176,15 @@
   line-height: 1.5;
 }
 
-// Tags with gauges
+// Keywords
 
-.na-tag-gauges {
+.na-keywords {
   display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  max-width: 32.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   padding: 0;
   margin: 0;
   list-style: none;
-}
-
-.na-tag-gauges__item {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.na-tag-gauges__name {
-  flex: 0 0 8.75rem;
-  font-size: 0.875rem;
-}
-
-.na-tag-gauges__bar {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.na-tag-gauges__rank {
-  flex: 0 0 2.75rem;
-  font-family: $na-font-accent;
-  font-size: 0.875rem;
-  color: var(--na-muted);
-  text-align: right;
 }
 
 // Information card

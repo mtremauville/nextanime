@@ -34,7 +34,7 @@ class UserDataExport
 
     {
       genre_weights: profile.genre_weights,
-      tag_weights: profile.tag_weights,
+      keyword_weights: profile.keyword_weights,
       created_at: profile.created_at.iso8601
     }
   end
@@ -60,6 +60,6 @@ class UserDataExport
   end
 
   def title_summary(anime)
-    { anilist_id: anime.anilist_id, title: anime.display_title }
+    { anilist_id: anime.anilist_id, kind: anime.kind, tmdb_id: anime.tmdb_id, title: anime.display_title }
   end
 end

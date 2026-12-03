@@ -11,7 +11,7 @@ class RecommendationsController < ApplicationController
   def index
     taste_profile = existing_taste_profile
     @kind = params[:kind] if KINDS.key?(params[:kind])
-    @tag_names = names_of(taste_profile&.top_tags(TASTE_PILLS))
+    @tag_names = names_of(taste_profile&.top_keywords(TASTE_PILLS))
     @genre_names = names_of(taste_profile&.top_genres(TASTE_PILLS))
     return unless recommendable?(taste_profile)
 
@@ -32,7 +32,7 @@ class RecommendationsController < ApplicationController
     builder = RecommendationBuilder.new(taste_profile)
     builder.call if builder.stale?
 
-    recommendations = taste_profile.recommendations.preload(title: [ :genres, :main_studio, { anime_tags: :tag } ])
+    recommendations = taste_profile.recommendations.preload(title: [ :genres, :main_studio, :keywords, { anime_tags: :tag } ])
     formats = KINDS[@kind]
     recommendations = recommendations.joins(:title).merge(Title.where(format: formats)) if formats
 
