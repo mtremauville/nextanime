@@ -21,10 +21,10 @@
           <div class="na-anime-page__synopsis"><%= sanitize(@details.synopsis, tags: %w[br i b em strong], attributes: []) %></div>
         </section>
       <% end %>
-      <% if @details.tags.any? %>
+      <% if @details.keywords.any? %>
         <section>
-          <h2 class="na-anime-page__heading"><%= t(".tags") %></h2>
-          <%= render Molecules::TagGaugeListComponent.new(tags: @details.tags) %>
+          <h2 class="na-anime-page__heading"><%= t(".keywords") %></h2>
+          <%= render Molecules::KeywordListComponent.new(keywords: @details.keywords) %>
         </section>
       <% end %>
     </div>

@@ -1,10 +1,8 @@
 # Everything the page of an anime shows, ready to display: the labels of its header,
-# its tags ranked by relevance and the lines of its information card.
+# its keywords and the lines of its information card.
 class TitleDetails
-  MAX_TAGS = 8
+  MAX_KEYWORDS = 12
   INFORMATION_KEYS = %i[format episodes studio season status score].freeze
-
-  RankedTag = Data.define(:name, :rank)
 
   def initialize(anime)
     @anime = anime
@@ -27,10 +25,8 @@ class TitleDetails
     I18n.t("titles.score", score: anime.average_score) if anime.average_score
   end
 
-  def tags
-    ranked = anime.anime_tags.sort_by { |anime_tag| -anime_tag.rank }
-    ranked.first(MAX_TAGS).map { |anime_tag| RankedTag.new(name: anime_tag.tag.name, rank: anime_tag.rank) }
-  end
+  # TMDB ranks no keyword: they come in alphabetical order, the same on every visit.
+  def keywords = anime.keywords.map(&:name).sort_by(&:downcase).first(MAX_KEYWORDS)
 
   def synopsis = anime.description.presence
 

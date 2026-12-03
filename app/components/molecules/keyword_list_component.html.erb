@@ -1,0 +1,7 @@
+<% if keywords.any? %>
+  <ul class="na-keywords" data-list="keywords">
+    <% keywords.each do |keyword| %>
+      <li data-role="keyword"><%= render Atoms::TagComponent.new(label: keyword, tone: :muted) %></li>
+    <% end %>
+  </ul>
+<% end %>

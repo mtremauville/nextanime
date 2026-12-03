@@ -6,10 +6,10 @@ RSpec.describe TitleDetails do
     season_year: nil, average_score: nil, description: nil
   }.freeze
 
-  def anime_with(studio: nil, genres: [], tags: {}, **attributes)
+  def anime_with(studio: nil, genres: [], keywords: [], **attributes)
     anime = create(:title, **BLANK, **attributes, genres: genres.map { |name| create(:genre, name: name) })
     create(:anime_studio, title: anime, studio: create(:studio, name: studio), main: true) if studio
-    tags.each { |name, rank| create(:anime_tag, title: anime, tag: create(:tag, name: name), rank: rank) }
+    keywords.each { |name| create(:title_keyword, title: anime, keyword: create(:keyword, name: name)) }
     anime.reload
   end
 
@@ -81,25 +81,22 @@ RSpec.describe TitleDetails do
     end
   end
 
-  describe "#tags" do
-    it "ranks the tags, the most relevant first, with their rank" do
-      anime = anime_with(tags: { "Démons" => 92, "Humour noir" => 55, "Surnaturel" => 80 })
+  describe "#keywords" do
+    it "lists the keywords alphabetically" do
+      anime = anime_with(keywords: [ "Surnaturel", "Démons", "Humour noir" ])
 
-      tags = details_of(anime).tags
-
-      expect(tags.map(&:name)).to eq([ "Démons", "Surnaturel", "Humour noir" ])
-      expect(tags.map(&:rank)).to eq([ 92, 80, 55 ])
+      expect(details_of(anime).keywords).to eq([ "Démons", "Humour noir", "Surnaturel" ])
     end
 
-    it "keeps the eight best tags" do
-      anime = anime_with(tags: (1..10).to_h { |index| [ "Tag #{index}", index * 10 ] })
+    it "keeps the twelve first" do
+      anime = anime_with(keywords: (1..15).map { |index| format("Keyword %02d", index) })
 
-      expect(details_of(anime).tags.size).to eq(8)
-      expect(details_of(anime).tags.first.name).to eq("Tag 10")
+      expect(details_of(anime).keywords.size).to eq(12)
+      expect(details_of(anime).keywords.last).to eq("Keyword 12")
     end
 
-    it "is empty without tags" do
-      expect(details_of(anime_with).tags).to eq([])
+    it "is empty without keywords" do
+      expect(details_of(anime_with).keywords).to eq([])
     end
   end
 
