@@ -60,6 +60,6 @@ class UserDataExport
   end
 
   def title_summary(anime)
-    { anilist_id: anime.anilist_id, title: anime.display_title }
+    { anilist_id: anime.anilist_id, kind: anime.kind, tmdb_id: anime.tmdb_id, title: anime.display_title }
   end
 end
