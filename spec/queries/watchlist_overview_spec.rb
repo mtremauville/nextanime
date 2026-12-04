@@ -91,12 +91,11 @@ RSpec.describe WatchlistOverview do
       expect(overview.listed("watching")).to eq([ watching ])
     end
 
-    it "loads the anime and its studio along with the entries" do
+    it "loads the anime along with the entries" do
       add_entry
       entry = overview.listed(nil).to_a.first
 
       expect(entry.association(:title)).to be_loaded
-      expect(entry.title.association(:main_studio)).to be_loaded
     end
   end
 end

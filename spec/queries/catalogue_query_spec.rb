@@ -105,7 +105,6 @@ RSpec.describe CatalogueQuery, type: :query do
       anime = described_class.new.call.animes.first
 
       expect(anime.association(:genres)).to be_loaded
-      expect(anime.association(:main_studio)).to be_loaded
       expect(anime.association(:anime_tags)).to be_loaded
     end
   end

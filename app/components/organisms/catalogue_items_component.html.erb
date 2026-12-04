@@ -4,7 +4,7 @@
     <%= render Molecules::PosterCardComponent.new(
           title: anime.display_title,
           href: title_path(anime),
-          meta: summary.line,
+          meta: summary.badge,
           match: scorer&.percentage(anime),
           image_url: anime.cover_image_url,
           listed: listed_ids.include?(anime.id),

@@ -2,7 +2,7 @@
 # its keywords and the lines of its information card.
 class TitleDetails
   MAX_KEYWORDS = 12
-  INFORMATION_KEYS = %i[format episodes studio season status score].freeze
+  INFORMATION_KEYS = %i[format episodes season status score].freeze
 
   def initialize(anime)
     @anime = anime
@@ -32,7 +32,7 @@ class TitleDetails
 
   # Label and value pairs, in display order, without what is unknown.
   def information
-    values = [ format_label, anime.episodes&.to_s, anime.main_studio&.name, season_label, status_label, score_label ]
+    values = [ format_label, anime.episodes&.to_s, season_label, status_label, score_label ]
 
     INFORMATION_KEYS.zip(values).filter_map do |key, value|
       [ I18n.t("titles.information.#{key}"), value ] if value.present?

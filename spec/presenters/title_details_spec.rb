@@ -6,9 +6,8 @@ RSpec.describe TitleDetails do
     season_year: nil, average_score: nil, description: nil
   }.freeze
 
-  def anime_with(studio: nil, genres: [], keywords: [], **attributes)
+  def anime_with(genres: [], keywords: [], **attributes)
     anime = create(:title, **BLANK, **attributes, genres: genres.map { |name| create(:genre, name: name) })
-    create(:anime_studio, title: anime, studio: create(:studio, name: studio), main: true) if studio
     keywords.each { |name| create(:title_keyword, title: anime, keyword: create(:keyword, name: name)) }
     anime.reload
   end
@@ -34,8 +33,11 @@ RSpec.describe TitleDetails do
   end
 
   describe "#meta" do
-    it "joins the main studio and the number of episodes" do
-      expect(details_of(anime_with(studio: "MAPPA", episodes: 12)).meta).to eq("MAPPA · 12 épisodes")
+    it "gives the number of episodes, not the studio" do
+      anime = anime_with(episodes: 12)
+      create(:anime_studio, title: anime, studio: create(:studio, name: "MAPPA"), main: true)
+
+      expect(details_of(anime.reload).meta).to eq("12 épisodes")
     end
   end
 
@@ -112,12 +114,12 @@ RSpec.describe TitleDetails do
 
   describe "#information" do
     it "lists what is known about the anime as label and value pairs" do
-      anime = anime_with(format: :tv, episodes: 12, studio: "MAPPA", season: :fall, season_year: 2022,
+      anime = anime_with(format: :tv, episodes: 12, season: :fall, season_year: 2022,
                          airing_status: :finished, average_score: 82)
 
       expect(details_of(anime).information).to eq(
         [
-          [ "Format", "Série" ], [ "Épisodes", "12" ], [ "Studio", "MAPPA" ],
+          [ "Format", "Série" ], [ "Épisodes", "12" ],
           [ "Saison", "Automne 2022" ], [ "Statut", "Terminé" ], [ "Note moyenne", "82 / 100" ]
         ]
       )

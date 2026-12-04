@@ -1,4 +1,4 @@
-# The short labels that describe an anime on a card: what it is, who made it,
+# The short labels that describe an anime on a card: what it is,
 # how long it runs and what it is about.
 class TitleSummary
   MAX_GENRES = 3
@@ -10,17 +10,13 @@ class TitleSummary
 
   def badge = joined([ format_label, anime.start_date&.year ])
 
-  def meta = joined([ studio_name, episodes_label ])
-
-  def line = joined([ badge, studio_name ])
+  def meta = episodes_label
 
   def genre_labels = anime.genres.first(MAX_GENRES).map(&:name)
 
   private
 
   attr_reader :anime
-
-  def studio_name = anime.main_studio&.name
 
   def format_label
     I18n.t("titles.formats.#{anime.format}") if anime.format
