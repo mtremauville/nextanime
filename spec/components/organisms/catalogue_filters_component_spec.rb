@@ -4,8 +4,8 @@ RSpec.describe Organisms::CatalogueFiltersComponent, type: :component do
   let(:genres) { [ build_stubbed(:genre, id: 3, name: "Action"), build_stubbed(:genre, id: 5, name: "Comédie") ] }
   let(:no_filter) { CatalogueFilters.from_params(nil) }
 
-  def render_filters(filters: no_filter, genres: self.genres, search: nil, studios: [])
-    render_inline(described_class.new(action: "/catalogue", filters: filters, genres: genres, search: search, studios: studios))
+  def render_filters(filters: no_filter, genres: self.genres, search: nil)
+    render_inline(described_class.new(action: "/catalogue", filters: filters, genres: genres, search: search))
   end
 
   it "is a landmark named after the filters" do
@@ -75,7 +75,7 @@ RSpec.describe Organisms::CatalogueFiltersComponent, type: :component do
 
   describe "with filters already chosen" do
     let(:chosen) do
-      CatalogueFilters.new(genre_ids: [ 5 ], studio_ids: [], platform_ids: [], formats: %w[movie], statuses: %w[finished], season: "fall", year_from: 1990, year_to: 2005)
+      CatalogueFilters.new(genre_ids: [ 5 ], platform_ids: [], formats: %w[movie], statuses: %w[finished], season: "fall", year_from: 1990, year_to: 2005)
     end
 
     before { render_filters(filters: chosen) }
@@ -278,79 +278,14 @@ RSpec.describe Organisms::CatalogueFiltersComponent, type: :component do
     end
   end
 
-  describe "studios" do
-    let(:mappa) { CatalogueStudios::Option.new(id: 3, name: "MAPPA", count: 38) }
-    let(:bones) { CatalogueStudios::Option.new(id: 8, name: "Bones", count: 41) }
-    let(:studios) { [ mappa, bones ] }
-
-    it "offers the studios as checkboxes, with their number of anime" do
-      render_filters(studios: studios)
-
-      expect(page).to have_css("fieldset legend", text: "Studio")
-      expect(page).to have_css("input[type='checkbox'][name='studio_ids[]'][value='3']")
-      expect(page).to have_field("MAPPA", type: "checkbox")
-      expect(page).to have_css("fieldset", text: "MAPPA") { |group| group.has_css?("[data-role='count']", text: "38") }
-    end
-
-    it "checks the chosen studios only" do
-      render_filters(studios: studios, filters: CatalogueFilters.from_params(studio_ids: %w[3]))
-
-      expect(page).to have_checked_field("MAPPA")
-      expect(page).to have_unchecked_field("Bones")
-    end
-
-    it "leaves out the studios when there is none" do
-      render_filters
-
-      expect(page).to have_no_css("input[name='studio_ids[]']")
-    end
-
-    it "puts the studios after the formats and before the season" do
-      render_filters(studios: studios)
-
-      expect(page.text).to match(/Format.*Studio.*Saison/m)
-    end
-
-    describe "as a sheet" do
-      before do
-        render_inline(described_class.new(action: "/catalogue", filters: no_filter, genres: genres, studios: studios, variant: :sheet))
-      end
-
-      it "draws the studios as pills, without counts" do
-        expect(page).to have_css(".na-filter-group--pills input[name='studio_ids[]']", count: 2)
-        expect(page).to have_no_css("[data-role='count']")
-      end
-
-      it "gives the studios their own ids, apart from the column" do
-        expect(page).to have_css("input#sheet-filter-studio-ids-3")
-      end
-    end
-  end
-
-  describe "studio search" do
-    let(:studios) { [ CatalogueStudios::Option.new(id: 3, name: "MAPPA", count: 38) ] }
-
-    it "lets the studios be searched in the column, and only them" do
-      render_filters(studios: studios)
-
-      expect(page).to have_css("input[type='search']", visible: :all, count: 1)
-      expect(page).to have_css("fieldset[data-controller='filter-search'] input[name='studio_ids[]']")
-    end
-
-    it "lets the studios be searched in the sheet too" do
-      render_inline(described_class.new(action: "/catalogue", filters: no_filter, genres: genres, studios: studios, variant: :sheet))
-
-      expect(page).to have_css("fieldset[data-controller='filter-search'] input[type='search']", visible: :all, count: 1)
-    end
-  end
   describe "platforms" do
     let(:crunchyroll) { CataloguePlatforms::Option.new(id: 5, name: "Crunchyroll", count: 120) }
     let(:netflix) { CataloguePlatforms::Option.new(id: 9, name: "Netflix", count: 90) }
     let(:platforms) { [ crunchyroll, netflix ] }
 
-    def render_with_platforms(filters: no_filter, variant: :column, studios: [])
+    def render_with_platforms(filters: no_filter, variant: :column)
       render_inline(described_class.new(action: "/catalogue", filters: filters, genres: genres,
-                                        studios: studios, platforms: platforms, variant: variant))
+                                        platforms: platforms, variant: variant))
     end
 
     it "offers the platforms as checkboxes, with their number of anime" do
@@ -375,10 +310,10 @@ RSpec.describe Organisms::CatalogueFiltersComponent, type: :component do
       expect(page).to have_no_css("input[name='platform_ids[]']")
     end
 
-    it "puts the platforms after the formats and before the studios" do
-      render_with_platforms(studios: [ CatalogueStudios::Option.new(id: 3, name: "MAPPA", count: 38) ])
+    it "puts the platforms after the formats and before the season" do
+      render_with_platforms
 
-      expect(page.text).to match(/Format.*Plateformes.*Studio/m)
+      expect(page.text).to match(/Format.*Plateformes.*Saison/m)
     end
 
     it "does not offer to search the platforms" do
