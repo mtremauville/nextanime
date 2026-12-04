@@ -12,9 +12,6 @@ fr:
       title: Filtres
       genres: Genres
       format: Format
-      studios: Studio
-      studio_search: Rechercher un studio
-      no_studio: Aucun studio ne correspond
       platforms: Plateformes
       status: Statut
       season: Saison
@@ -58,4 +55,4 @@ fr:
         other: "%{count} résultats"
     search:
       label: Rechercher un anime
-      placeholder: "Rechercher un titre, un studio…"
+      placeholder: "Rechercher un titre…"

@@ -26,7 +26,7 @@ class WatchlistOverview
   def resume_entry = entries.watching.includes(:title).order(updated_at: :desc).first
 
   def listed(status)
-    by_recency = entries.preload(title: :main_studio).order(created_at: :desc, id: :desc)
+    by_recency = entries.preload(:title).order(created_at: :desc, id: :desc)
     status ? by_recency.where(status: status) : by_recency
   end
 

@@ -30,7 +30,7 @@ class SwipeDeckQuery
   def candidates
     Title.where.not(cover_image_url: nil)
          .where.not(id: excluding)
-         .includes(:genres, :main_studio)
+         .includes(:genres)
          .order(Title.arel_table[:popularity].desc.nulls_last)
          .limit(CANDIDATES_LIMIT)
   end

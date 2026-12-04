@@ -1,6 +1,6 @@
 module Organisms
   # The recommendations as a grid of poster cards, in the order they come.
-  # It makes no query: the genres and the studio of each anime are loaded beforehand, as are the platforms.
+  # It makes no query: the genres of each anime are loaded beforehand, as are the platforms.
   class RecommendationGridComponent < ViewComponent::Base
     def initialize(recommendations:, explainer: nil, platforms_by_title: {})
       @recommendations = recommendations

@@ -72,11 +72,7 @@ RSpec.describe Title, type: :model do
     it { is_expected.to have_many(:title_genres).dependent(:destroy) }
     it { is_expected.to have_many(:genres).through(:title_genres) }
 
-    it { is_expected.to have_many(:anime_tags).dependent(:destroy) }
-    it { is_expected.to have_many(:tags).through(:anime_tags) }
 
-    it { is_expected.to have_many(:anime_studios).dependent(:destroy) }
-    it { is_expected.to have_many(:studios).through(:anime_studios) }
     it { is_expected.to have_many(:swipes).dependent(:destroy) }
     it { is_expected.to have_many(:recommendations).dependent(:destroy) }
     it { is_expected.to have_many(:streaming_links).dependent(:destroy) }
@@ -111,24 +107,6 @@ RSpec.describe Title, type: :model do
       never = create(:title, airing_status: :releasing, synced_at: nil)
 
       expect(described_class.to_sync).to eq([ never, oldest, recent ])
-    end
-  end
-
-  describe "#main_studio" do
-    let(:anime) { create(:title) }
-    let(:main_studio) { create(:studio) }
-
-    it "returns the studio flagged as main" do
-      create(:anime_studio, title: anime, studio: create(:studio), main: false)
-      create(:anime_studio, title: anime, studio: main_studio, main: true)
-
-      expect(anime.main_studio).to eq(main_studio)
-    end
-
-    it "is nil when no studio is flagged as main" do
-      create(:anime_studio, title: anime, main: false)
-
-      expect(anime.main_studio).to be_nil
     end
   end
 

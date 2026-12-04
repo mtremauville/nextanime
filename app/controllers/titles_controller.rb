@@ -15,13 +15,12 @@ class TitlesController < ApplicationController
     @page = CatalogueQuery.new(page: params[:page], search: @search, filters: @filters, sort: @sort, scorer: @scorer, country_code: current_country_code).call
     @listed_ids = listed_anime_ids(@page.animes)
     @platforms_by_title = PlatformsByTitle.new(animes: @page.animes, country_code: current_country_code).call
-    @studios = CatalogueStudios.new(selected_ids: @filters.studio_ids).call
     @platforms = CataloguePlatforms.new(country_code: current_country_code, selected_ids: @filters.platform_ids).call
     @active_filters = active_filter_chips
   end
 
   def show
-    @anime = Title.includes(:genres, :main_studio, :keywords).find(params[:id])
+    @anime = Title.includes(:genres, :keywords).find(params[:id])
     @details = TitleDetails.new(@anime)
     assign_match(existing_taste_profile)
     assign_watchlist_entry
@@ -41,7 +40,7 @@ class TitlesController < ApplicationController
 
   # One chip per active filter, linked to the catalogue without that filter.
   def active_filter_chips
-    CatalogueFilterChips.new(filters: @filters, genres: @genres, studios: @studios, platforms: @platforms).call.map do |chip|
+    CatalogueFilterChips.new(filters: @filters, genres: @genres, platforms: @platforms).call.map do |chip|
       { label: chip.label, href: catalogue_path_for(chip.remaining) }
     end
   end

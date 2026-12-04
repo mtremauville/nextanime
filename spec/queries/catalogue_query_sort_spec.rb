@@ -93,7 +93,6 @@ RSpec.describe CatalogueQuery, "sorting" do
       anime = described_class.new(sort: "match", scorer: scorer).call.animes.first
 
       expect(anime.association(:genres)).to be_loaded
-      expect(anime.association(:anime_tags)).to be_loaded
     end
 
     it "falls back to the popularity without a scorer" do

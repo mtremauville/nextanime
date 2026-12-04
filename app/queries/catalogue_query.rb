@@ -1,5 +1,5 @@
 # The catalogue, the most popular anime first, cut into numbered pages.
-# It can be narrowed to the anime whose title or studio holds a text.
+# It can be narrowed to the anime whose title holds a text.
 # A page number that does not exist is brought back to the nearest one that does.
 class CatalogueQuery
   PER_PAGE = 12
@@ -9,17 +9,10 @@ class CatalogueQuery
 
   # The sorts that can be offered: the match needs a scorer.
   def self.sorts(match:) = match ? SORTS : SORTS - [ "match" ]
-  CARD_ASSOCIATIONS = [ :genres, :main_studio, { anime_tags: :tag } ].freeze
+  CARD_ASSOCIATIONS = [ :genres ].freeze
 
-  # Any studio of the anime counts, not only the main one. EXISTS keeps an anime
-  # that matches through several studios from being listed several times.
   MATCHING_SEARCH = <<~SQL.squish.freeze
     titles.title_romaji ILIKE :pattern OR titles.title_english ILIKE :pattern OR titles.title_native ILIKE :pattern
-    OR EXISTS (
-      SELECT 1 FROM anime_studios
-      INNER JOIN studios ON studios.id = anime_studios.studio_id
-      WHERE anime_studios.title_id = titles.id AND studios.name ILIKE :pattern
-    )
   SQL
 
   # One page of the catalogue, with what a pagination needs to know about it.
@@ -118,7 +111,6 @@ class CatalogueQuery
     scope = scope.where(season: filters.season) if filters.season
     scope = scope.where(season_year: year_range) if year_range
     scope = scope.where(id: with_every_genre) if filters.genre_ids.any?
-    scope = scope.where(id: from_any_studio) if filters.studio_ids.any?
     scope = scope.where(id: on_any_platform) if filters.platform_ids.any?
     scope
   end
@@ -134,12 +126,6 @@ class CatalogueQuery
               .group(:title_id)
               .having("COUNT(*) = ?", filters.genre_ids.size)
               .select(:title_id)
-  end
-
-  # Any studio of the anime counts, not only the main one. A subquery keeps an anime
-  # made by several of the selected studios from being listed several times.
-  def from_any_studio
-    AnimeStudio.where(studio_id: filters.studio_ids).select(:title_id)
   end
 
   # The offers are those of one country. A subquery keeps an anime offered on several of the
