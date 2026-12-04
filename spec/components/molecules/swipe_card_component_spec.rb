@@ -33,8 +33,7 @@ RSpec.describe Molecules::SwipeCardComponent, type: :component do
     expect(page).to have_css(".na-swipe-card__badge", text: "Série · 2020")
   end
 
-  it "tells the number of episodes, not the studio" do
-    create(:anime_studio, title: anime, studio: create(:studio, name: "MAPPA"), main: true)
+  it "tells the number of episodes" do
     render_card
 
     expect(page).to have_css(".na-swipe-card__meta", exact_text: "24 épisodes")

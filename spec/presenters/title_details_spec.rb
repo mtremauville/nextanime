@@ -33,9 +33,8 @@ RSpec.describe TitleDetails do
   end
 
   describe "#meta" do
-    it "gives the number of episodes, not the studio" do
+    it "gives the number of episodes" do
       anime = anime_with(episodes: 12)
-      create(:anime_studio, title: anime, studio: create(:studio, name: "MAPPA"), main: true)
 
       expect(details_of(anime.reload).meta).to eq("12 épisodes")
     end

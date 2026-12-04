@@ -9,7 +9,7 @@ class CatalogueQuery
 
   # The sorts that can be offered: the match needs a scorer.
   def self.sorts(match:) = match ? SORTS : SORTS - [ "match" ]
-  CARD_ASSOCIATIONS = [ :genres, { anime_tags: :tag } ].freeze
+  CARD_ASSOCIATIONS = [ :genres ].freeze
 
   MATCHING_SEARCH = <<~SQL.squish.freeze
     titles.title_romaji ILIKE :pattern OR titles.title_english ILIKE :pattern OR titles.title_native ILIKE :pattern

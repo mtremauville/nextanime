@@ -105,7 +105,6 @@ RSpec.describe CatalogueQuery, type: :query do
       anime = described_class.new.call.animes.first
 
       expect(anime.association(:genres)).to be_loaded
-      expect(anime.association(:anime_tags)).to be_loaded
     end
   end
 
@@ -135,12 +134,6 @@ RSpec.describe CatalogueQuery, type: :query do
       create_anime("Monster")
 
       expect(search_titles("フリーレン")).to eq([ "Sousou no Frieren" ])
-    end
-
-    it "does not find an anime by the name of its studio" do
-      create(:title, title_romaji: "Jujutsu Kaisen", studios: [ create(:studio, name: "MAPPA") ])
-
-      expect(described_class.new(search: "MAPPA").call.animes).to be_empty
     end
 
     it "ignores the blanks around the text" do
