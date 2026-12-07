@@ -4,7 +4,7 @@ module Tmdb
   class TitleEnricher
     KEYWORDS_KEY = { "movie" => "keywords", "tv" => "results" }.freeze
 
-    def initialize(client: Client.new, availabilities: AvailabilityImporter.new(client: client))
+    def initialize(client: Client.new, availabilities: AvailabilityImporter.new)
       @client = client
       @availabilities = availabilities
     end

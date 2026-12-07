@@ -5,7 +5,6 @@ class StreamingPlatform < ApplicationRecord
   HOMEPAGES = YAML.safe_load_file(Rails.root.join("config/streaming_platform_homepages.yml")).freeze
   SEARCH_URLS = YAML.safe_load_file(Rails.root.join("config/streaming_platform_searches.yml")).freeze
 
-  has_many :streaming_links, dependent: :destroy
   has_many :streaming_availabilities, dependent: :destroy
 
   validates :name, presence: true, uniqueness: true

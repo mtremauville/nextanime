@@ -39,9 +39,7 @@ class Title < ApplicationRecord
   has_many :swipes, dependent: :destroy
   has_many :recommendations, dependent: :destroy
   has_many :watchlist_entries, dependent: :destroy
-  has_many :streaming_links, dependent: :destroy
   has_many :streaming_availabilities, dependent: :destroy
-  has_one :tmdb_match, dependent: :destroy
 
   validates :anilist_id, presence: true, unless: :from_tmdb?
   validates :anilist_id, uniqueness: true, allow_nil: true

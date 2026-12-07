@@ -1,5 +1,5 @@
 # Home page of the streaming platforms, by the name given by TMDB. It is the link of a row of the
-# "where to watch" block when AniList gives no direct link to the anime on the platform.
+# "where to watch" block when no direct link to the title on the platform is known.
 "Adult Swim": "https://www.adultswim.com"
 "Amasian TV": "https://amasian.tv"
 "Amazon MX Player": "https://www.mxplayer.in"
