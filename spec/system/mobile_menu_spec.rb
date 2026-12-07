@@ -5,7 +5,7 @@ RSpec.describe "Mobile menu", type: :system, js: true do
 
   before do
     page.current_window.resize_to(390, 844)
-    visit discover_path
+    visit root_path
   end
 
   it "is closed by default" do

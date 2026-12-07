@@ -138,17 +138,6 @@ RSpec.describe "Recommendations", type: :request do
 
         expect(response).to redirect_to(recommendations_path)
       end
-
-      it "gives the swipes of the visitor to the account, whose recommendations are then ready" do
-        liked = create(:title, genres: [ thriller ])
-        other = create(:title, genres: [ thriller ])
-        post swipes_path, params: { title_id: liked.id, liked: true, position: 1, total: 24 }
-
-        post user_session_path, params: { user: { email: user.email, password: user.password } }
-        get recommendations_path
-
-        expect(card_titles).to match([ a_string_including(other.display_title) ])
-      end
     end
   end
 

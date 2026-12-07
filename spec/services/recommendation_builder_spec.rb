@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe RecommendationBuilder do
-  let(:profile) { TasteProfile.create!(session_token: "visitor", genre_weights: { "Action" => 1.0, "Romance" => -1.0 }) }
+  let(:profile) { create(:taste_profile, genre_weights: { "Action" => 1.0, "Romance" => -1.0 }) }
   let(:action) { create(:genre, name: "Action") }
   let(:romance) { create(:genre, name: "Romance") }
 

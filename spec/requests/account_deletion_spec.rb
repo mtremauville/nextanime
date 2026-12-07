@@ -13,7 +13,7 @@ RSpec.describe "Account deletion", type: :request do
 
     context "when signed in" do
       let(:user) { create(:user) }
-      let(:profile) { create(:taste_profile, :with_user, user: user) }
+      let(:profile) { create(:taste_profile, user: user) }
       let(:anime) { create(:title) }
 
       before do
@@ -40,7 +40,7 @@ RSpec.describe "Account deletion", type: :request do
 
       it "leaves the data of other accounts alone" do
         other = create(:user)
-        other_profile = create(:taste_profile, :with_user, user: other)
+        other_profile = create(:taste_profile, user: other)
         create(:swipe, taste_profile: other_profile)
         create(:watchlist_entry, user: other)
 

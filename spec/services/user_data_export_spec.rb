@@ -34,7 +34,7 @@ RSpec.describe UserDataExport do
     end
 
     it "holds the weights learned from the swipes" do
-      profile = create(:taste_profile, :with_user, user: user,
+      profile = create(:taste_profile, user: user,
                        genre_weights: { "Action" => 0.5 }, keyword_weights: { "Mecha" => 0.2 })
 
       expect(export[:taste_profile]).to eq(
@@ -51,7 +51,7 @@ RSpec.describe UserDataExport do
     end
 
     context "when the user swiped" do
-      let(:profile) { create(:taste_profile, :with_user, user: user) }
+      let(:profile) { create(:taste_profile, user: user) }
       let(:liked_anime) { create(:title) }
       let(:passed_anime) { create(:title) }
       let!(:like) { create(:swipe, taste_profile: profile, title: liked_anime) }
@@ -65,7 +65,7 @@ RSpec.describe UserDataExport do
       end
 
       it "leaves out the swipes of other people" do
-        create(:swipe, taste_profile: create(:taste_profile, :with_user, user: create(:user)))
+        create(:swipe, taste_profile: create(:taste_profile, user: create(:user)))
 
         expect(export[:swipes].size).to eq(2)
       end

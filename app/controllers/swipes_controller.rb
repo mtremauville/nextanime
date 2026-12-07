@@ -1,15 +1,15 @@
 class SwipesController < ApplicationController
   include CurrentTasteProfile
 
+  before_action :authenticate_user!
+
   PROGRESS_TARGET = "deck-progress".freeze
   DECK_TARGET = "swipe-deck".freeze
   TASTE_TARGET = "taste-profile-panel".freeze
 
   rescue_from ActiveRecord::RecordInvalid, ArgumentError, with: :unprocessable
-  helper_method :taste_panel_link, :audience
 
   def index
-    ensure_taste_session
     swiped_ids = swiped_anime_ids
     swipe_session = SwipeSession.new(session, swiped_anime_ids: swiped_ids)
     @animes = swipe_session.animes
@@ -50,7 +50,7 @@ class SwipesController < ApplicationController
   # and the cards already swiped are the ones before the position.
   def deck_stream
     if position_param == total_param + 1
-      turbo_stream.replace(DECK_TARGET, Molecules::DeckFinishedComponent.new(audience: audience, new_session_href: discover_path))
+      turbo_stream.replace(DECK_TARGET, Molecules::DeckFinishedComponent.new(new_session_href: discover_path))
     else
       turbo_stream.replace(PROGRESS_TARGET, Molecules::DeckProgressComponent.new(completed: position_param - 1, total: total_param))
     end
@@ -58,20 +58,8 @@ class SwipesController < ApplicationController
 
   # The panel follows what the swipe has just taught to the profile.
   def taste_panel_stream
-    panel = Organisms::TasteProfilePanelComponent.new(**taste_panel_link, tastes: current_taste_profile.dominant_tastes)
+    panel = Organisms::TasteProfilePanelComponent.new(href: profile_path, tastes: current_taste_profile.dominant_tastes)
     turbo_stream.replace(TASTE_TARGET, panel)
-  end
-
-  # A signed in person goes to the profile, a visitor is offered to keep it with an account.
-  def taste_panel_link
-    return { href: profile_path } if current_user
-
-    { href: new_user_registration_path, label: I18n.t("swipes.taste_profile.save_link") }
-  end
-
-  # A member is sent to the recommendations, a visitor is invited to create the account that gives access to them.
-  def audience
-    current_user ? :member : :visitor
   end
 
   def unprocessable

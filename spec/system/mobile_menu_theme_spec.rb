@@ -5,9 +5,9 @@ RSpec.describe "Mobile menu theme switch", type: :system, js: true do
 
   before do
     page.current_window.resize_to(390, 844)
-    visit discover_path
+    visit root_path
     page.execute_script("localStorage.clear()")
-    visit discover_path
+    visit root_path
     click_button "Ouvrir le menu"
   end
 

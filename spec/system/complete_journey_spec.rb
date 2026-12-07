@@ -20,10 +20,13 @@ RSpec.describe "The journey of a new visitor", type: :system, js: true do
     have_text(/(?<!\d)#{value} %/)
   end
 
-  def swipe_as_a_guest
+  def open_the_deck_from_the_landing_page
     visit root_path
     within(".na-hero") { click_link "Commencer à swiper" }
-    expect(page).to have_current_path(discover_path)
+    expect(page).to have_current_path(new_user_session_path)
+  end
+
+  def swipe_once
     swiped_id = find(visible_slot)["data-title-id"].to_i
     click_button "J'aime cet anime"
     expect(page).to have_percent(33)
@@ -51,8 +54,9 @@ RSpec.describe "The journey of a new visitor", type: :system, js: true do
   end
 
   it "goes from a first swipe to a watched episode, then back to an empty watchlist" do
-    swiped_id = swipe_as_a_guest
+    open_the_deck_from_the_landing_page
     sign_up
+    swiped_id = swipe_once
     title = open_a_recommendation_other_than(swiped_id).display_title
 
     click_button "+ Ajouter à ma watchlist"
