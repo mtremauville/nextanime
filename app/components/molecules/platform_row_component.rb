@@ -2,7 +2,7 @@ module Molecules
   # One platform where an anime can be watched: its logo, its name and the types of its offers. It is
   # a link to the anime on the platform, or to the platform, when the address is known.
   class PlatformRowComponent < ViewComponent::Base
-    # The addresses come from AniList and the list of platforms: only a web address is made a link.
+    # The addresses come from the list of platforms: only a web address is made a link.
     WEB_ADDRESS = %r{\Ahttps?://}i
     OFFER_SEPARATOR = " · ".freeze
 
