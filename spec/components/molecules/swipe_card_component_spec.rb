@@ -15,10 +15,6 @@ RSpec.describe Molecules::SwipeCardComponent, type: :component do
     )
   end
 
-  before do
-    create(:anime_studio, title: anime, studio: create(:studio, name: "MAPPA"), main: true)
-  end
-
   it "renders the title" do
     render_card
 
@@ -37,17 +33,17 @@ RSpec.describe Molecules::SwipeCardComponent, type: :component do
     expect(page).to have_css(".na-swipe-card__badge", text: "Série · 2020")
   end
 
-  it "tells the main studio and the number of episodes" do
+  it "tells the number of episodes" do
     render_card
 
-    expect(page).to have_css(".na-swipe-card__meta", text: "MAPPA · 24 épisodes")
+    expect(page).to have_css(".na-swipe-card__meta", exact_text: "24 épisodes")
   end
 
   it "uses the singular for a single episode" do
     anime.update!(episodes: 1)
     render_card
 
-    expect(page).to have_css(".na-swipe-card__meta", text: "MAPPA · 1 épisode")
+    expect(page).to have_css(".na-swipe-card__meta", exact_text: "1 épisode")
   end
 
   it "shows the first three genres only" do
@@ -67,9 +63,8 @@ RSpec.describe Molecules::SwipeCardComponent, type: :component do
     end
   end
 
-  context "without studio nor episodes" do
+  context "without episodes" do
     it "shows no metadata" do
-      anime.anime_studios.destroy_all
       anime.update!(episodes: nil)
       render_card
 

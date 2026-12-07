@@ -32,7 +32,7 @@ class RecommendationsController < ApplicationController
     builder = RecommendationBuilder.new(taste_profile)
     builder.call if builder.stale?
 
-    recommendations = taste_profile.recommendations.preload(title: [ :genres, :main_studio, :keywords, { anime_tags: :tag } ])
+    recommendations = taste_profile.recommendations.preload(title: [ :genres, :keywords ])
     formats = KINDS[@kind]
     recommendations = recommendations.joins(:title).merge(Title.where(format: formats)) if formats
 

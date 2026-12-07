@@ -10,30 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_213551) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_091139) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
-
-  create_table "anime_studios", force: :cascade do |t|
-    t.bigint "title_id", null: false
-    t.bigint "studio_id", null: false
-    t.boolean "main", default: false, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["studio_id"], name: "index_anime_studios_on_studio_id"
-    t.index ["title_id", "studio_id"], name: "index_anime_studios_on_title_id_and_studio_id", unique: true
-    t.index ["title_id"], name: "index_anime_studios_on_anime_id_where_main", unique: true, where: "main"
-  end
-
-  create_table "anime_tags", force: :cascade do |t|
-    t.bigint "title_id", null: false
-    t.bigint "tag_id", null: false
-    t.integer "rank", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["tag_id"], name: "index_anime_tags_on_tag_id"
-    t.index ["title_id", "tag_id"], name: "index_anime_tags_on_title_id_and_tag_id", unique: true
-  end
 
   create_table "genres", force: :cascade do |t|
     t.string "name", null: false
@@ -102,15 +81,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_213551) do
     t.index ["tmdb_provider_id"], name: "index_streaming_platforms_on_tmdb_provider_id", unique: true
   end
 
-  create_table "studios", force: :cascade do |t|
-    t.integer "anilist_studio_id", null: false
-    t.string "name", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["anilist_studio_id"], name: "index_studios_on_anilist_studio_id", unique: true
-    t.index ["name"], name: "index_studios_on_name", unique: true
-  end
-
   create_table "swipes", force: :cascade do |t|
     t.bigint "taste_profile_id", null: false
     t.bigint "title_id", null: false
@@ -119,16 +89,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_213551) do
     t.datetime "updated_at", null: false
     t.index ["taste_profile_id", "title_id"], name: "index_swipes_on_taste_profile_id_and_title_id", unique: true
     t.index ["title_id"], name: "index_swipes_on_title_id"
-  end
-
-  create_table "tags", force: :cascade do |t|
-    t.integer "anilist_tag_id", null: false
-    t.string "name", null: false
-    t.string "category"
-    t.boolean "adult", default: false, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["anilist_tag_id"], name: "index_tags_on_anilist_tag_id", unique: true
   end
 
   create_table "taste_profiles", force: :cascade do |t|
@@ -246,10 +206,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_213551) do
     t.index ["user_id", "title_id"], name: "index_watchlist_entries_on_user_id_and_title_id", unique: true
   end
 
-  add_foreign_key "anime_studios", "studios"
-  add_foreign_key "anime_studios", "titles"
-  add_foreign_key "anime_tags", "tags"
-  add_foreign_key "anime_tags", "titles"
   add_foreign_key "recommendations", "taste_profiles"
   add_foreign_key "recommendations", "titles"
   add_foreign_key "streaming_availabilities", "streaming_platforms"

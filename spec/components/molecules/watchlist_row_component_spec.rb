@@ -16,7 +16,7 @@ RSpec.describe Molecules::WatchlistRowComponent, type: :component do
 
   it "sums the anime up under its title" do
     entry = render_row
-    line = TitleSummary.new(entry.title).line
+    line = TitleSummary.new(entry.title).badge
 
     expect(line).to be_present
     expect(page).to have_css(".na-watch-row__meta", text: line)

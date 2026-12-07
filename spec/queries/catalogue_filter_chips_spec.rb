@@ -4,12 +4,9 @@ RSpec.describe CatalogueFilterChips do
   let(:thriller) { Genre.new(id: 4, name: "Thriller") }
   let(:drama) { Genre.new(id: 7, name: "Drame") }
   let(:genres) { [ thriller, drama ] }
-  let(:mappa) { CatalogueStudios::Option.new(id: 3, name: "MAPPA", count: 38) }
-  let(:bones) { CatalogueStudios::Option.new(id: 8, name: "Bones", count: 41) }
-  let(:studios) { [ mappa, bones ] }
 
   def chips_for(params)
-    described_class.new(filters: CatalogueFilters.from_params(params), genres: genres, studios: studios).call
+    described_class.new(filters: CatalogueFilters.from_params(params), genres: genres).call
   end
 
   def labels_for(params) = chips_for(params).map(&:label)
@@ -68,29 +65,12 @@ RSpec.describe CatalogueFilterChips do
     expect(chip.remaining.to_query_params).to eq(season: "winter")
   end
 
-  describe "studio chips" do
-    it "gives one chip per selected studio, named after the studio" do
-      expect(labels_for(studio_ids: %w[3 8])).to eq(%w[MAPPA Bones])
-    end
-
-    it "gives no chip to a studio that is not listed" do
-      expect(labels_for(studio_ids: %w[3 99])).to eq(%w[MAPPA])
-    end
-
-    it "gives, with a studio chip, the filters that remain once it is removed" do
-      expect(chips_for(studio_ids: %w[3 8]).first.remaining.studio_ids).to eq([ 8 ])
-    end
-
-    it "puts the studios after the genres and before the formats" do
-      expect(labels_for(genre_ids: %w[4], studio_ids: %w[3], formats: %w[movie])).to eq(%w[Thriller MAPPA Film])
-    end
-  end
   describe "platform chips" do
     let(:crunchyroll) { CataloguePlatforms::Option.new(id: 5, name: "Crunchyroll", count: 120) }
     let(:netflix) { CataloguePlatforms::Option.new(id: 9, name: "Netflix", count: 90) }
 
     def platform_chips_for(params)
-      described_class.new(filters: CatalogueFilters.from_params(params), genres: genres, studios: studios,
+      described_class.new(filters: CatalogueFilters.from_params(params), genres: genres,
                           platforms: [ crunchyroll, netflix ]).call
     end
 
@@ -106,14 +86,14 @@ RSpec.describe CatalogueFilterChips do
       expect(platform_chips_for(platform_ids: %w[5 9]).first.remaining.platform_ids).to eq([ 9 ])
     end
 
-    it "puts the platforms after the studios and before the formats" do
-      chips = platform_chips_for(genre_ids: %w[4], studio_ids: %w[3], platform_ids: %w[5], formats: %w[movie])
+    it "puts the platforms after the genres and before the formats" do
+      chips = platform_chips_for(genre_ids: %w[4], platform_ids: %w[5], formats: %w[movie])
 
-      expect(chips.map(&:label)).to eq(%w[Thriller MAPPA Crunchyroll Film])
+      expect(chips.map(&:label)).to eq(%w[Thriller Crunchyroll Film])
     end
 
     it "gives no platform chip when no list of platforms is given" do
-      chips = described_class.new(filters: CatalogueFilters.from_params(platform_ids: %w[5]), genres: genres, studios: studios).call
+      chips = described_class.new(filters: CatalogueFilters.from_params(platform_ids: %w[5]), genres: genres).call
 
       expect(chips).to eq([])
     end

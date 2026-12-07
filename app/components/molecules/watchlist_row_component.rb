@@ -21,7 +21,7 @@ module Molecules
 
     def title = anime.display_title
 
-    def meta = TitleSummary.new(anime).line
+    def meta = TitleSummary.new(anime).badge
 
     def status_tone = STATUS_TONES.fetch(entry.status)
 

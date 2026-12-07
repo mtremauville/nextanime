@@ -105,8 +105,6 @@ RSpec.describe CatalogueQuery, type: :query do
       anime = described_class.new.call.animes.first
 
       expect(anime.association(:genres)).to be_loaded
-      expect(anime.association(:main_studio)).to be_loaded
-      expect(anime.association(:anime_tags)).to be_loaded
     end
   end
 
@@ -136,24 +134,6 @@ RSpec.describe CatalogueQuery, type: :query do
       create_anime("Monster")
 
       expect(search_titles("フリーレン")).to eq([ "Sousou no Frieren" ])
-    end
-
-    it "finds an anime by the name of one of its studios, not only the main one" do
-      mappa = create(:studio, name: "MAPPA")
-      create_anime("Jujutsu Kaisen", studios: [ mappa ])
-      create_anime("Monster")
-
-      expect(search_titles("mappa")).to eq([ "Jujutsu Kaisen" ])
-    end
-
-    it "lists an anime once even when several things match" do
-      studios = [ create(:studio, name: "MAPPA"), create(:studio, name: "MAPPA Pro") ]
-      create_anime("Mappa Story", studios: studios)
-
-      page = described_class.new(search: "mappa").call
-
-      expect(titles(page)).to eq([ "Mappa Story" ])
-      expect(page.total_count).to eq(1)
     end
 
     it "ignores the blanks around the text" do

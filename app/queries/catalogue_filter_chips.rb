@@ -3,16 +3,14 @@
 class CatalogueFilterChips
   Chip = Data.define(:label, :remaining)
 
-  def initialize(filters:, genres:, studios:, platforms: [])
+  def initialize(filters:, genres:, platforms: [])
     @filters = filters
     @genres = genres
-    @studios = studios
     @platforms = platforms
   end
 
   def call
     listed_chips(:genre_ids, genres) +
-      listed_chips(:studio_ids, studios) +
       listed_chips(:platform_ids, platforms) +
       named_chips(:formats, "titles.formats") +
       season_chips +
@@ -22,9 +20,9 @@ class CatalogueFilterChips
 
   private
 
-  attr_reader :filters, :genres, :studios, :platforms
+  attr_reader :filters, :genres, :platforms
 
-  # A genre, a studio or a platform the catalogue does not list has no name to show, so it gets no chip.
+  # A genre or a platform the catalogue does not list has no name to show, so it gets no chip.
   def listed_chips(name, items)
     by_id = items.index_by(&:id)
 

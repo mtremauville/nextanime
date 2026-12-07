@@ -34,7 +34,7 @@ class SwipeSession
     remaining_ids = Array(store[STORE_KEY]) - swiped_anime_ids
     return if remaining_ids.empty?
 
-    animes_by_id = Title.where(id: remaining_ids).includes(:genres, :main_studio).index_by(&:id)
+    animes_by_id = Title.where(id: remaining_ids).includes(:genres).index_by(&:id)
     cards = animes_by_id.values_at(*remaining_ids).compact
     cards if cards.size == remaining_ids.size
   end
