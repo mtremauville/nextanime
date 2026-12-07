@@ -47,57 +47,6 @@ RSpec.describe Tmdb::Client do
     end
   end
 
-  describe "#search" do
-    let(:url) { %r{api\.themoviedb\.org/3/search/} }
-    let(:perform) { -> { client.search(media_type: :tv, query: "Frieren") } }
-
-    before do
-      stub_request(:get, "#{base_url}/search/tv").with(query: hash_including({})).to_return(json_response("search_tv.json"))
-      stub_request(:get, "#{base_url}/search/movie").with(query: hash_including({})).to_return(json_response("search_movie.json"))
-    end
-
-    it "searches the series on the tv endpoint with the query" do
-      client.search(media_type: :tv, query: "Sousou no Frieren")
-
-      expect(WebMock).to have_requested(:get, "#{base_url}/search/tv").with(query: hash_including("query" => "Sousou no Frieren"))
-    end
-
-    it "searches the films on the movie endpoint" do
-      client.search(media_type: :movie, query: "Spirited Away")
-
-      expect(WebMock).to have_requested(:get, "#{base_url}/search/movie").with(query: hash_including("query" => "Spirited Away"))
-    end
-
-    it "keeps the Japanese characters of a title" do
-      client.search(media_type: :tv, query: "葬送のフリーレン")
-
-      expect(WebMock).to have_requested(:get, "#{base_url}/search/tv").with(query: hash_including("query" => "葬送のフリーレン"))
-    end
-
-    it "leaves the adult content out" do
-      client.search(media_type: :tv, query: "Frieren")
-
-      expect(WebMock).to have_requested(:get, "#{base_url}/search/tv").with(query: hash_including("include_adult" => "false"))
-    end
-
-    it "authenticates with the bearer token" do
-      client.search(media_type: :tv, query: "Frieren")
-
-      expect(WebMock).to have_requested(:get, "#{base_url}/search/tv")
-        .with(query: hash_including({}), headers: { "Authorization" => "Bearer test-token" })
-    end
-
-    it "returns the raw results" do
-      expect(client.search(media_type: :tv, query: "Frieren").pluck("id")).to eq([ 209_867, 1 ])
-    end
-
-    it "refuses a media type that TMDB does not know" do
-      expect { client.search(media_type: :game, query: "Frieren") }.to raise_error(ArgumentError, /media type/)
-    end
-
-    it_behaves_like "a call that handles the TMDB failures"
-  end
-
   describe "#watch_providers" do
     let(:url) { "#{base_url}/tv/209867/watch/providers" }
     let(:perform) { -> { client.watch_providers(media_type: :tv, tmdb_id: 209_867) } }

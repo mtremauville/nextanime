@@ -22,11 +22,6 @@ module Tmdb
       @token = token
     end
 
-    # The titles matching a query, most relevant first.
-    def search(media_type:, query:)
-      results("search/#{media_segment(media_type)}", query: query, include_adult: false)
-    end
-
     # The offers of a title, by country code (FR, US...).
     def watch_providers(media_type:, tmdb_id:)
       results("#{media_segment(media_type)}/#{Integer(tmdb_id)}/watch/providers")

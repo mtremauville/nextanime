@@ -28,4 +28,8 @@ RSpec.describe "Removal of the AniList to TMDB matching" do
   it "keeps only the replacement of offers in the importer" do
     expect(Tmdb::AvailabilityImporter.public_instance_methods(false)).to contain_exactly(:replace_offers)
   end
+
+  it "no longer searches TMDB by title, which only served the matching" do
+    expect(Tmdb::Client.public_instance_methods(false)).not_to include(:search)
+  end
 end
