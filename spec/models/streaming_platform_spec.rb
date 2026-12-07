@@ -8,7 +8,6 @@ RSpec.describe StreamingPlatform, type: :model do
   end
 
   describe "associations" do
-    it { is_expected.to have_many(:streaming_links).dependent(:destroy) }
     it { is_expected.to have_many(:streaming_availabilities).dependent(:destroy) }
   end
 

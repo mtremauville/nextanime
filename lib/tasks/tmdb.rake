@@ -1,11 +1,4 @@
 namespace :tmdb do
-  desc "Import the streaming availabilities from TMDB for the most popular anime (default: 100) and print the match rate"
-  task :import_availabilities, [ :limit ] => :environment do |_task, args|
-    limit = Integer(args[:limit] || Tmdb::AvailabilitySync::DEFAULT_LIMIT)
-
-    $stdout.puts Tmdb::AvailabilitySync.new.call(Title.most_popular(limit)).to_s
-  end
-
   desc "Enrich the most popular films and series still awaiting it with their keywords and offers from TMDB (default: 100): tmdb:enrich[limit]"
   task :enrich, [ :limit ] => :environment do |_task, args|
     limit = Integer(args[:limit] || Tmdb::EnrichmentSync::DEFAULT_LIMIT)

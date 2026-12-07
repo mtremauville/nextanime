@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_091139) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -55,18 +55,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_091139) do
     t.index ["streaming_platform_id", "country_code"], name: "index_streaming_availabilities_on_platform_and_country"
     t.index ["title_id", "streaming_platform_id", "country_code", "offer_type"], name: "index_streaming_availabilities_uniqueness", unique: true
     t.index ["title_id"], name: "index_streaming_availabilities_on_title_id"
-  end
-
-  create_table "streaming_links", force: :cascade do |t|
-    t.bigint "title_id", null: false
-    t.bigint "streaming_platform_id", null: false
-    t.string "url", null: false
-    t.string "language"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["streaming_platform_id"], name: "index_streaming_links_on_streaming_platform_id"
-    t.index ["title_id", "url"], name: "index_streaming_links_on_title_id_and_url", unique: true
-    t.index ["title_id"], name: "index_streaming_links_on_title_id"
   end
 
   create_table "streaming_platforms", force: :cascade do |t|
@@ -164,18 +152,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_091139) do
     t.check_constraint "anilist_id IS NOT NULL OR tmdb_id IS NOT NULL", name: "titles_have_a_source_id"
   end
 
-  create_table "tmdb_matches", force: :cascade do |t|
-    t.bigint "title_id", null: false
-    t.integer "tmdb_id"
-    t.string "media_type"
-    t.datetime "checked_at", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.jsonb "watch_links", default: {}, null: false
-    t.index ["title_id"], name: "index_tmdb_matches_on_title_id", unique: true
-    t.check_constraint "(tmdb_id IS NULL) = (media_type IS NULL)", name: "tmdb_matches_id_and_media_type_together"
-  end
-
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -210,8 +186,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_091139) do
   add_foreign_key "recommendations", "titles"
   add_foreign_key "streaming_availabilities", "streaming_platforms"
   add_foreign_key "streaming_availabilities", "titles"
-  add_foreign_key "streaming_links", "streaming_platforms"
-  add_foreign_key "streaming_links", "titles"
   add_foreign_key "swipes", "taste_profiles"
   add_foreign_key "swipes", "titles"
   add_foreign_key "taste_profiles", "users"
@@ -219,7 +193,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_091139) do
   add_foreign_key "title_genres", "titles"
   add_foreign_key "title_keywords", "keywords"
   add_foreign_key "title_keywords", "titles"
-  add_foreign_key "tmdb_matches", "titles"
   add_foreign_key "watchlist_entries", "titles"
   add_foreign_key "watchlist_entries", "users"
 end

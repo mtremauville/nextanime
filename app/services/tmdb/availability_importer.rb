@@ -1,24 +1,7 @@
 module Tmdb
-  # Stores where an anime can be watched, country by country, from the offers of TMDB.
+  # Stores where a film or a series can be watched, country by country, from the offers of TMDB.
   class AvailabilityImporter
     OFFER_TYPES = %w[flatrate free ads].freeze
-
-    def initialize(client:, linker: AnimeLinker.new(client: client))
-      @client = client
-      @linker = linker
-    end
-
-    def import(anime)
-      match = @linker.link(anime)
-      return match unless match.matched?
-
-      providers = @client.watch_providers(media_type: match.media_type, tmdb_id: match.tmdb_id)
-
-      ApplicationRecord.transaction do
-        match.update!(watch_links: replace_offers(anime, providers))
-      end
-      match
-    end
 
     # Replaces the offers of a title with those of TMDB, and gives back the watch pages by country.
     def replace_offers(title, providers_by_country)
@@ -60,9 +43,8 @@ module Tmdb
       end
     end
 
-    # A platform is found by its slug, so the one imported from AniList is reused and the
-    # variants of a platform end up on the same record. Only the main provider gives its id and its
-    # logo: the variants have logos of their own.
+    # A platform is found by its slug, so the variants of a platform end up on the same record.
+    # Only the main provider gives its id and its logo: the variants have logos of their own.
     def platform_for(provider)
       name = provider.fetch("provider_name")
       base_name = ProviderNames.base_name(name)

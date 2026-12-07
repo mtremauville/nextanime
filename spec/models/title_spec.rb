@@ -75,9 +75,7 @@ RSpec.describe Title, type: :model do
 
     it { is_expected.to have_many(:swipes).dependent(:destroy) }
     it { is_expected.to have_many(:recommendations).dependent(:destroy) }
-    it { is_expected.to have_many(:streaming_links).dependent(:destroy) }
     it { is_expected.to have_many(:streaming_availabilities).dependent(:destroy) }
-    it { is_expected.to have_one(:tmdb_match).dependent(:destroy) }
     it "removes its genre links when destroyed" do
       anime = create(:title, genres: [ create(:genre) ])
 
