@@ -27,10 +27,13 @@ class Title < ApplicationRecord
   enum :kind, { movie: "movie", tv: "tv" }, prefix: true, validate: { allow_nil: true }
 
   SYNCED_STATUSES = %i[releasing not_yet_released].freeze
+  POSTER_BASE_URL = "https://image.tmdb.org/t/p".freeze
+  DEFAULT_POSTER_WIDTH = 342
 
   scope :to_sync, -> { where(airing_status: SYNCED_STATUSES).order(arel_table[:synced_at].asc.nulls_first) }
   scope :most_popular, ->(count) { order(arel_table[:popularity].desc.nulls_last).limit(count) }
   scope :awaiting_enrichment, -> { where.not(tmdb_id: nil).where(enriched_at: nil) }
+  scope :from_tmdb, -> { where.not(tmdb_id: nil) }
 
   has_many :title_genres, dependent: :destroy
   has_many :genres, through: :title_genres
@@ -52,6 +55,11 @@ class Title < ApplicationRecord
 
   def display_title
     title.presence || title_english.presence || title_romaji
+  end
+
+  # The address of the poster of TMDB at the given width, nothing when TMDB has no poster.
+  def poster_url(width: DEFAULT_POSTER_WIDTH)
+    "#{POSTER_BASE_URL}/w#{width}#{poster_path}" if poster_path.present?
   end
 
   private
