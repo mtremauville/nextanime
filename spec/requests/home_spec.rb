@@ -29,8 +29,8 @@ RSpec.describe "Home", type: :request do
         expect(document).to have_no_link(href: recommendations_path)
       end
 
-      it "says that the app is free and that swiping needs no account" do
-        expect(document).to have_text("Gratuit · swipe sans compte")
+      it "says that the app is free" do
+        expect(document).to have_text("Gratuit · quelques minutes pour cerner tes goûts")
       end
     end
 

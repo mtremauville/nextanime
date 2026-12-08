@@ -7,8 +7,8 @@ RSpec.describe Organisms::FinalCallComponent, type: :component do
     expect(page).to have_css("section[aria-labelledby='na-cta-title'] h2#na-cta-title", text: "Prêt à trouver ta vibe ?")
   end
 
-  it "says that no account is needed to start" do
-    expect(page).to have_css(".na-cta__text", text: "Swipe sans compte, crée-en un gratuitement pour garder tes recommandations.")
+  it "invites to create a free account" do
+    expect(page).to have_css(".na-cta__text", text: "Crée un compte gratuit pour swiper et garder tes recommandations.")
   end
 
   it "leads to the swipe deck, as the main action" do
