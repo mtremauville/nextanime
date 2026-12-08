@@ -33,23 +33,22 @@ RSpec.describe "Catalogue filters form", type: :request do
       expect(ids).to eq([ action.id, drama.id ])
     end
 
-    it "checks the genres, formats and statuses that are chosen" do
+    it "checks the genres and kinds that are chosen" do
       comedy = create(:genre, name: "Comédie")
       create(:genre, name: "Action")
 
-      get catalogue_path, params: { genre_ids: [ comedy.id ], formats: %w[movie], statuses: %w[finished] }
+      get catalogue_path, params: { genre_ids: [ comedy.id ], kinds: %w[movie] }
 
       expect(filters_form).to have_checked_field("Comédie")
       expect(filters_form).to have_unchecked_field("Action")
       expect(filters_form).to have_checked_field("Film")
-      expect(filters_form).to have_checked_field("Terminé")
       expect(filters_form).to have_unchecked_field("Série")
     end
 
-    it "selects the chosen season and fills in the chosen years" do
-      get catalogue_path, params: { season: "fall", year_from: "1990", year_to: "2005" }
+    it "selects the chosen rating and fills in the chosen years" do
+      get catalogue_path, params: { min_rating: "7", year_from: "1990", year_to: "2005" }
 
-      expect(filters_form).to have_select("Saison", selected: "Automne")
+      expect(filters_form).to have_select("Note minimale", selected: "7/10 et plus")
       expect(filters_form).to have_field("Année minimale", with: "1990")
       expect(filters_form).to have_field("Année maximale", with: "2005")
     end
@@ -67,12 +66,12 @@ RSpec.describe "Catalogue filters form", type: :request do
     end
 
     it "keeps the filters in the search form" do
-      get catalogue_path, params: { formats: %w[movie tv], season: "fall", genre_ids: [ 3 ] }
+      get catalogue_path, params: { kinds: %w[movie tv], min_rating: "7", genre_ids: [ 3 ] }
 
       search_form = page_of(response).find("form[role='search']")
 
-      expect(search_form).to have_css("input[type='hidden'][name='formats[]']", count: 2, visible: :all)
-      expect(search_form).to have_css("input[type='hidden'][name='season'][value='fall']", visible: :all)
+      expect(search_form).to have_css("input[type='hidden'][name='kinds[]']", count: 2, visible: :all)
+      expect(search_form).to have_css("input[type='hidden'][name='min_rating'][value='7']", visible: :all)
       expect(search_form).to have_css("input[type='hidden'][name='genre_ids[]'][value='3']", visible: :all)
     end
 
@@ -97,10 +96,10 @@ RSpec.describe "Catalogue filters form", type: :request do
 
     it "counts the whole catalogue, whatever the filters" do
       action = create(:genre, name: "Action")
-      create(:title, :tmdb_movie, format: :tv, genres: [ action ])
-      create(:title, :tmdb_movie, format: :movie, genres: [ action ])
+      create(:title, :tmdb_movie, kind: "tv", genres: [ action ])
+      create(:title, :tmdb_movie, kind: "movie", genres: [ action ])
 
-      get catalogue_path, params: { formats: %w[movie] }
+      get catalogue_path, params: { kinds: %w[movie] }
 
       expect(filters_form).to have_css("label", text: "Action 2", normalize_ws: true)
     end

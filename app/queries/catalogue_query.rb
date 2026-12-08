@@ -106,19 +106,21 @@ class CatalogueQuery
 
   def matching_animes
     scope = searched_animes
-    scope = scope.where(format: filters.formats) if filters.formats.any?
-    scope = scope.where(airing_status: filters.statuses) if filters.statuses.any?
-    scope = scope.where(season: filters.season) if filters.season
-    scope = scope.where(season_year: year_range) if year_range
+    scope = scope.where(kind: filters.kinds) if filters.kinds.any?
+    scope = scope.where(release_date: release_range) if release_range
+    scope = scope.where(column(:vote_average).gteq(filters.min_rating)) if filters.min_rating
     scope = scope.where(id: with_every_genre) if filters.genre_ids.any?
     scope = scope.where(id: on_any_platform) if filters.platform_ids.any?
     scope
   end
 
-  def year_range
+  # The years are whole calendar years: from the first of January of the first to the end of the last.
+  def release_range
     return if filters.year_from.nil? && filters.year_to.nil?
 
-    filters.year_from..filters.year_to
+    first_day = Date.new(filters.year_from, 1, 1) if filters.year_from
+    last_day = Date.new(filters.year_to, 12, 31) if filters.year_to
+    first_day..last_day
   end
 
   def with_every_genre

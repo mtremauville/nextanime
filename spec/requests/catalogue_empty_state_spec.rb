@@ -23,9 +23,9 @@ RSpec.describe "Catalogue without result", type: :request do
     end
 
     it "keeps the chips, so that a filter can be removed from there" do
-      create(:title, :tmdb_movie, title: "Series", format: :tv)
+      create(:title, :tmdb_movie, title: "Series", kind: "tv")
 
-      get catalogue_path, params: { formats: %w[movie] }
+      get catalogue_path, params: { kinds: %w[movie] }
 
       expect(page_of(response)).to have_link("Retirer le filtre Film")
     end

@@ -14,9 +14,6 @@ RSpec.describe CatalogueFilters do
 
     it "has nothing selected" do
       expect(empty.genre_ids).to eq([])
-      expect(empty.formats).to eq([])
-      expect(empty.statuses).to eq([])
-      expect(empty.season).to be_nil
       expect(empty.year_from).to be_nil
       expect(empty.year_to).to be_nil
     end
@@ -45,41 +42,6 @@ RSpec.describe CatalogueFilters do
 
     it "ignores a value that is neither a text nor a list of texts" do
       expect(filters(genre_ids: { "a" => "1" }).genre_ids).to eq([])
-    end
-  end
-
-  describe "formats" do
-    it "keeps the known formats" do
-      expect(filters(formats: %w[tv movie]).formats).to eq(%w[tv movie])
-    end
-
-    it "ignores unknown formats and the ones the catalogue does not offer" do
-      expect(filters(formats: %w[banana music ova]).formats).to eq(%w[ova])
-    end
-  end
-
-  describe "statuses" do
-    it "keeps the known statuses" do
-      expect(filters(statuses: %w[finished releasing]).statuses).to eq(%w[finished releasing])
-    end
-
-    it "ignores unknown statuses and the ones the catalogue does not offer" do
-      expect(filters(statuses: %w[cancelled not_yet_released]).statuses).to eq(%w[not_yet_released])
-    end
-  end
-
-  describe "season" do
-    it "keeps a known season" do
-      expect(filters(season: "fall").season).to eq("fall")
-    end
-
-    it "ignores an unknown or empty season" do
-      expect(filters(season: "banana").season).to be_nil
-      expect(filters(season: "").season).to be_nil
-    end
-
-    it "ignores a list of seasons" do
-      expect(filters(season: %w[fall winter]).season).to be_nil
     end
   end
 
@@ -112,9 +74,8 @@ RSpec.describe CatalogueFilters do
   describe "#active?" do
     {
       genre_ids: %w[1],
-      formats: %w[tv],
-      statuses: %w[finished],
-      season: "winter",
+      kinds: %w[tv],
+      min_rating: "7",
       year_from: "1990",
       year_to: "2000"
     }.each do |name, value|
@@ -126,15 +87,15 @@ RSpec.describe CatalogueFilters do
 
   describe "#to_query_params" do
     it "gives back only what is selected, ready for an address" do
-      selected = filters(genre_ids: %w[3], formats: %w[tv], statuses: %w[finished], season: "fall", year_from: "1990", year_to: "2000")
+      selected = filters(genre_ids: %w[3], kinds: %w[tv], min_rating: "7", year_from: "1990", year_to: "2000")
 
       expect(selected.to_query_params).to eq(
-        genre_ids: [ 3 ], formats: %w[tv], statuses: %w[finished], season: "fall", year_from: 1990, year_to: 2000
+        genre_ids: [ 3 ], kinds: %w[tv], min_rating: 7, year_from: 1990, year_to: 2000
       )
     end
 
     it "leaves out what is empty" do
-      expect(filters(formats: %w[ova], season: "").to_query_params).to eq(formats: %w[ova])
+      expect(filters(kinds: %w[movie], min_rating: "").to_query_params).to eq(kinds: %w[movie])
     end
   end
 
@@ -148,9 +109,8 @@ RSpec.describe CatalogueFilters do
     subject(:filters) do
       described_class.from_params(
         genre_ids: %w[1 2],
-        formats: %w[tv movie],
-        statuses: %w[finished releasing],
-        season: "winter",
+        kinds: %w[tv movie],
+        min_rating: "7",
         year_from: "2000",
         year_to: "2010"
       )
@@ -160,16 +120,12 @@ RSpec.describe CatalogueFilters do
       expect(filters.without(:genre_ids, 1).genre_ids).to eq([ 2 ])
     end
 
-    it "drops one format and keeps the others" do
-      expect(filters.without(:formats, "tv").formats).to eq([ "movie" ])
+    it "drops one kind and keeps the others" do
+      expect(filters.without(:kinds, "tv").kinds).to eq([ "movie" ])
     end
 
-    it "drops one status and keeps the others" do
-      expect(filters.without(:statuses, "finished").statuses).to eq([ "releasing" ])
-    end
-
-    it "drops the season" do
-      expect(filters.without(:season).season).to be_nil
+    it "drops the minimum rating" do
+      expect(filters.without(:min_rating).min_rating).to be_nil
     end
 
     it "drops both years together" do
@@ -179,7 +135,7 @@ RSpec.describe CatalogueFilters do
     end
 
     it "keeps every other filter" do
-      expect(filters.without(:season).to_query_params).to eq(filters.to_query_params.except(:season))
+      expect(filters.without(:min_rating).to_query_params).to eq(filters.to_query_params.except(:min_rating))
     end
 
     it "leaves the filters it is called on as they were" do

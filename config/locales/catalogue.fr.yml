@@ -11,11 +11,11 @@ fr:
     filters:
       title: Filtres
       genres: Genres
-      format: Format
+      kind: Type
       platforms: Plateformes
-      status: Statut
-      season: Saison
-      all_seasons: Toutes les saisons
+      min_rating: Note minimale
+      any_rating: Toutes les notes
+      rating_step: "%{rating}/10 et plus"
       years: Année
       year_from: Année minimale
       year_to: Année maximale
@@ -23,10 +23,6 @@ fr:
       show_results: Voir les résultats
       close: Fermer les filtres
       reset: Réinitialiser
-      statuses:
-        finished: Terminé
-        releasing: En cours de diffusion
-        not_yet_released: À venir
     empty:
       title: "Aucun anime ne correspond"
       text: "Essaie d'enlever un filtre ou de chercher autre chose."
@@ -34,6 +30,7 @@ fr:
     active_filters:
       title: "Filtres actifs"
       remove: "Retirer le filtre %{label}"
+      min_rating: "Note d'au moins %{rating}/10"
       years:
         range: "%{from}–%{to}"
         from: "Depuis %{year}"

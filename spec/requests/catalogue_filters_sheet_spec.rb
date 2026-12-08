@@ -17,7 +17,7 @@ RSpec.describe "Catalogue filters sheet", type: :request do
     end
 
     it "tells how many filters are active on the button" do
-      get catalogue_path, params: { formats: %w[movie], year_from: "2000" }
+      get catalogue_path, params: { kinds: %w[movie], year_from: "2000" }
 
       expect(page_of(response)).to have_button("Filtres (2)")
     end
@@ -37,9 +37,9 @@ RSpec.describe "Catalogue filters sheet", type: :request do
     end
 
     it "has the filters already chosen checked in the sheet" do
-      get catalogue_path, params: { formats: %w[movie] }
+      get catalogue_path, params: { kinds: %w[movie] }
 
-      expect(sheet).to have_css("input#sheet-filter-formats-movie[checked]", visible: :all)
+      expect(sheet).to have_css("input#sheet-filter-kinds-movie[checked]", visible: :all)
     end
 
     it "carries the search and the sort in the sheet" do
@@ -58,7 +58,7 @@ RSpec.describe "Catalogue filters sheet", type: :request do
     it "has no id twice, although the filters are in the column and in the sheet" do
       create(:genre, name: "Action")
 
-      get catalogue_path, params: { formats: %w[movie] }
+      get catalogue_path, params: { kinds: %w[movie] }
 
       ids = page_of(response).all("[id]", visible: :all).map { |node| node[:id] }
       expect(ids.tally.select { |_id, times| times > 1 }).to eq({})

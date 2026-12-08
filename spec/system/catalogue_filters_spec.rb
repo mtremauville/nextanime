@@ -2,9 +2,9 @@ require "rails_helper"
 
 RSpec.describe "Filtering the catalogue", type: :system, js: true do
   before do
-    create(:title, :tmdb_movie, title: "Series one", format: :tv)
-    create(:title, :tmdb_movie, title: "Series two", format: :tv)
-    create(:title, :tmdb_movie, title: "A film", format: :movie)
+    create(:title, :tmdb_movie, title: "Series one", kind: "tv")
+    create(:title, :tmdb_movie, title: "Series two", kind: "tv")
+    create(:title, :tmdb_movie, title: "A film", kind: "movie")
   end
 
   def titles
@@ -25,7 +25,7 @@ RSpec.describe "Filtering the catalogue", type: :system, js: true do
     end
 
     it "keeps the filters when searching" do
-      visit catalogue_path(formats: %w[tv])
+      visit catalogue_path(kinds: %w[tv])
 
       find("form[role='search'] input[name='q']").set("two").send_keys(:enter)
 
@@ -35,9 +35,9 @@ RSpec.describe "Filtering the catalogue", type: :system, js: true do
     end
 
     it "keeps the filters from page to page" do
-      create_list(:title, 12, :tmdb_movie, format: :tv)
+      create_list(:title, 12, :tmdb_movie, kind: "tv")
 
-      visit catalogue_path(formats: %w[tv])
+      visit catalogue_path(kinds: %w[tv])
       find("a[rel='next']").click
 
       expect(page).to have_css("[data-role='catalogue-item']", count: 2)
@@ -55,8 +55,8 @@ RSpec.describe "Filtering the catalogue", type: :system, js: true do
     end
 
     it "applies the first year as soon as the field is left" do
-      create(:title, :tmdb_movie, title: "Old", season_year: 1990)
-      create(:title, :tmdb_movie, title: "New", season_year: 2010)
+      create(:title, :tmdb_movie, title: "Old", release_date: Date.new(1990, 6, 15))
+      create(:title, :tmdb_movie, title: "New", release_date: Date.new(2010, 6, 15))
       visit catalogue_path
 
       fill_in "Année minimale", with: "2000"
