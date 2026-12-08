@@ -8,8 +8,8 @@ RSpec.describe "Opening the page of an anime", type: :system, js: true do
   let(:user) { create(:user) }
 
   before do
-    create(:title, title_romaji: "Close Series", title_english: nil, genres: [ thriller ], format: :tv,
-                   description: "A dark story.", episodes: 12)
+    create(:title, :tmdb_movie, title: "Close Series", kind: "tv", genres: [ thriller ],
+                   overview: "A dark story.", number_of_episodes: 12)
     user.create_taste_profile!.record_swipe(liked, liked: true)
     Warden.test_mode!
     login_as(user, scope: :user)

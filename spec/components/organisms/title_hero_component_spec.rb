@@ -2,9 +2,9 @@ require "rails_helper"
 
 RSpec.describe Organisms::TitleHeroComponent, type: :component do
   let(:anime) do
-    create(:title, :tmdb_movie, title: "Chainsaw Man", title_native: "チェンソーマン",
-                   kind: "tv", release_date: Date.new(2022, 10, 12), airing_status: :finished, episodes: 12,
-                   cover_image_url: "/cover.jpg", banner_image_url: "/banner.jpg",
+    create(:title, :tmdb_movie, title: "Chainsaw Man", kind: "tv", release_date: Date.new(2022, 10, 12),
+                   status: "Ended", number_of_seasons: 1, number_of_episodes: 12,
+                   poster_path: "/poster.jpg", backdrop_path: "/backdrop.jpg",
                    genres: [ create(:genre, name: "Action"), create(:genre, name: "Surnaturel") ])
   end
 
@@ -18,16 +18,28 @@ RSpec.describe Organisms::TitleHeroComponent, type: :component do
     expect(page).to have_css("h1", text: "Chainsaw Man")
   end
 
-  it "describes the anime above its title" do
+  it "describes the title above its name" do
     render_hero
 
-    expect(page).to have_css(".na-anime-hero__eyebrow", text: "Série · 2022 · Terminé")
+    expect(page).to have_css(".na-anime-hero__eyebrow", text: "Série · 2022")
   end
 
-  it "shows the number of episodes under the title" do
+  it "shows the seasons and the episodes of a series under the title" do
     render_hero
 
-    expect(page).to have_css(".na-anime-hero__meta", text: "12 épisodes")
+    expect(page).to have_css(".na-anime-hero__meta", text: "1 saison · 12 épisodes")
+  end
+
+  it "shows the duration of a film under the title" do
+    render_hero(create(:title, :tmdb_movie, runtime: 136))
+
+    expect(page).to have_css(".na-anime-hero__meta", text: "2 h 16")
+  end
+
+  it "shows nothing under the title of a film whose duration is unknown" do
+    render_hero(create(:title, :tmdb_movie))
+
+    expect(page).to have_no_css(".na-anime-hero__meta")
   end
 
   it "shows every genre as a pill" do
@@ -37,15 +49,21 @@ RSpec.describe Organisms::TitleHeroComponent, type: :component do
     expect(page).to have_css("span.na-tag", text: "Surnaturel")
   end
 
-  it "shows the cover and the banner" do
+  it "shows the poster and the backdrop of TMDB" do
     render_hero
 
-    expect(page).to have_css("img.na-anime-hero__cover[src='/cover.jpg']")
-    expect(page).to have_css("img.na-anime-hero__banner-image[src='/banner.jpg']")
+    expect(page).to have_css("img.na-anime-hero__cover[src='https://image.tmdb.org/t/p/w500/poster.jpg']")
+    expect(page).to have_css("img.na-anime-hero__banner-image[src='https://image.tmdb.org/t/p/w1280/backdrop.jpg']")
   end
 
-  it "falls back on gradients when the anime has no image" do
-    render_hero(create(:title, cover_image_url: nil, banner_image_url: nil))
+  it "describes the poster for a screen reader" do
+    render_hero
+
+    expect(page).to have_css("img.na-anime-hero__cover[alt='Affiche de Chainsaw Man']")
+  end
+
+  it "falls back on gradients when the title has no image" do
+    render_hero(create(:title, :tmdb_movie, poster_path: nil, backdrop_path: nil))
 
     expect(page).to have_no_css("img")
     expect(page).to have_css(".na-anime-hero__banner")

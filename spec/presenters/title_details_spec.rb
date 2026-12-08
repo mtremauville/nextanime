@@ -66,6 +66,10 @@ RSpec.describe TitleDetails do
       expect(details_of(series_with(number_of_episodes: 30)).meta).to eq("30 épisodes")
     end
 
+    it "keeps the seasons alone when the episodes are unknown" do
+      expect(details_of(series_with(number_of_seasons: 2)).meta).to eq("2 saisons")
+    end
+
     it "is empty for a series that TMDB does not describe yet" do
       expect(details_of(series_with(number_of_seasons: 0, number_of_episodes: 0)).meta).to be_nil
     end
