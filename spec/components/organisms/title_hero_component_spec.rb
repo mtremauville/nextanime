@@ -2,8 +2,8 @@ require "rails_helper"
 
 RSpec.describe Organisms::TitleHeroComponent, type: :component do
   let(:anime) do
-    create(:title, title_romaji: "Chainsaw Man", title_english: nil, title_native: "チェンソーマン",
-                   format: :tv, start_date: Date.new(2022, 10, 12), airing_status: :finished, episodes: 12,
+    create(:title, :tmdb_movie, title: "Chainsaw Man", title_native: "チェンソーマン",
+                   kind: "tv", release_date: Date.new(2022, 10, 12), airing_status: :finished, episodes: 12,
                    cover_image_url: "/cover.jpg", banner_image_url: "/banner.jpg",
                    genres: [ create(:genre, name: "Action"), create(:genre, name: "Surnaturel") ])
   end

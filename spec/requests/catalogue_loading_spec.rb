@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Catalogue loading state", type: :request do
-  before { create(:title) }
+  before { create(:title, :tmdb_movie) }
 
   let(:page) { Capybara.string(response.body) }
 

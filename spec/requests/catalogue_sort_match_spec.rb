@@ -11,12 +11,12 @@ RSpec.describe "Catalogue sort by match", type: :request do
 
   before do
     sign_in user
-    create(:title, title_romaji: "Thriller", genres: [ thriller ], popularity: 5)
-    create(:title, title_romaji: "Comedy", genres: [ comedy ], popularity: 500)
+    create(:title, :tmdb_movie, title: "Thriller", genres: [ thriller ], popularity: 5)
+    create(:title, :tmdb_movie, title: "Comedy", genres: [ comedy ], popularity: 500)
   end
 
   context "when the person has liked something" do
-    before { user.create_taste_profile!.record_swipe(create(:title, title_romaji: "Liked", genres: [ thriller ], popularity: 1), liked: true) }
+    before { user.create_taste_profile!.record_swipe(create(:title, :tmdb_movie, title: "Liked", genres: [ thriller ], popularity: 1), liked: true) }
 
     it "ranks by match by default, the most popular first among equals" do
       get catalogue_path
@@ -38,7 +38,7 @@ RSpec.describe "Catalogue sort by match", type: :request do
   end
 
   context "when the person has only passed" do
-    before { user.create_taste_profile!.record_swipe(create(:title, title_romaji: "Passed", genres: [ thriller ], popularity: 1), liked: false) }
+    before { user.create_taste_profile!.record_swipe(create(:title, :tmdb_movie, title: "Passed", genres: [ thriller ], popularity: 1), liked: false) }
 
     it "ranks by popularity by default" do
       get catalogue_path

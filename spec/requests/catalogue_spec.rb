@@ -6,7 +6,7 @@ RSpec.describe "Catalogue", type: :request do
 
   def create_ranked_animes(count)
     count.times do |index|
-      create(:title, title_romaji: "Title #{index}", title_english: nil, popularity: 1000 - index)
+      create(:title, :tmdb_movie, title: "Title #{index}", popularity: 1000 - index)
     end
   end
 
@@ -23,8 +23,8 @@ RSpec.describe "Catalogue", type: :request do
     end
 
     it "lists the most popular anime first" do
-      create(:title, title_romaji: "Quiet", title_english: nil, popularity: 1)
-      create(:title, title_romaji: "Famous", title_english: nil, popularity: 900)
+      create(:title, :tmdb_movie, title: "Quiet", popularity: 1)
+      create(:title, :tmdb_movie, title: "Famous", popularity: 900)
 
       get catalogue_path
 
@@ -123,7 +123,7 @@ RSpec.describe "Catalogue", type: :request do
       it "shows no match" do
         user = create(:user)
         sign_in user
-        user.create_taste_profile!.record_swipe(create(:title), liked: false)
+        user.create_taste_profile!.record_swipe(create(:title, :tmdb_movie), liked: false)
 
         get catalogue_path
 
@@ -135,8 +135,8 @@ RSpec.describe "Catalogue", type: :request do
       it "shows how well each anime matches the taste" do
         user = create(:user)
         sign_in user
-        user.create_taste_profile!.record_swipe(create(:title, genres: [ thriller ]), liked: true)
-        create(:title, title_romaji: "Monster", title_english: nil, genres: [ thriller ])
+        user.create_taste_profile!.record_swipe(create(:title, :tmdb_movie, genres: [ thriller ]), liked: true)
+        create(:title, :tmdb_movie, title: "Monster", genres: [ thriller ])
 
         get catalogue_path
 
@@ -182,7 +182,7 @@ RSpec.describe "Catalogue", type: :request do
     before do
       create_ranked_animes(3)
       13.times do |index|
-        create(:title, title_romaji: "Monster #{index}", title_english: nil, popularity: 500 - index)
+        create(:title, :tmdb_movie, title: "Monster #{index}", popularity: 500 - index)
       end
     end
 
@@ -245,7 +245,7 @@ RSpec.describe "Catalogue", type: :request do
     end
   end
   describe "the platforms of the anime" do
-    let(:monster) { create(:title, title_romaji: "Monster", title_english: nil) }
+    let(:monster) { create(:title, :tmdb_movie, title: "Monster") }
     let(:netflix) { create(:streaming_platform, name: "Netflix", slug: "netflix") }
 
     def offer(country_code, anime: monster)
@@ -286,7 +286,7 @@ RSpec.describe "Catalogue", type: :request do
     end
 
     it "looks the platforms up once for the whole page" do
-      create_list(:title, 3).each { |listed| offer("FR", anime: listed) }
+      create_list(:title, 3, :tmdb_movie).each { |listed| offer("FR", anime: listed) }
       loads = []
       callback = ->(*, payload) { loads << payload[:name] }
 
@@ -300,7 +300,7 @@ RSpec.describe "Catalogue", type: :request do
     let(:netflix) { create(:streaming_platform, name: "Netflix") }
 
     def offer(title, platform, country_code: "FR")
-      anime = create(:title, title_romaji: title, title_english: nil)
+      anime = create(:title, :tmdb_movie, title: title)
       create(:streaming_availability, title: anime, streaming_platform: platform,
                                       country_code: country_code, offer_type: "flatrate")
     end
@@ -309,7 +309,7 @@ RSpec.describe "Catalogue", type: :request do
       offer("On Crunchyroll", crunchyroll)
       offer("On Netflix", netflix)
       offer("Only in the US", crunchyroll, country_code: "US")
-      create(:title, title_romaji: "No offer", title_english: nil)
+      create(:title, :tmdb_movie, title: "No offer")
     end
 
     it "offers the platforms of the country in the filters" do

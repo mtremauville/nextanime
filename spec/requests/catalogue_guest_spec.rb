@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Catalogue seen by a visitor", type: :request do
-  let!(:anime) { create(:title, title_romaji: "Perfect Blue") }
+  let!(:anime) { create(:title, :tmdb_movie, title: "Perfect Blue") }
 
   def page = Capybara.string(response.body)
 

@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Molecules::WatchlistRowComponent, type: :component do
   def render_row(status: "watching", progress: 14, episodes: 28, cover_image_url: nil)
-    anime = create(:title, episodes: episodes, cover_image_url: cover_image_url)
+    anime = create(:title, :tmdb_movie, episodes: episodes, cover_image_url: cover_image_url)
     entry = create(:watchlist_entry, status: status, progress: progress, title: anime)
     render_inline(described_class.new(entry: entry))
     entry
@@ -92,7 +92,7 @@ RSpec.describe Molecules::WatchlistRowComponent, type: :component do
   end
   describe "the platforms of the anime" do
     def render_with_platforms(platforms)
-      entry = create(:watchlist_entry)
+      entry = create(:watchlist_entry, title: create(:title, :tmdb_movie))
       render_inline(described_class.new(entry: entry, platforms: platforms))
     end
 

@@ -15,8 +15,8 @@ RSpec.describe "Catalogue filters", type: :request do
 
   describe "GET /catalogue with filters" do
     it "lists only the anime of the asked format" do
-      create(:title, title_romaji: "Series", format: :tv)
-      create(:title, title_romaji: "Film", format: :movie)
+      create(:title, :tmdb_movie, title: "Series", format: :tv)
+      create(:title, :tmdb_movie, title: "Film", format: :movie)
 
       get catalogue_path, params: { formats: %w[movie] }
 
@@ -26,8 +26,8 @@ RSpec.describe "Catalogue filters", type: :request do
     it "lists only the anime of every asked genre" do
       action = create(:genre, name: "Action")
       comedy = create(:genre, name: "Comedy")
-      create(:title, title_romaji: "Both", genres: [ action, comedy ])
-      create(:title, title_romaji: "Only action", genres: [ action ])
+      create(:title, :tmdb_movie, title: "Both", genres: [ action, comedy ])
+      create(:title, :tmdb_movie, title: "Only action", genres: [ action ])
 
       get catalogue_path, params: { genre_ids: [ action.id, comedy.id ] }
 
@@ -35,9 +35,9 @@ RSpec.describe "Catalogue filters", type: :request do
     end
 
     it "combines the filters with the search" do
-      create(:title, title_romaji: "Monster", format: :tv, season: :fall)
-      create(:title, title_romaji: "Monster film", format: :movie, season: :fall)
-      create(:title, title_romaji: "Other", format: :tv, season: :fall)
+      create(:title, :tmdb_movie, title: "Monster", format: :tv, season: :fall)
+      create(:title, :tmdb_movie, title: "Monster film", format: :movie, season: :fall)
+      create(:title, :tmdb_movie, title: "Other", format: :tv, season: :fall)
 
       get catalogue_path, params: { q: "monster", formats: %w[tv], season: "fall" }
 
@@ -45,9 +45,9 @@ RSpec.describe "Catalogue filters", type: :request do
     end
 
     it "filters by status and by years" do
-      create(:title, title_romaji: "Old and done", airing_status: :finished, season_year: 1995)
-      create(:title, title_romaji: "Recent and done", airing_status: :finished, season_year: 2020)
-      create(:title, title_romaji: "Recent and ongoing", airing_status: :releasing, season_year: 2020)
+      create(:title, :tmdb_movie, title: "Old and done", airing_status: :finished, season_year: 1995)
+      create(:title, :tmdb_movie, title: "Recent and done", airing_status: :finished, season_year: 2020)
+      create(:title, :tmdb_movie, title: "Recent and ongoing", airing_status: :releasing, season_year: 2020)
 
       get catalogue_path, params: { statuses: %w[finished], year_from: "2000", year_to: "2026" }
 
@@ -55,8 +55,8 @@ RSpec.describe "Catalogue filters", type: :request do
     end
 
     it "ignores values it does not know" do
-      create(:title, title_romaji: "Alpha")
-      create(:title, title_romaji: "Beta")
+      create(:title, :tmdb_movie, title: "Alpha")
+      create(:title, :tmdb_movie, title: "Beta")
 
       get catalogue_path, params: { formats: %w[banana], season: "banana", year_from: "abc", genre_ids: %w[abc] }
 
@@ -64,7 +64,7 @@ RSpec.describe "Catalogue filters", type: :request do
     end
 
     it "ignores filters that are not lists or texts" do
-      create(:title, title_romaji: "Alpha")
+      create(:title, :tmdb_movie, title: "Alpha")
 
       get catalogue_path, params: { formats: { "a" => "tv" }, season: [ "fall" ] }
 
@@ -73,10 +73,10 @@ RSpec.describe "Catalogue filters", type: :request do
   end
 
   describe "the filters through the pages" do
-    before { create_list(:title, 13, format: :tv) }
+    before { create_list(:title, 13, :tmdb_movie, format: :tv) }
 
     it "keeps them in the address of the next page" do
-      create(:title, format: :movie)
+      create(:title, :tmdb_movie, format: :movie)
 
       get catalogue_path, params: { formats: %w[tv], q: "" }
       next_link = page_of(response).first("a[rel='next']")
@@ -92,7 +92,7 @@ RSpec.describe "Catalogue filters", type: :request do
     end
 
     it "keeps them in the load more link of a turbo stream" do
-      create_list(:title, 12, format: :tv)
+      create_list(:title, 12, :tmdb_movie, format: :tv)
 
       get catalogue_path(page: 2, formats: %w[tv]), headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
@@ -100,7 +100,7 @@ RSpec.describe "Catalogue filters", type: :request do
     end
 
     it "does not count the anime that are filtered out" do
-      create_list(:title, 5, format: :movie)
+      create_list(:title, 5, :tmdb_movie, format: :movie)
 
       get catalogue_path, params: { formats: %w[movie] }
 

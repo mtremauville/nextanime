@@ -6,21 +6,21 @@ RSpec.describe CatalogueQuery, "with filters" do
   end
 
   def titles_for(search: nil, **given)
-    described_class.new(filters: filters(**given), search: search).call.animes.map(&:title_romaji)
+    described_class.new(filters: filters(**given), search: search).call.animes.map(&:title)
   end
 
   describe "without any filter" do
     it "lists every anime" do
-      create(:title, title_romaji: "Alpha")
-      create(:title, title_romaji: "Beta")
+      create(:title, :tmdb_movie, title: "Alpha")
+      create(:title, :tmdb_movie, title: "Beta")
 
       expect(titles_for).to match_array(%w[Alpha Beta])
     end
 
     it "does not need filters at all" do
-      create(:title, title_romaji: "Alpha")
+      create(:title, :tmdb_movie, title: "Alpha")
 
-      expect(described_class.new.call.animes.map(&:title_romaji)).to eq(%w[Alpha])
+      expect(described_class.new.call.animes.map(&:title)).to eq(%w[Alpha])
     end
   end
 
@@ -29,9 +29,9 @@ RSpec.describe CatalogueQuery, "with filters" do
     let(:comedy) { create(:genre, name: "Comedy") }
 
     before do
-      create(:title, title_romaji: "Both", genres: [ action, comedy ])
-      create(:title, title_romaji: "Only action", genres: [ action ])
-      create(:title, title_romaji: "No genre")
+      create(:title, :tmdb_movie, title: "Both", genres: [ action, comedy ])
+      create(:title, :tmdb_movie, title: "Only action", genres: [ action ])
+      create(:title, :tmdb_movie, title: "No genre")
     end
 
     it "keeps the anime of one genre" do
@@ -49,10 +49,10 @@ RSpec.describe CatalogueQuery, "with filters" do
 
   describe "formats" do
     before do
-      create(:title, title_romaji: "Series", format: :tv)
-      create(:title, title_romaji: "Film", format: :movie)
-      create(:title, title_romaji: "Original", format: :ova)
-      create(:title, title_romaji: "Unknown", format: nil)
+      create(:title, :tmdb_movie, title: "Series", format: :tv)
+      create(:title, :tmdb_movie, title: "Film", format: :movie)
+      create(:title, :tmdb_movie, title: "Original", format: :ova)
+      create(:title, :tmdb_movie, title: "Unknown", format: nil)
     end
 
     it "keeps one format" do
@@ -66,9 +66,9 @@ RSpec.describe CatalogueQuery, "with filters" do
 
   describe "statuses" do
     before do
-      create(:title, title_romaji: "Done", airing_status: :finished)
-      create(:title, title_romaji: "Ongoing", airing_status: :releasing)
-      create(:title, title_romaji: "Soon", airing_status: :not_yet_released)
+      create(:title, :tmdb_movie, title: "Done", airing_status: :finished)
+      create(:title, :tmdb_movie, title: "Ongoing", airing_status: :releasing)
+      create(:title, :tmdb_movie, title: "Soon", airing_status: :not_yet_released)
     end
 
     it "keeps one status" do
@@ -82,9 +82,9 @@ RSpec.describe CatalogueQuery, "with filters" do
 
   describe "season" do
     before do
-      create(:title, title_romaji: "Autumn one", season: :fall)
-      create(:title, title_romaji: "Spring one", season: :spring)
-      create(:title, title_romaji: "No season", season: nil)
+      create(:title, :tmdb_movie, title: "Autumn one", season: :fall)
+      create(:title, :tmdb_movie, title: "Spring one", season: :spring)
+      create(:title, :tmdb_movie, title: "No season", season: nil)
     end
 
     it "keeps the anime of the season, whatever the year" do
@@ -94,10 +94,10 @@ RSpec.describe CatalogueQuery, "with filters" do
 
   describe "years" do
     before do
-      create(:title, title_romaji: "Old", season_year: 1995)
-      create(:title, title_romaji: "Middle", season_year: 2005)
-      create(:title, title_romaji: "Recent", season_year: 2020)
-      create(:title, title_romaji: "Undated", season_year: nil)
+      create(:title, :tmdb_movie, title: "Old", season_year: 1995)
+      create(:title, :tmdb_movie, title: "Middle", season_year: 2005)
+      create(:title, :tmdb_movie, title: "Recent", season_year: 2020)
+      create(:title, :tmdb_movie, title: "Undated", season_year: nil)
     end
 
     it "keeps the years from the first to the last, both included" do
@@ -119,9 +119,9 @@ RSpec.describe CatalogueQuery, "with filters" do
 
   describe "several filters at once" do
     before do
-      create(:title, title_romaji: "Series of autumn", format: :tv, season: :fall, season_year: 2020)
-      create(:title, title_romaji: "Film of autumn", format: :movie, season: :fall, season_year: 2020)
-      create(:title, title_romaji: "Series of spring", format: :tv, season: :spring, season_year: 2020)
+      create(:title, :tmdb_movie, title: "Series of autumn", format: :tv, season: :fall, season_year: 2020)
+      create(:title, :tmdb_movie, title: "Film of autumn", format: :movie, season: :fall, season_year: 2020)
+      create(:title, :tmdb_movie, title: "Series of spring", format: :tv, season: :spring, season_year: 2020)
     end
 
     it "keeps only the anime that fit all of them" do
@@ -135,8 +135,8 @@ RSpec.describe CatalogueQuery, "with filters" do
 
   describe "the page" do
     before do
-      create_list(:title, 3, format: :tv)
-      create_list(:title, 2, format: :movie)
+      create_list(:title, 3, :tmdb_movie, format: :tv)
+      create_list(:title, 2, :tmdb_movie, format: :movie)
     end
 
     it "counts and splits only the anime that are kept" do

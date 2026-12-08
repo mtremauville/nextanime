@@ -6,11 +6,11 @@ RSpec.describe Molecules::SwipeCardComponent, type: :component do
   let(:anime) do
     create(
       :title,
-      title_romaji: "Jujutsu Kaisen",
-      title_english: "Jujutsu Kaisen",
+      :tmdb_movie,
+      title: "Jujutsu Kaisen",
       cover_image_url: "https://img.test/jjk.jpg",
-      format: :tv,
-      start_date: Date.new(2020, 10, 3),
+      kind: "tv",
+      release_date: Date.new(2020, 10, 3),
       episodes: 24
     )
   end
@@ -54,9 +54,10 @@ RSpec.describe Molecules::SwipeCardComponent, type: :component do
     expect(page).to have_no_css("span.na-tag", text: "Comédie")
   end
 
-  context "without format nor start date" do
+  context "without kind nor release date" do
+    let(:anime) { create(:title, release_date: nil) }
+
     it "shows no badge" do
-      anime.update!(format: nil, start_date: nil)
       render_card
 
       expect(page).to have_no_css(".na-swipe-card__badge")

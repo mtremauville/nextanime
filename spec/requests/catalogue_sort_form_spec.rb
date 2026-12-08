@@ -64,7 +64,7 @@ RSpec.describe "Catalogue sort form", type: :request do
     before do
       user = create(:user)
       sign_in user
-      user.create_taste_profile!.record_swipe(create(:title), liked: true)
+      user.create_taste_profile!.record_swipe(create(:title, :tmdb_movie), liked: true)
     end
 
     it "offers the match and selects it by default" do

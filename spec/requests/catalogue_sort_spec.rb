@@ -14,9 +14,9 @@ RSpec.describe "Catalogue sort", type: :request do
   end
 
   before do
-    create(:title, title_romaji: "Popular", popularity: 100, average_score: 60, start_date: Date.new(2010, 1, 1))
-    create(:title, title_romaji: "Rated", popularity: 50, average_score: 95, start_date: Date.new(2015, 1, 1))
-    create(:title, title_romaji: "Recent", popularity: 10, average_score: 70, start_date: Date.new(2024, 1, 1))
+    create(:title, :tmdb_movie, title: "Popular", popularity: 100, vote_average: 6.0, release_date: Date.new(2010, 1, 1))
+    create(:title, :tmdb_movie, title: "Rated", popularity: 50, vote_average: 9.5, release_date: Date.new(2015, 1, 1))
+    create(:title, :tmdb_movie, title: "Recent", popularity: 10, vote_average: 7.0, release_date: Date.new(2024, 1, 1))
   end
 
   describe "GET /catalogue" do
@@ -63,7 +63,7 @@ RSpec.describe "Catalogue sort", type: :request do
   end
 
   describe "the sort through the pages" do
-    before { create_list(:title, 12, popularity: 1) }
+    before { create_list(:title, 12, :tmdb_movie, popularity: 1) }
 
     it "keeps the asked sort in the address of the next page" do
       get catalogue_path, params: { sort: "score" }
@@ -80,7 +80,7 @@ RSpec.describe "Catalogue sort", type: :request do
     end
 
     it "keeps it when more anime are loaded with a turbo stream" do
-      create_list(:title, 12, popularity: 1)
+      create_list(:title, 12, :tmdb_movie, popularity: 1)
 
       get catalogue_path(page: 2, sort: "title"), headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
