@@ -52,6 +52,7 @@ class Title < ApplicationRecord
   validates :tmdb_id, uniqueness: { scope: :kind }, allow_nil: true
   validates :average_score, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 100 }, allow_nil: true
   validates :episodes, :duration, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
+  validates :runtime, :number_of_seasons, :number_of_episodes, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
 
   def display_title
     title.presence || title_english.presence || title_romaji

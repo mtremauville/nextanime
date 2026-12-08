@@ -1,6 +1,7 @@
 module Tmdb
-  # Completes an imported title with what only its sheet tells: its keywords, where to watch it
-  # and the watch pages of TMDB. It costs one TMDB call.
+  # Completes an imported title with what only its sheet tells: its keywords, where to watch it,
+  # the watch pages of TMDB and its details (duration, status, seasons, next broadcast).
+  # It costs one TMDB call.
   class TitleEnricher
     KEYWORDS_KEY = { "movie" => "keywords", "tv" => "results" }.freeze
 
@@ -16,7 +17,8 @@ module Tmdb
       ApplicationRecord.transaction do
         title.keywords = keywords_in(sheet, title.kind)
         watch_links = @availabilities.replace_offers(title, providers_in(sheet))
-        title.update!(watch_links: watch_links, synced_at: now, enriched_at: now)
+        stamps = { watch_links: watch_links, synced_at: now, enriched_at: now }
+        title.update!(details_in(sheet).merge(stamps))
       end
 
       title
@@ -31,6 +33,22 @@ module Tmdb
           new_keyword.name = keyword.fetch("name")
         end
       end
+    end
+
+    # What the sheet tells about the length of a film or about where a series stands.
+    def details_in(sheet)
+      {
+        runtime: known_duration(sheet["runtime"]),
+        status: sheet["status"].presence,
+        number_of_seasons: sheet["number_of_seasons"],
+        number_of_episodes: sheet["number_of_episodes"],
+        next_air_date: sheet.dig("next_episode_to_air", "air_date")
+      }
+    end
+
+    # TMDB sends 0 minutes when it does not know the duration.
+    def known_duration(minutes)
+      minutes if minutes.to_i.positive?
     end
 
     def providers_in(sheet)
