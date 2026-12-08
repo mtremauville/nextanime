@@ -17,11 +17,11 @@ RSpec.describe Tmdb::AvailabilityImporter do
   end
 
   describe "#replace_offers" do
-    it "stores the subscription offers by country and ignores the purchases" do
+    it "stores the offers by country, the purchases included" do
       importer.replace_offers(title, providers)
 
       expect(offers).to contain_exactly(
-        %w[FR Crunchyroll flatrate], %w[FR ADN flatrate], %w[US Crunchyroll flatrate]
+        %w[FR Crunchyroll flatrate], %w[FR ADN flatrate], %w[US Crunchyroll flatrate], [ "US", "Apple TV", "buy" ]
       )
     end
 
@@ -31,13 +31,22 @@ RSpec.describe Tmdb::AvailabilityImporter do
       expect(title.streaming_availabilities.pluck(:country_code)).not_to include("JP")
     end
 
-    it "keeps the free and the ad-supported offers" do
+    it "keeps the free, the ad-supported and the rental offers" do
       importer.replace_offers(
         title,
         "FR" => { "free" => [ provider(73, "Tubi TV") ], "ads" => [ provider(300, "Pluto TV") ], "rent" => [ provider(2, "Apple TV") ] }
       )
 
-      expect(offers).to contain_exactly(%w[FR Tubi\ TV free], [ "FR", "Pluto TV", "ads" ])
+      expect(offers).to contain_exactly(%w[FR Tubi\ TV free], [ "FR", "Pluto TV", "ads" ], [ "FR", "Apple TV", "rent" ])
+    end
+
+    it "stores the rental and the purchase of a title on a platform as two offers" do
+      importer.replace_offers(
+        title,
+        "FR" => { "rent" => [ provider(2, "Apple TV") ], "buy" => [ provider(2, "Apple TV") ] }
+      )
+
+      expect(offers).to contain_exactly([ "FR", "Apple TV", "rent" ], [ "FR", "Apple TV", "buy" ])
     end
 
     it "brings the variants of a platform back to the platform" do
@@ -82,7 +91,7 @@ RSpec.describe Tmdb::AvailabilityImporter do
 
       importer.replace_offers(title, providers.slice("US"))
 
-      expect(offers).to eq([ %w[US Crunchyroll flatrate] ])
+      expect(offers).to match_array([ %w[US Crunchyroll flatrate], %w[US Apple\ TV buy] ])
     end
 
     it "stores the logo of the platform" do

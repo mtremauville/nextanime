@@ -22,9 +22,19 @@ RSpec.describe StreamingAvailability, type: :model do
   describe "offer types" do
     it do
       expect(availability).to define_enum_for(:offer_type)
-        .with_values(flatrate: "flatrate", free: "free", ads: "ads")
+        .with_values(flatrate: "flatrate", free: "free", ads: "ads", rent: "rent", buy: "buy")
         .backed_by_column_of_type(:string)
         .with_prefix(:offer)
+    end
+  end
+
+  describe ".for_streaming" do
+    it "keeps the offers watched through the platform and leaves out the rentals and the purchases" do
+      offers = %i[flatrate free ads rent buy].index_with do |offer_type|
+        create(:streaming_availability, offer_type: offer_type)
+      end
+
+      expect(described_class.for_streaming).to contain_exactly(offers[:flatrate], offers[:free], offers[:ads])
     end
   end
 

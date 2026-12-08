@@ -133,7 +133,7 @@ class CatalogueQuery
   # The offers are those of one country. A subquery keeps an anime offered on several of the
   # selected platforms from being listed several times.
   def on_any_platform
-    StreamingAvailability.where(country_code: country_code, streaming_platform_id: filters.platform_ids).select(:title_id)
+    StreamingAvailability.for_streaming.where(country_code: country_code, streaming_platform_id: filters.platform_ids).select(:title_id)
   end
 
   def searched_animes

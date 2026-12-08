@@ -266,6 +266,27 @@ RSpec.describe "Title page", type: :request do
         expect(document).to have_css(".na-platform-row__offer", text: "Abonnement · Gratuit avec publicité")
       end
 
+      it "shows the rental and the purchase of a platform on one row" do
+        apple = create(:streaming_platform, name: "Apple TV", slug: "apple-tv")
+        create(:streaming_availability, title: anime, streaming_platform: apple, country_code: "FR", offer_type: :rent)
+        create(:streaming_availability, title: anime, streaming_platform: apple, country_code: "FR", offer_type: :buy)
+
+        get title_path(anime)
+
+        expect(document).to have_css(".na-platform-row", count: 1)
+        expect(document).to have_css(".na-platform-row__name", text: "Apple TV")
+        expect(document).to have_css(".na-platform-row__offer", text: "Location · Achat")
+      end
+
+      it "does not say the title is unavailable when it can only be rented" do
+        create(:streaming_availability, title: anime, streaming_platform: crunchyroll, country_code: "FR", offer_type: :rent)
+
+        get title_path(anime)
+
+        expect(document).to have_no_css(".na-where-to-watch__empty")
+        expect(document).to have_css(".na-platform-row__offer", text: "Location")
+      end
+
       it "shows the block above the information card" do
         get title_path(anime)
 

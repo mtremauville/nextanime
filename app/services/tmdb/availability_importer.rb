@@ -1,7 +1,7 @@
 module Tmdb
   # Stores where a film or a series can be watched, country by country, from the offers of TMDB.
   class AvailabilityImporter
-    OFFER_TYPES = %w[flatrate free ads].freeze
+    OFFER_TYPES = StreamingAvailability.offer_types.keys.freeze
 
     # Replaces the offers of a title with those of TMDB, and gives back the watch pages by country.
     def replace_offers(title, providers_by_country)
@@ -30,7 +30,7 @@ module Tmdb
       Country::CODES.index_with { |country_code| providers_by_country.dig(country_code, "link").presence }.compact
     end
 
-    # Rent and purchase offers are left out: they do not fit watching an anime week after week.
+    # The offers of the supported countries, whatever their type.
     def offers_in(providers_by_country)
       Country::CODES.flat_map do |country_code|
         offers = providers_by_country.fetch(country_code, {})

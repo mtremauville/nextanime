@@ -3,7 +3,8 @@
 class TitleWhereToWatch
   Entry = Data.define(:platform, :offer_types, :url)
 
-  OFFER_RANK = %w[flatrate free ads].each_with_index.to_h.freeze
+  # The best offer first: the offer types are ranked in the order of their enum.
+  OFFER_RANK = StreamingAvailability.offer_types.keys.each_with_index.to_h.freeze
 
   def initialize(anime:, country_code:)
     @anime = anime

@@ -19,7 +19,7 @@ class PlatformsByTitle
   private
 
   def availabilities
-    StreamingAvailability.where(title_id: @animes.map(&:id), country_code: @country_code).includes(:streaming_platform)
+    StreamingAvailability.for_streaming.where(title_id: @animes.map(&:id), country_code: @country_code).includes(:streaming_platform)
   end
 
   def platforms_of(offers)

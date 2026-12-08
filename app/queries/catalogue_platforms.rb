@@ -24,7 +24,8 @@ class CataloguePlatforms
 
   # An anime counts once for a platform, whatever the kinds of offer it has there.
   def counts
-    @counts ||= StreamingAvailability.where(country_code: country_code)
+    @counts ||= StreamingAvailability.for_streaming
+                                     .where(country_code: country_code)
                                      .group(:streaming_platform_id)
                                      .distinct
                                      .count(:title_id)
