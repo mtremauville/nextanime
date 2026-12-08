@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_013000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_020000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -108,6 +108,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_013000) do
     t.index ["title_id"], name: "index_title_keywords_on_title_id"
   end
 
+  create_table "title_releases", force: :cascade do |t|
+    t.bigint "title_id", null: false
+    t.string "country_code", null: false
+    t.string "release_type", null: false
+    t.date "release_date", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["country_code", "release_date"], name: "index_title_releases_on_country_code_and_release_date"
+    t.index ["title_id", "country_code", "release_type", "release_date"], name: "index_title_releases_on_a_release", unique: true
+  end
+
   create_table "titles", force: :cascade do |t|
     t.integer "anilist_id"
     t.string "title_romaji"
@@ -191,6 +202,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_013000) do
   add_foreign_key "title_genres", "titles"
   add_foreign_key "title_keywords", "keywords"
   add_foreign_key "title_keywords", "titles"
+  add_foreign_key "title_releases", "titles"
   add_foreign_key "watchlist_entries", "titles"
   add_foreign_key "watchlist_entries", "users"
 end
