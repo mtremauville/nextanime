@@ -38,7 +38,7 @@ RSpec.describe "Personal data export", type: :request do
       end
 
       it "holds the account, the swipes and the watchlist" do
-        create(:swipe, taste_profile: create(:taste_profile, :with_user, user: user))
+        create(:swipe, taste_profile: create(:taste_profile, user: user))
         create(:watchlist_entry, user: user)
 
         get data_export_path
@@ -58,7 +58,7 @@ RSpec.describe "Personal data export", type: :request do
 
       it "leaves out the data of other accounts" do
         other = create(:user)
-        create(:swipe, taste_profile: create(:taste_profile, :with_user, user: other))
+        create(:swipe, taste_profile: create(:taste_profile, user: other))
         create(:watchlist_entry, user: other)
 
         get data_export_path

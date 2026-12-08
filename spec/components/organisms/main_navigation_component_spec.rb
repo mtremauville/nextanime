@@ -137,10 +137,6 @@ RSpec.describe Organisms::MainNavigationComponent, type: :component do
         expect(page).to have_css(".na-header__tools .na-account a[href='/users/sign_in']", text: "Connexion")
         expect(page).to have_css(".na-header__tools .na-account a[href='/users/sign_up']", text: "Créer un compte")
       end
-
-      it "shows the guest mode in the mobile menu" do
-        expect(page).to have_css("dialog .na-menu__guest")
-      end
     end
 
     context "for a signed in user" do

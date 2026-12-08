@@ -19,8 +19,8 @@ RSpec.describe Organisms::HeroComponent, type: :component do
     expect(page).to have_link("Parcourir le catalogue", href: "/catalogue", class: "btn-na-outline")
   end
 
-  it "says that the app is free and that swiping needs no account" do
-    expect(page).to have_css(".na-hero__note", text: "Gratuit · swipe sans compte")
+  it "says that the app is free" do
+    expect(page).to have_css(".na-hero__note", text: "Gratuit · quelques minutes pour cerner tes goûts")
   end
 
   it "hides the Japanese kicker from assistive technologies, as it only decorates" do

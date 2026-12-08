@@ -1,5 +1,5 @@
 # Slows down what can be abused to guess passwords, flood a mailbox, create accounts in bulk
-# or fill the database with guest profiles. The counters live in Rails.cache.
+# or fill the database with swipes. The counters live in Rails.cache.
 class Rack::Attack
   THROTTLED_MESSAGE = "Trop de tentatives. Réessaie dans quelques instants.".freeze
 

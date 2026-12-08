@@ -54,7 +54,7 @@ RSpec.describe "Profile page", type: :request do
         let(:genre_weights) { { "Thriller" => 0.8, "Comedy" => -0.3 } }
         let(:keyword_weights) { { "Mystery" => 0.5 } }
         let(:taste_profile) do
-          create(:taste_profile, :with_user, user: user, genre_weights: genre_weights, keyword_weights: keyword_weights)
+          create(:taste_profile, user: user, genre_weights: genre_weights, keyword_weights: keyword_weights)
         end
 
         before do
@@ -80,7 +80,7 @@ RSpec.describe "Profile page", type: :request do
         end
 
         it "never shows the taste profile of another account" do
-          create(:taste_profile, :with_user, genre_weights: { "Horror" => 0.9 })
+          create(:taste_profile, genre_weights: { "Horror" => 0.9 })
 
           get profile_path
 

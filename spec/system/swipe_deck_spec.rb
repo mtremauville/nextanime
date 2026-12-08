@@ -1,12 +1,18 @@
 require "rails_helper"
 
 RSpec.describe "Swiping the deck", type: :system, js: true do
+  include Warden::Test::Helpers
+
   let(:visible_slot) { ".na-swipe-deck__slot:not([hidden])" }
 
   before do
     create_list(:title, 3, cover_image_url: "https://img.test/cover.jpg")
+    Warden.test_mode!
+    login_as(create(:user), scope: :user)
     visit discover_path
   end
+
+  after { Warden.test_reset! }
 
   # The guard keeps "0 %" from matching inside "100 %".
   def have_percent(value)
@@ -131,12 +137,12 @@ RSpec.describe "Swiping the deck", type: :system, js: true do
     end
   end
 
-  it "ends the session with an invitation to create an account and a new session" do
+  it "ends the session with the way to the recommendations and a new session" do
     3.times { click_button "J'aime cet anime" }
 
     within("#swipe-deck") do
       expect(page).to have_text(/session terminée/i)
-      expect(page).to have_link("Créer un compte pour voir mes recommandations", href: new_user_registration_path)
+      expect(page).to have_link("Voir mes recommandations", href: recommendations_path)
       expect(page).to have_link("Nouvelle session", href: discover_path)
     end
     expect(page).to have_no_button("J'aime cet anime")

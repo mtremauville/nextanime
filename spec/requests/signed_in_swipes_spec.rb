@@ -25,13 +25,6 @@ RSpec.describe "Swiping while signed in", type: :request do
       expect(TasteProfile.where(user: user).count).to eq(1)
       expect(user.reload.taste_profile.swiped_anime_ids).to contain_exactly(seen.id, unseen.id)
     end
-
-    it "creates no guest profile and no guest cookie" do
-      post swipes_path, params: { title_id: seen.id, liked: true }
-
-      expect(TasteProfile.where.not(session_token: nil)).to be_empty
-      expect(cookies[:taste_session]).to be_blank
-    end
   end
 
   describe "GET /" do

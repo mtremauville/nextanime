@@ -5,4 +5,3 @@
 
 <%= render Organisms::SignInFormComponent.new(resource: resource, failed: request.post?,
                                                 forgot_password_href: (new_user_password_path if password_reset_enabled?)) %>
-<%= render Molecules::GuestAccessComponent.new %>

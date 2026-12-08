@@ -1,10 +1,16 @@
 require "rails_helper"
 
-RSpec.describe "Swiping very fast as a new visitor", type: :system, js: true do
+RSpec.describe "Swiping very fast as a member", type: :system, js: true do
+  include Warden::Test::Helpers
+
   before do
     create_list(:title, 3, cover_image_url: "https://img.test/cover.jpg")
+    Warden.test_mode!
+    login_as(create(:user), scope: :user)
     visit discover_path
   end
+
+  after { Warden.test_reset! }
 
   def wait_for_swipes(count)
     Timeout.timeout(Capybara.default_max_wait_time) { sleep 0.05 until Swipe.count == count }

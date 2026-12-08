@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe TasteProfile, type: :model do
   describe "associations" do
-    it { is_expected.to belong_to(:user).optional }
+    it { is_expected.to belong_to(:user) }
     it { is_expected.to have_many(:swipes).dependent(:destroy) }
     it { is_expected.to have_many(:recommendations).dependent(:destroy) }
   end
@@ -20,59 +20,26 @@ RSpec.describe TasteProfile, type: :model do
   end
 
   describe "owner" do
-    it "is valid with a session token only" do
+    it "is valid with a user" do
       expect(build(:taste_profile)).to be_valid
     end
 
-    it "is valid with a user only" do
-      expect(build(:taste_profile, :with_user)).to be_valid
-    end
-
-    it "is invalid without a user nor a session token" do
-      profile = build(:taste_profile, session_token: nil, user: nil)
+    it "is invalid without a user" do
+      profile = build(:taste_profile, user: nil)
 
       expect(profile).not_to be_valid
-      expect(profile.errors[:base]).to be_present
+      expect(profile.errors[:user]).to be_present
     end
   end
 
   describe "uniqueness" do
     it "rejects a second profile for the same user" do
       user = create(:user)
-      create(:taste_profile, :with_user, user: user)
-      duplicate = build(:taste_profile, :with_user, user: user)
+      create(:taste_profile, user: user)
+      duplicate = build(:taste_profile, user: user)
 
       expect(duplicate).not_to be_valid
       expect(duplicate.errors[:user_id]).to be_present
-    end
-
-    it "rejects a duplicated session token" do
-      create(:taste_profile, session_token: "abc")
-      duplicate = build(:taste_profile, session_token: "abc")
-
-      expect(duplicate).not_to be_valid
-      expect(duplicate.errors[:session_token]).to be_present
-    end
-
-    it "accepts several profiles without a session token when they have a user" do
-      create(:taste_profile, :with_user)
-
-      expect(build(:taste_profile, :with_user)).to be_valid
-    end
-  end
-
-  describe ".for_session" do
-    it "creates the profile of a new session token" do
-      profile = described_class.for_session("abc")
-
-      expect(profile).to be_persisted
-      expect(profile.session_token).to eq("abc")
-    end
-
-    it "finds the profile already linked to the token" do
-      existing = create(:taste_profile, session_token: "abc")
-
-      expect(described_class.for_session("abc")).to eq(existing)
     end
   end
 
@@ -124,62 +91,6 @@ RSpec.describe TasteProfile, type: :model do
     end
   end
 
-  describe ".attach_session_profile" do
-    let(:user) { create(:user) }
-    let!(:profile) { described_class.for_session("visitor-token") }
-
-    it "gives the profile of the session to the user" do
-      described_class.attach_session_profile("visitor-token", to: user)
-
-      expect(user.reload.taste_profile).to eq(profile)
-    end
-
-    it "returns the attached profile" do
-      expect(described_class.attach_session_profile("visitor-token", to: user)).to eq(profile)
-    end
-
-    it "forgets the session token so that the cookie no longer opens the profile" do
-      described_class.attach_session_profile("visitor-token", to: user)
-
-      expect(profile.reload.session_token).to be_nil
-    end
-
-    it "keeps the swipes of the visitor" do
-      anime = create(:title)
-      profile.record_swipe(anime, liked: true)
-
-      described_class.attach_session_profile("visitor-token", to: user)
-
-      expect(user.reload.taste_profile.swiped_anime_ids).to eq([ anime.id ])
-    end
-
-    it "does nothing without a token" do
-      expect(described_class.attach_session_profile(nil, to: user)).to be_nil
-      expect(user.reload.taste_profile).to be_nil
-    end
-
-    it "does nothing for an unknown token" do
-      expect(described_class.attach_session_profile("other-token", to: user)).to be_nil
-      expect(user.reload.taste_profile).to be_nil
-    end
-
-    it "does not take a profile that already belongs to an account" do
-      owner = create(:user)
-      profile.update!(user: owner)
-
-      expect(described_class.attach_session_profile("visitor-token", to: user)).to be_nil
-      expect(profile.reload.user).to eq(owner)
-    end
-
-    it "keeps the profile the user already has" do
-      own_profile = described_class.create!(user: user)
-
-      expect(described_class.attach_session_profile("visitor-token", to: user)).to be_nil
-      expect(user.reload.taste_profile).to eq(own_profile)
-      expect(profile.reload.session_token).to eq("visitor-token")
-    end
-  end
-
   describe "#reset!" do
     subject(:profile) do
       create(:taste_profile, genre_weights: { "Action" => 0.8 }, keyword_weights: { "Isekai" => 0.4 })
@@ -205,12 +116,12 @@ RSpec.describe TasteProfile, type: :model do
     end
 
     it "keeps the profile and its owner" do
-      expect { profile.reset! }.not_to change { profile.reload.session_token }
+      expect { profile.reset! }.not_to change { profile.reload.user_id }
       expect(described_class.exists?(profile.id)).to be(true)
     end
 
     it "keeps the watchlist of the account" do
-      account_profile = create(:taste_profile, :with_user)
+      account_profile = create(:taste_profile)
       entry = create(:watchlist_entry, user: account_profile.user)
 
       account_profile.reset!
@@ -331,117 +242,6 @@ RSpec.describe TasteProfile, type: :model do
     end
   end
 
-  describe "#absorb" do
-    subject(:account_profile) { create(:taste_profile, :with_user) }
-
-    let(:guest_profile) { create(:taste_profile) }
-    let(:shared_anime) { create(:title) }
-
-    it "takes the swipes of the guest that the account does not know yet" do
-      new_anime = create(:title)
-      create(:swipe, taste_profile: guest_profile, title: new_anime)
-
-      account_profile.absorb(guest_profile)
-
-      expect(account_profile.swiped_anime_ids).to eq([ new_anime.id ])
-    end
-
-    it "keeps the verdict of the account for an anime swiped on both sides" do
-      create(:swipe, taste_profile: account_profile, title: shared_anime, liked: true)
-      create(:swipe, :passed, taste_profile: guest_profile, title: shared_anime)
-
-      account_profile.absorb(guest_profile)
-
-      expect(account_profile.swipes.find_by(title: shared_anime)).to be_liked
-    end
-
-    it "forgets the swipes of the guest that are in conflict" do
-      create(:swipe, taste_profile: account_profile, title: shared_anime)
-      create(:swipe, :passed, taste_profile: guest_profile, title: shared_anime)
-
-      expect { account_profile.absorb(guest_profile) }.to change(Swipe, :count).from(2).to(1)
-    end
-
-    it "computes the weights again from the swipes of both profiles" do
-      action = create(:genre, name: "Action")
-      create(:swipe, taste_profile: account_profile, title: create(:title, genres: [ action ]))
-      create(:swipe, taste_profile: guest_profile, title: create(:title, genres: [ action ]))
-
-      account_profile.absorb(guest_profile)
-
-      expect(account_profile.reload.genre_weights).to eq({ "Action" => 0.5 })
-    end
-
-    it "removes the guest profile" do
-      account_profile.absorb(guest_profile)
-
-      expect(described_class.exists?(guest_profile.id)).to be(false)
-    end
-
-    it "leaves the other profiles alone" do
-      other_profile = create(:taste_profile)
-      create(:swipe, taste_profile: other_profile)
-
-      account_profile.absorb(guest_profile)
-
-      expect(other_profile.reload.swipes.count).to eq(1)
-    end
-  end
-
-  describe ".merge_session_profile" do
-    let(:user) { create(:user) }
-    let!(:guest_profile) { described_class.for_session("visitor-token") }
-
-    context "when the account has no profile yet" do
-      it "gives the guest profile to the account" do
-        described_class.merge_session_profile("visitor-token", into: user)
-
-        expect(user.reload.taste_profile).to eq(guest_profile)
-      end
-    end
-
-    context "when the account already has a profile" do
-      let!(:account_profile) { create(:taste_profile, :with_user, user: user) }
-
-      it "returns the profile of the account" do
-        expect(described_class.merge_session_profile("visitor-token", into: user)).to eq(account_profile)
-      end
-
-      it "brings the swipes of the guest into the profile of the account" do
-        anime = create(:title)
-        guest_profile.record_swipe(anime, liked: true)
-
-        described_class.merge_session_profile("visitor-token", into: user)
-
-        expect(account_profile.reload.swiped_anime_ids).to eq([ anime.id ])
-      end
-
-      it "removes the guest profile" do
-        described_class.merge_session_profile("visitor-token", into: user)
-
-        expect(described_class.find_by(session_token: "visitor-token")).to be_nil
-      end
-    end
-
-    it "does nothing without a token" do
-      expect(described_class.merge_session_profile(nil, into: user)).to be_nil
-      expect(user.reload.taste_profile).to be_nil
-    end
-
-    it "does nothing for an unknown token" do
-      expect(described_class.merge_session_profile("other-token", into: user)).to be_nil
-      expect(user.reload.taste_profile).to be_nil
-    end
-
-    it "leaves alone a profile that already belongs to another account" do
-      owner = create(:user)
-      guest_profile.update!(user: owner)
-
-      expect(described_class.merge_session_profile("visitor-token", into: user)).to be_nil
-      expect(guest_profile.reload.user).to eq(owner)
-    end
-  end
-
   describe "#dominant_tastes" do
     let(:profile) do
       build(:taste_profile,
@@ -469,17 +269,6 @@ RSpec.describe TasteProfile, type: :model do
       empty_profile = build(:taste_profile, genre_weights: {}, keyword_weights: {})
 
       expect(empty_profile.dominant_tastes).to eq([])
-    end
-  end
-
-  describe ".for_session when two requests create the profile together" do
-    [ ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid ].each do |error|
-      it "returns the profile the other request just created (#{error.name})" do
-        existing = described_class.create!(session_token: "shared-token")
-        allow(described_class).to receive(:find_or_create_by!).and_raise(error)
-
-        expect(described_class.for_session("shared-token")).to eq(existing)
-      end
     end
   end
 end

@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Taste profile reset", type: :request do
   describe "DELETE /taste_profile/reset" do
     context "when signed in with a profile" do
-      let!(:profile) { create(:taste_profile, :with_user) }
+      let!(:profile) { create(:taste_profile) }
 
       before { sign_in profile.user }
 

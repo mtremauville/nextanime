@@ -46,11 +46,6 @@ RSpec.describe Organisms::MobileMenuComponent, type: :component do
     context "for a visitor" do
       before { render_inline(described_class.new(**menu_arguments)) }
 
-      it "announces the guest mode" do
-        expect(page).to have_css(".na-menu__guest", text: "Mode invité")
-        expect(page).to have_text("Ton profil est gardé sur cet appareil. Crée un compte pour le retrouver partout.")
-      end
-
       it "offers to create an account and to sign in" do
         expect(page).to have_css("a.btn-na-primary[href='/users/sign_up']", text: "Créer un compte")
         expect(page).to have_css("a.btn-na-outline[href='/users/sign_in']", text: "Connexion")
@@ -82,8 +77,7 @@ RSpec.describe Organisms::MobileMenuComponent, type: :component do
         expect(page).to have_css("dialog#signout-menu button[type='submit']", text: "Se déconnecter")
       end
 
-      it "shows neither the guest notice nor the sign in links" do
-        expect(page).to have_no_css(".na-menu__guest")
+      it "shows no sign in link" do
         expect(page).to have_no_link("Connexion")
       end
     end

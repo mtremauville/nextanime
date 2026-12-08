@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_013000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -80,15 +80,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_230000) do
   end
 
   create_table "taste_profiles", force: :cascade do |t|
-    t.bigint "user_id"
-    t.string "session_token"
+    t.bigint "user_id", null: false
     t.jsonb "genre_weights", default: {}, null: false
     t.jsonb "keyword_weights", default: {}, null: false
     t.string "digest"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["session_token"], name: "index_taste_profiles_on_session_token", unique: true, where: "(session_token IS NOT NULL)"
-    t.index ["user_id"], name: "index_taste_profiles_on_user_id", unique: true, where: "(user_id IS NOT NULL)"
+    t.index ["user_id"], name: "index_taste_profiles_on_user_id", unique: true
   end
 
   create_table "title_genres", force: :cascade do |t|

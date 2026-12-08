@@ -8,7 +8,7 @@ RSpec.describe "Resetting the taste profile", type: :system, js: true do
   before do
     Warden.test_mode!
     login_as(user, scope: :user)
-    create_list(:swipe, 2, taste_profile: create(:taste_profile, :with_user, user: user), liked: true)
+    create_list(:swipe, 2, taste_profile: create(:taste_profile, user: user), liked: true)
     visit profile_path
   end
 

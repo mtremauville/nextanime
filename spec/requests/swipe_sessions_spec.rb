@@ -1,7 +1,10 @@
 require "rails_helper"
 
 RSpec.describe "Swipe sessions", type: :request do
-  before { create_list(:title, 25, cover_image_url: "https://img.test/cover.jpg") }
+  before do
+    create_list(:title, 25, cover_image_url: "https://img.test/cover.jpg")
+    sign_in create(:user)
+  end
 
   def deck_ids
     Capybara.string(response.body)
@@ -65,19 +68,5 @@ RSpec.describe "Swipe sessions", type: :request do
 
     expect(deck_ids.size).to eq(5)
     expect(deck_ids & drawn).to be_empty
-  end
-
-  context "when signed in" do
-    before { sign_in create(:user) }
-
-    it "resumes the session without the cards already swiped" do
-      get discover_path
-      drawn = deck_ids
-      swipe(drawn.first)
-
-      get discover_path
-
-      expect(deck_ids).to eq(drawn.drop(1))
-    end
   end
 end

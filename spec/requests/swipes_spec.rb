@@ -2,9 +2,12 @@ require "rails_helper"
 
 RSpec.describe "Swipes", type: :request do
   let(:document) { Capybara.string(response.body) }
+  let(:user) { create(:user) }
+
+  before { sign_in user }
 
   describe "GET /" do
-    it "is open to visitors without an account" do
+    it "is open to a signed in person" do
       get discover_path
 
       expect(response).to have_http_status(:ok)
@@ -20,47 +23,20 @@ RSpec.describe "Swipes", type: :request do
     end
 
     context "with anime in the catalog" do
-    it "shows the taste profile panel without a profile link yet" do
-      get discover_path
-
-      expect(response.body).to include("Genres et ambiances")
-      expect(response.body).not_to include("Voir mon profil complet")
-    end
-
-    it "offers a visitor to save the profile by creating an account" do
-      get discover_path
-
-      expect(Capybara.string(response.body)).to have_link("Sauvegarder mon profil →", href: new_user_registration_path)
-    end
-
-    it "offers no account link to a signed in user" do
-      sign_in create(:user)
-
-      get discover_path
-
-      expect(Capybara.string(response.body)).to have_no_link("Sauvegarder mon profil →")
-    end
-
-    it "shows the history panel inviting a visitor to create an account" do
-      get discover_path
-
-      history = document.find("aside[aria-labelledby='swipe-history-title']")
-      expect(history).to have_text("Ton historique")
-      expect(history).to have_link("Créer un compte", href: new_user_registration_path)
-      expect(history).to have_no_link(href: recommendations_path)
-    end
-
-    it "shows the history panel linking a member to the recommendations" do
-      sign_in create(:user)
-
-      get discover_path
-
-      history = document.find("aside[aria-labelledby='swipe-history-title']")
-      expect(history).to have_link("Voir mes recommandations", href: recommendations_path)
-    end
       before do
         create_list(:title, 3, cover_image_url: "https://img.test/cover.jpg")
         get discover_path
+      end
+
+      it "shows the taste profile panel with the way to the full profile" do
+        expect(response.body).to include("Genres et ambiances")
+        expect(document).to have_link("Voir mon profil complet", href: profile_path)
+      end
+
+      it "shows the history panel linking to the recommendations" do
+        history = document.find("aside[aria-labelledby='swipe-history-title']")
+        expect(history).to have_text("Ton historique")
+        expect(history).to have_link("Voir mes recommandations", href: recommendations_path)
       end
 
       it "shows the deck with its progress" do
@@ -86,7 +62,7 @@ RSpec.describe "Swipes", type: :request do
   describe "POST /swipes" do
     let(:anime) { create(:title) }
 
-    it "records a like for the visitor" do
+    it "records a like" do
       expect { post swipes_path, params: { title_id: anime.id, liked: true } }
         .to change(Swipe, :count).by(1)
 
@@ -100,29 +76,14 @@ RSpec.describe "Swipes", type: :request do
       expect(Swipe.last.liked).to be(false)
     end
 
-    it "creates the visitor profile on the first swipe and reuses it afterwards" do
+    it "creates the profile of the account on the first swipe and reuses it afterwards" do
       other_anime = create(:title)
 
       expect { post swipes_path, params: { title_id: anime.id, liked: true } }
         .to change(TasteProfile, :count).by(1)
       expect { post swipes_path, params: { title_id: other_anime.id, liked: false } }
         .not_to change(TasteProfile, :count)
-      expect(TasteProfile.last.swipes.count).to eq(2)
-    end
-
-    it "keeps the profile in a signed cookie that scripts cannot read" do
-      post swipes_path, params: { title_id: anime.id, liked: true }
-
-      expect(Array(response.headers["Set-Cookie"]).join("\n")).to match(/taste_session=[^;]+;.*HttpOnly/i)
-    end
-
-    it "ignores a forged cookie and starts a new profile" do
-      cookies[:taste_session] = "forged"
-
-      post swipes_path, params: { title_id: anime.id, liked: true }
-
-      expect(TasteProfile.where(session_token: "forged")).to be_empty
-      expect(Swipe.count).to eq(1)
+      expect(user.reload.taste_profile.swipes.count).to eq(2)
     end
 
     it "changes the verdict when the same anime is swiped again" do
@@ -190,40 +151,18 @@ RSpec.describe "Swipes", type: :request do
       expect(response.body).to include(%(href="#{discover_path}"))
     end
 
-    it "invites a visitor to create an account to see the recommendations" do
-      swipe_the_last_card
-
-      expect(response.body).to include("Créer un compte pour voir mes recommandations")
-      expect(response.body).not_to include(%(href="#{recommendations_path}"))
-    end
-
-    it "sends a member to the recommendations" do
-      sign_in create(:user)
-
+    it "sends the person to the recommendations" do
       swipe_the_last_card
 
       expect(response.body).to include(%(href="#{recommendations_path}"))
-      expect(response.body).not_to include("Créer un compte pour voir mes recommandations")
     end
   end
 
   describe "GET / once every anime has been swiped" do
     let!(:anime) { create(:title, cover_image_url: "https://img.test/cover.jpg") }
 
-    it "invites a visitor to create an account to see the recommendations" do
-      post swipes_path, params: { title_id: anime.id, liked: true }
-
-      get discover_path
-
-      finished = document.find("#swipe-deck")
-      expect(finished).to have_link("Créer un compte pour voir mes recommandations", href: new_user_registration_path)
-      expect(finished).to have_no_link(href: recommendations_path)
-    end
-
-    it "sends a member to the recommendations" do
-      member = create(:user)
-      sign_in member
-      member.create_taste_profile!.record_swipe(anime, liked: true)
+    it "sends the person to the recommendations" do
+      user.create_taste_profile!.record_swipe(anime, liked: true)
 
       get discover_path
 
@@ -231,7 +170,7 @@ RSpec.describe "Swipes", type: :request do
     end
   end
 
-  describe "GET / for a returning visitor" do
+  describe "GET / for a returning member" do
     let!(:animes) { create_list(:title, 3, cover_image_url: "https://img.test/cover.jpg") }
 
     def swipe(anime, liked: true)
@@ -265,21 +204,13 @@ RSpec.describe "Swipes", type: :request do
       expect(response.body).to include(%(data-swipe-deck-total-value="2"))
     end
 
-    it "tells the visitor that every anime was seen" do
+    it "tells the person that every anime was seen" do
       animes.each { |anime| swipe(anime) }
 
       get discover_path
 
       expect(response.body).to include("Tu as tout vu !")
       expect(response.body).not_to include("Le catalogue est vide")
-    end
-
-    it "gives the whole deck to a visitor with a forged cookie" do
-      cookies[:taste_session] = "forged"
-
-      get discover_path
-
-      animes.each { |anime| expect(response.body).to include(%(data-title-id="#{anime.id}")) }
     end
 
     it "gives the whole deck back when the profile no longer exists" do
@@ -302,18 +233,8 @@ RSpec.describe "Swipes", type: :request do
 
     before { create(:title, cover_image_url: "https://img.test/cover.jpg") }
 
-    it "shows the tastes a signed in person loves in the side panel" do
-      user = create(:user)
-      sign_in user
+    it "shows the tastes the person loves in the side panel" do
       user.create_taste_profile!.record_swipe(liked, liked: true)
-
-      get discover_path
-
-      expect(document).to have_css("#taste-profile-panel [data-role='taste']", text: "Thriller")
-    end
-
-    it "shows the tastes of a visitor, found through the cookie" do
-      post swipes_path, params: { title_id: liked.id, liked: true, position: 1, total: 20 }
 
       get discover_path
 
@@ -349,19 +270,10 @@ RSpec.describe "Swipes", type: :request do
       expect(response.body).to include("Thriller")
     end
 
-    it "offers a visitor to save the profile" do
-      swipe
-
-      expect(response.body).to include("Sauvegarder mon profil")
-    end
-
-    it "links a signed in person to the full profile" do
-      sign_in create(:user)
-
+    it "links the person to the full profile" do
       swipe
 
       expect(response.body).to include("Voir mon profil complet")
-      expect(response.body).not_to include("Sauvegarder mon profil")
     end
 
     it "still replaces the progress" do

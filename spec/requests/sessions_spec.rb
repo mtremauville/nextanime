@@ -45,11 +45,6 @@ RSpec.describe "Sign in", type: :request do
     it "submits with a clear label" do
       expect(document).to have_button("Se connecter")
     end
-
-    it "lets visitors try the app without an account" do
-      expect(document).to have_link("Essayer sans compte", href: discover_path)
-      expect(document).to have_text("Tu peux swiper tout de suite")
-    end
   end
 
   describe "POST /users/sign_in" do

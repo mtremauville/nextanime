@@ -51,13 +51,12 @@ RSpec.describe "Account access", type: :system do
     expect(page).to have_css("[role='status']", text: I18n.t("devise.sessions.signed_out"))
   end
 
-  it "offers the guest mode and the sign in link in the burger menu", :js do
+  it "offers the sign in link in the burger menu", :js do
     page.driver.browser.manage.window.resize_to(390, 844)
-    visit discover_path
+    visit root_path
 
     click_button "Ouvrir le menu"
     within("#mobile-menu") do
-      expect(page).to have_text("Ton profil est gardé sur cet appareil")
       click_link "Connexion"
     end
 
