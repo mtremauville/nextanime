@@ -36,7 +36,7 @@ RSpec.describe Organisms::WhereToWatchComponent, type: :component do
     end
 
     it "says that the anime is available in the country" do
-      expect(page).to have_css(".na-where-to-watch__intro", text: "Disponible en streaming en France.")
+      expect(page).to have_css(".na-where-to-watch__intro", text: "Disponible en France.")
     end
 
     it "has no message about a missing offer" do
@@ -53,7 +53,7 @@ RSpec.describe Organisms::WhereToWatchComponent, type: :component do
 
     it "says that it is not available yet there" do
       expect(page).to have_css(".na-where-to-watch__empty-title", text: "Pas encore disponible en France")
-      expect(page).to have_css(".na-where-to-watch__empty-text", text: "mises à jour chaque semaine")
+      expect(page).to have_css(".na-where-to-watch__empty-text", text: "à la location ou à l'achat")
     end
 
     it "shows no list" do

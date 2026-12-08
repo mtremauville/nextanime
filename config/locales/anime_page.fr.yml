@@ -8,13 +8,15 @@ fr:
     where_to_watch:
       title: Où regarder
       new_tab: "(s'ouvre dans un nouvel onglet)"
-      available_in: "Disponible en streaming en %{country}."
+      available_in: "Disponible en %{country}."
       empty:
         title: "Pas encore disponible en %{country}"
-        text: "Aucune plateforme de streaming ne propose cet anime dans ton pays pour le moment. Les disponibilités sont mises à jour chaque semaine."
+        text: "Aucune plateforme ne propose ce titre à l'abonnement, à la location ou à l'achat dans ton pays pour le moment."
       credit: "Disponibilités fournies par TMDB, données JustWatch."
       credit_link: "Voir toutes les offres sur TMDB"
       offers:
         flatrate: Abonnement
         free: Gratuit
         ads: Gratuit avec publicité
+        rent: Location
+        buy: Achat

@@ -57,6 +57,24 @@ RSpec.describe TitleWhereToWatch do
       expect(where_to_watch.entries.map { |entry| entry.platform.name }).to eq(%w[Crunchyroll Netflix])
     end
 
+    it "gathers the subscription, the rental and the purchase of a platform in one entry" do
+      offer(netflix, offer_type: :buy)
+      offer(netflix, offer_type: :rent)
+      offer(netflix)
+
+      expect(where_to_watch.entries.map { |entry| [ entry.platform.name, entry.offer_types ] })
+        .to eq([ [ "Netflix", %w[flatrate rent buy] ] ])
+    end
+
+    it "puts the platforms that only rent or sell the title after those that stream it" do
+      offer(crunchyroll, offer_type: :buy)
+      offer(netflix, offer_type: :rent)
+      offer(unlisted, offer_type: :ads)
+
+      expect(where_to_watch.entries.map { |entry| entry.platform.name })
+        .to eq([ "Unlisted platform", "Netflix", "Crunchyroll" ])
+    end
+
     it "links to the home page of the platform when it has no search, never to TMDB" do
       offer(sooner)
 
