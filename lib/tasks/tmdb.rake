@@ -13,4 +13,14 @@ namespace :tmdb do
 
     $stdout.puts Tmdb::CatalogueImporter.new.import(kind: args[:kind], pages: 1..pages).to_s
   end
+
+  desc "Import the films released in a country over a period from TMDB, with their release dates: tmdb:import_releases[from,to,country] (dates as 2026-01-01, country as FR, 92 days at most)"
+  task :import_releases, [ :from, :to, :country ] => :environment do |_task, args|
+    from, to, country = args.values_at(:from, :to, :country)
+    raise ArgumentError, "Usage: tmdb:import_releases[from,to,country]" if [ from, to, country ].any?(&:blank?)
+
+    report = Tmdb::ReleasesImporter.new.import(from: Date.iso8601(from), to: Date.iso8601(to), country: country.upcase)
+
+    $stdout.puts report.to_s
+  end
 end
