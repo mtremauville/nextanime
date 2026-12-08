@@ -2,8 +2,8 @@ require "rails_helper"
 
 RSpec.describe "Sorting the catalogue", type: :system, js: true do
   before do
-    create(:title, :tmdb_movie, title: "Popular but average", popularity: 100, vote_average: 5.0, format: :tv)
-    create(:title, :tmdb_movie, title: "Rare but loved", popularity: 10, vote_average: 9.0, format: :tv)
+    create(:title, :tmdb_movie, title: "Popular but average", popularity: 100, vote_average: 5.0, kind: "tv")
+    create(:title, :tmdb_movie, title: "Rare but loved", popularity: 10, vote_average: 9.0, kind: "tv")
   end
 
   def titles
@@ -40,7 +40,7 @@ RSpec.describe "Sorting the catalogue", type: :system, js: true do
       within("aside[aria-label='Filtres']") { check "Série", allow_label_click: true }
 
       expect(page).to have_current_path(/sort=score/)
-      expect(page).to have_current_path(/formats/)
+      expect(page).to have_current_path(/kinds/)
       expect(page).to have_select("Trier par", selected: "Note")
     end
 

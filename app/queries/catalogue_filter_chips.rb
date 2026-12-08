@@ -12,10 +12,9 @@ class CatalogueFilterChips
   def call
     listed_chips(:genre_ids, genres) +
       listed_chips(:platform_ids, platforms) +
-      named_chips(:formats, "titles.formats") +
-      season_chips +
+      named_chips(:kinds, "titles.kinds") +
       years_chips +
-      named_chips(:statuses, "catalogue.filters.statuses")
+      rating_chips
   end
 
   private
@@ -36,10 +35,10 @@ class CatalogueFilterChips
     filters.public_send(name).map { |key| chip(I18n.t("#{scope}.#{key}"), name, key) }
   end
 
-  def season_chips
-    return [] unless filters.season
+  def rating_chips
+    return [] unless filters.min_rating
 
-    [ chip(I18n.t("titles.seasons.#{filters.season}"), :season) ]
+    [ chip(I18n.t("catalogue.active_filters.min_rating", rating: filters.min_rating), :min_rating) ]
   end
 
   def years_chips

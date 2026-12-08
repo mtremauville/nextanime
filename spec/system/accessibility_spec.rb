@@ -144,8 +144,8 @@ RSpec.describe "Accessibility of the pages", type: :system, js: true do
         end
 
         it "has no WCAG AA violation in the catalogue with an active filter" do
-          create(:title, title_romaji: "Film", title_english: nil, format: :movie, genres: [ genre ])
-          visit catalogue_path(formats: %w[movie tv])
+          create(:title, :tmdb_movie, title: "Film", genres: [ genre ])
+          visit catalogue_path(kinds: %w[movie tv], min_rating: "7")
           expect(page).to have_css(".na-filter-chip")
           audit_in_theme(theme)
         end

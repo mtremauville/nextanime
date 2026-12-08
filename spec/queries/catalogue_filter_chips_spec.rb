@@ -23,16 +23,8 @@ RSpec.describe CatalogueFilterChips do
     expect(labels_for(genre_ids: %w[4 99])).to eq(%w[Thriller])
   end
 
-  it "names a format" do
-    expect(labels_for(formats: %w[movie])).to eq(%w[Film])
-  end
-
-  it "names a status" do
-    expect(labels_for(statuses: %w[finished])).to eq(%w[Terminé])
-  end
-
-  it "names the season" do
-    expect(labels_for(season: "winter")).to eq(%w[Hiver])
+  it "names a kind" do
+    expect(labels_for(kinds: %w[movie])).to eq(%w[Film])
   end
 
   it "names the two years as a range" do
@@ -47,22 +39,22 @@ RSpec.describe CatalogueFilterChips do
     expect(labels_for(year_to: "2010")).to eq([ "Jusqu'en 2010" ])
   end
 
-  it "lists the genres, the formats, the season, the years and the statuses, in that order" do
-    params = { genre_ids: %w[4], formats: %w[movie], season: "winter", year_from: "2000", year_to: "2010", statuses: %w[finished] }
+  it "lists the genres, the kinds, the years and the minimum rating, in that order" do
+    params = { genre_ids: %w[4], kinds: %w[movie], year_from: "2000", year_to: "2010", min_rating: "7" }
 
-    expect(labels_for(params)).to eq([ "Thriller", "Film", "Hiver", "2000–2010", "Terminé" ])
+    expect(labels_for(params)).to eq([ "Thriller", "Film", "2000–2010", "Note d'au moins 7/10" ])
   end
 
   it "gives, with each chip, the filters that remain once it is removed" do
-    chip = chips_for(genre_ids: %w[4 7], formats: %w[movie]).first
+    chip = chips_for(genre_ids: %w[4 7], kinds: %w[movie]).first
 
-    expect(chip.remaining.to_query_params).to eq(genre_ids: [ 7 ], formats: [ "movie" ])
+    expect(chip.remaining.to_query_params).to eq(genre_ids: [ 7 ], kinds: [ "movie" ])
   end
 
   it "removes both years with the chip of the years" do
-    chip = chips_for(year_from: "2000", year_to: "2010", season: "winter").find { |each| each.label == "2000–2010" }
+    chip = chips_for(year_from: "2000", year_to: "2010", min_rating: "7").find { |each| each.label == "2000–2010" }
 
-    expect(chip.remaining.to_query_params).to eq(season: "winter")
+    expect(chip.remaining.to_query_params).to eq(min_rating: 7)
   end
 
   describe "platform chips" do
@@ -86,8 +78,8 @@ RSpec.describe CatalogueFilterChips do
       expect(platform_chips_for(platform_ids: %w[5 9]).first.remaining.platform_ids).to eq([ 9 ])
     end
 
-    it "puts the platforms after the genres and before the formats" do
-      chips = platform_chips_for(genre_ids: %w[4], platform_ids: %w[5], formats: %w[movie])
+    it "puts the platforms after the genres and before the kinds" do
+      chips = platform_chips_for(genre_ids: %w[4], platform_ids: %w[5], kinds: %w[movie])
 
       expect(chips.map(&:label)).to eq(%w[Thriller Crunchyroll Film])
     end

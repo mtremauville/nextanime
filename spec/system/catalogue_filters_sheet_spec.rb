@@ -71,8 +71,8 @@ RSpec.describe "Catalogue filters sheet", type: :system, js: true do
     end
 
     it "filters the catalogue from the sheet and closes it" do
-      create(:title, :tmdb_movie, title: "Series", format: :tv)
-      create(:title, :tmdb_movie, title: "Film", format: :movie)
+      create(:title, :tmdb_movie, title: "Series", kind: "tv")
+      create(:title, :tmdb_movie, title: "Film", kind: "movie")
       visit catalogue_path
       expect(page).to have_css("[data-role='catalogue-item']", count: 2)
 
@@ -88,7 +88,7 @@ RSpec.describe "Catalogue filters sheet", type: :system, js: true do
     end
 
     it "resets from the sheet and keeps the search" do
-      visit catalogue_path(q: "Ser", formats: %w[tv])
+      visit catalogue_path(q: "Ser", kinds: %w[tv])
       open_filters("Filtres (1)")
 
       within("dialog#filters-sheet") { click_link "Réinitialiser" }

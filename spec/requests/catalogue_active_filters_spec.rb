@@ -23,7 +23,7 @@ RSpec.describe "Catalogue active filters", type: :request do
     it "shows one chip for each active filter" do
       action = create(:genre, name: "Action")
 
-      get catalogue_path, params: { genre_ids: [ action.id ], formats: %w[movie] }
+      get catalogue_path, params: { genre_ids: [ action.id ], kinds: %w[movie] }
 
       expect(page_of(response)).to have_css(".na-active-filters .na-filter-chip", text: "Action")
       expect(page_of(response)).to have_css(".na-active-filters .na-filter-chip", text: "Film")
@@ -32,13 +32,13 @@ RSpec.describe "Catalogue active filters", type: :request do
     it "links a chip to the catalogue without that filter only" do
       action = create(:genre, name: "Action")
 
-      get catalogue_path, params: { genre_ids: [ action.id ], formats: %w[movie] }
+      get catalogue_path, params: { genre_ids: [ action.id ], kinds: %w[movie] }
 
-      expect(query_of(removal_href("Action"))).to eq("formats" => [ "movie" ])
+      expect(query_of(removal_href("Action"))).to eq("kinds" => [ "movie" ])
     end
 
     it "keeps the search and the sort when a filter is removed" do
-      get catalogue_path, params: { q: "mon", sort: "recent", formats: %w[movie] }
+      get catalogue_path, params: { q: "mon", sort: "recent", kinds: %w[movie] }
 
       expect(query_of(removal_href("Film"))).to eq("q" => "mon", "sort" => "recent")
     end

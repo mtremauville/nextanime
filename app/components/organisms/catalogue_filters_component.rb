@@ -39,11 +39,11 @@ module Organisms
 
     def platform_options = platforms.map { |platform| [ platform.id, platform.name, (platform.count unless sheet?) ] }
 
-    def format_options = named("titles.formats", CatalogueFilters::FORMATS)
+    def kind_options = named("titles.kinds", CatalogueFilters::KINDS)
 
-    def status_options = named("catalogue.filters.statuses", CatalogueFilters::STATUSES)
-
-    def season_options = named("titles.seasons", CatalogueFilters::SEASONS)
+    def rating_options
+      CatalogueFilters::MIN_RATINGS.map { |rating| [ rating, I18n.t("catalogue.filters.rating_step", rating: rating) ] }
+    end
 
     def named(scope, keys) = keys.map { |key| [ key, I18n.t("#{scope}.#{key}") ] }
 

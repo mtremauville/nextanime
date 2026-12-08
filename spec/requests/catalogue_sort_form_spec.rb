@@ -45,11 +45,11 @@ RSpec.describe "Catalogue sort form", type: :request do
     end
 
     it "carries the search and the filters" do
-      get catalogue_path, params: { q: "monster", formats: %w[tv], season: "fall" }
+      get catalogue_path, params: { q: "monster", kinds: %w[tv], min_rating: "7" }
 
       expect(sort_form).to have_css("input[type='hidden'][name='q'][value='monster']", visible: :all)
-      expect(sort_form).to have_css("input[type='hidden'][name='formats[]'][value='tv']", visible: :all)
-      expect(sort_form).to have_css("input[type='hidden'][name='season'][value='fall']", visible: :all)
+      expect(sort_form).to have_css("input[type='hidden'][name='kinds[]'][value='tv']", visible: :all)
+      expect(sort_form).to have_css("input[type='hidden'][name='min_rating'][value='7']", visible: :all)
     end
 
     it "carries neither the page nor the sort itself, which the list sends" do

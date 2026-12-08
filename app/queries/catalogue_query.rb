@@ -107,9 +107,6 @@ class CatalogueQuery
   def matching_animes
     scope = searched_animes
     scope = scope.where(kind: filters.kinds) if filters.kinds.any?
-    scope = scope.where(format: filters.formats) if filters.formats.any?
-    scope = scope.where(airing_status: filters.statuses) if filters.statuses.any?
-    scope = scope.where(season: filters.season) if filters.season
     scope = scope.where(release_date: release_range) if release_range
     scope = scope.where(column(:vote_average).gteq(filters.min_rating)) if filters.min_rating
     scope = scope.where(id: with_every_genre) if filters.genre_ids.any?

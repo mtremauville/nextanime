@@ -29,29 +29,6 @@ RSpec.describe Organisms::CatalogueFiltersComponent, type: :component do
     expect(page).to have_field("Comédie", type: "checkbox")
   end
 
-  it "offers the formats with their names" do
-    render_filters
-
-    expect(page).to have_css("input[type='checkbox'][name='formats[]']", count: CatalogueFilters::FORMATS.size)
-    expect(page).to have_field("Série", with: "tv")
-    expect(page).to have_field("Film", with: "movie")
-  end
-
-  it "offers the statuses with their names" do
-    render_filters
-
-    expect(page).to have_css("input[type='checkbox'][name='statuses[]']", count: CatalogueFilters::STATUSES.size)
-    expect(page).to have_field("Terminé", with: "finished")
-    expect(page).to have_field("En cours de diffusion", with: "releasing")
-    expect(page).to have_field("À venir", with: "not_yet_released")
-  end
-
-  it "offers the seasons, starting with all of them" do
-    render_filters
-
-    expect(page.all("select[name='season'] option").map(&:text)).to eq([ "Toutes les saisons", "Hiver", "Printemps", "Été", "Automne" ])
-  end
-
   it "offers a first and a last year" do
     render_filters
 
@@ -75,22 +52,20 @@ RSpec.describe Organisms::CatalogueFiltersComponent, type: :component do
 
   describe "with filters already chosen" do
     let(:chosen) do
-      CatalogueFilters.new(genre_ids: [ 5 ], platform_ids: [], kinds: [], formats: %w[movie], statuses: %w[finished], season: "fall", min_rating: nil, year_from: 1990, year_to: 2005)
+      CatalogueFilters.new(genre_ids: [ 5 ], platform_ids: [], kinds: %w[movie], min_rating: 7, year_from: 1990, year_to: 2005)
     end
 
     before { render_filters(filters: chosen) }
 
-    it "checks the chosen genres, formats and statuses only" do
+    it "checks the chosen genres and kinds only" do
       expect(page).to have_checked_field("Comédie")
       expect(page).to have_unchecked_field("Action")
       expect(page).to have_checked_field("Film")
       expect(page).to have_unchecked_field("Série")
-      expect(page).to have_checked_field("Terminé")
-      expect(page).to have_unchecked_field("En cours de diffusion")
     end
 
-    it "selects the chosen season" do
-      expect(page).to have_select("Saison", selected: "Automne")
+    it "selects the chosen minimum rating" do
+      expect(page).to have_select("Note minimale", selected: "7/10 et plus")
     end
 
     it "fills in the chosen years" do
@@ -117,7 +92,7 @@ RSpec.describe Organisms::CatalogueFiltersComponent, type: :component do
     render_filters(genres: [])
 
     expect(page).to have_no_css("fieldset legend", text: "Genres")
-    expect(page).to have_css("fieldset legend", text: "Format")
+    expect(page).to have_css("fieldset legend", text: "Type")
   end
 
   describe "header" do
@@ -135,17 +110,16 @@ RSpec.describe Organisms::CatalogueFiltersComponent, type: :component do
   end
 
   describe "pills" do
-    it "draws the formats as pills" do
+    it "draws the kinds as pills" do
       render_filters
 
-      expect(page).to have_css("fieldset.na-filter-group--pills legend", text: "Format")
+      expect(page).to have_css("fieldset.na-filter-group--pills legend", text: "Type")
     end
 
-    it "keeps the genres and the statuses as lists" do
+    it "keeps the genres as a list" do
       render_filters
 
       expect(page).to have_no_css("fieldset.na-filter-group--pills legend", text: "Genres")
-      expect(page).to have_no_css("fieldset.na-filter-group--pills legend", text: "Statut")
     end
   end
 
@@ -217,7 +191,7 @@ RSpec.describe Organisms::CatalogueFiltersComponent, type: :component do
     def render_sheet(**options)
       render_inline(described_class.new(
         action: "/catalogue",
-        filters: CatalogueFilters.from_params(formats: %w[movie]),
+        filters: CatalogueFilters.from_params(kinds: %w[movie]),
         genres: [ Genre.new(id: 4, name: "Thriller") ],
         genre_counts: { 4 => 12 },
         search: "mon",
@@ -241,19 +215,19 @@ RSpec.describe Organisms::CatalogueFiltersComponent, type: :component do
       expect(page).to have_no_css("h2", text: "Filtres")
     end
 
-    it "offers the genres, the formats and the statuses as pills, without counts" do
+    it "offers the kinds and the genres as pills, without counts" do
       render_sheet
 
-      expect(page).to have_css(".na-filter-group--pills", count: 3)
+      expect(page).to have_css(".na-filter-group--pills", count: 2)
       expect(page).to have_no_css("[data-role='count']")
     end
 
     it "prefixes every id, so that none is the same as in the column" do
       render_sheet
 
-      expect(page).to have_css("input#sheet-filter-formats-movie")
+      expect(page).to have_css("input#sheet-filter-kinds-movie")
       expect(page).to have_css("input#sheet-filter-genre-ids-4")
-      expect(page).to have_css("select#sheet-filter-season")
+      expect(page).to have_css("select#sheet-filter-min-rating")
       expect(page).to have_css("input#sheet-filter-year-from")
       expect(page).to have_css("label[for='sheet-filter-year-to']", visible: :all)
     end
@@ -261,7 +235,7 @@ RSpec.describe Organisms::CatalogueFiltersComponent, type: :component do
     it "keeps what is selected" do
       render_sheet
 
-      expect(page).to have_css("input#sheet-filter-formats-movie[checked]")
+      expect(page).to have_css("input#sheet-filter-kinds-movie[checked]")
     end
 
     it "carries the search and the sort" do
@@ -310,10 +284,10 @@ RSpec.describe Organisms::CatalogueFiltersComponent, type: :component do
       expect(page).to have_no_css("input[name='platform_ids[]']")
     end
 
-    it "puts the platforms after the formats and before the season" do
+    it "puts the platforms after the genres and before the years" do
       render_with_platforms
 
-      expect(page.text).to match(/Format.*Plateformes.*Saison/m)
+      expect(page.text).to match(/Genres.*Plateformes.*Année/m)
     end
 
     it "does not offer to search the platforms" do
