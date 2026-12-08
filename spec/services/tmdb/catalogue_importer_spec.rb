@@ -99,7 +99,7 @@ RSpec.describe Tmdb::CatalogueImporter do
     end
 
     it "refreshes a title that is already there instead of duplicating it" do
-      create(:title, anilist_id: nil, title_romaji: nil, kind: "movie", tmdb_id: 603, title: "Old title")
+      create(:title, :tmdb_movie, anilist_id: nil, title_romaji: nil, kind: "movie", tmdb_id: 603, title: "Old title")
 
       expect { importer.import(kind: :movie, pages: 1..1) }.to change(Title, :count).by(1)
       expect(Title.find_by(kind: "movie", tmdb_id: 603).title).to eq("Matrix")
@@ -125,7 +125,7 @@ RSpec.describe Tmdb::CatalogueImporter do
     end
 
     it "counts the titles created and the titles updated" do
-      create(:title, anilist_id: nil, title_romaji: nil, kind: "movie", tmdb_id: 603, title: "Old title")
+      create(:title, :tmdb_movie, anilist_id: nil, title_romaji: nil, kind: "movie", tmdb_id: 603, title: "Old title")
 
       report = importer.import(kind: :movie, pages: 1..1)
 

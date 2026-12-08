@@ -16,14 +16,14 @@ RSpec.describe CataloguePlatforms do
   end
 
   before do
-    2.times { offer(create(:title), crunchyroll) }
-    shared = create(:title)
+    2.times { offer(create(:title, :tmdb_movie), crunchyroll) }
+    shared = create(:title, :tmdb_movie)
     offer(shared, crunchyroll)
     offer(shared, netflix)
     offer(shared, netflix, offer_type: "ads")
-    offer(create(:title), netflix)
-    2.times { offer(create(:title), disney) }
-    offer(create(:title), disney, country_code: "US")
+    offer(create(:title, :tmdb_movie), netflix)
+    2.times { offer(create(:title, :tmdb_movie), disney) }
+    offer(create(:title, :tmdb_movie), disney, country_code: "US")
   end
 
   it "lists the platforms of the country with their anime, the most offered first and by name among equals" do

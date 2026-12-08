@@ -5,14 +5,14 @@ class CatalogueQuery
   PER_PAGE = 12
   FIRST_PAGE = 1
   SORTS = %w[match popularity score recent title].freeze
-  TITLE_ORDER = "LOWER(COALESCE(NULLIF(titles.title_english, ''), titles.title_romaji))".freeze
+  TITLE_ORDER = "LOWER(titles.title)".freeze
 
   # The sorts that can be offered: the match needs a scorer.
   def self.sorts(match:) = match ? SORTS : SORTS - [ "match" ]
   CARD_ASSOCIATIONS = [ :genres ].freeze
 
   MATCHING_SEARCH = <<~SQL.squish.freeze
-    titles.title_romaji ILIKE :pattern OR titles.title_english ILIKE :pattern OR titles.title_native ILIKE :pattern
+    titles.title ILIKE :pattern OR titles.original_title ILIKE :pattern
   SQL
 
   # One page of the catalogue, with what a pagination needs to know about it.
@@ -77,8 +77,8 @@ class CatalogueQuery
 
   def order_clauses
     case sort
-    when "score" then [ column(:average_score).desc.nulls_last, column(:popularity).desc.nulls_last, :id ]
-    when "recent" then [ column(:start_date).desc.nulls_last, :id ]
+    when "score" then [ column(:vote_average).desc.nulls_last, column(:popularity).desc.nulls_last, :id ]
+    when "recent" then [ column(:release_date).desc.nulls_last, :id ]
     when "title" then [ Arel.sql(TITLE_ORDER), :id ]
     when "match" then scorer ? [ match_order, :id ] : popularity_clauses
     else popularity_clauses
@@ -135,8 +135,8 @@ class CatalogueQuery
   end
 
   def searched_animes
-    return Title.all if search.empty?
+    return Title.from_tmdb if search.empty?
 
-    Title.where(MATCHING_SEARCH, pattern: "%#{Title.sanitize_sql_like(search)}%")
+    Title.from_tmdb.where(MATCHING_SEARCH, pattern: "%#{Title.sanitize_sql_like(search)}%")
   end
 end

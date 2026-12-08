@@ -1,30 +1,30 @@
 require "rails_helper"
 
 RSpec.describe CatalogueQuery, type: :query do
-  def titles(page) = page.animes.map(&:title_romaji)
+  def titles(page) = page.animes.map(&:title)
 
   def create_ranked_animes(count)
-    count.times { |index| create(:title, title_romaji: "Title #{index}", popularity: 100 - index) }
+    count.times { |index| create(:title, :tmdb_movie, title: "Title #{index}", popularity: 100 - index) }
   end
 
   describe "#call" do
     it "lists the most popular anime first" do
-      create(:title, title_romaji: "Quiet", popularity: 10)
-      create(:title, title_romaji: "Famous", popularity: 900)
+      create(:title, :tmdb_movie, title: "Quiet", popularity: 10)
+      create(:title, :tmdb_movie, title: "Famous", popularity: 900)
 
       expect(titles(described_class.new.call)).to eq(%w[Famous Quiet])
     end
 
     it "puts the anime without popularity last" do
-      create(:title, title_romaji: "Unknown", popularity: nil)
-      create(:title, title_romaji: "Known", popularity: 5)
+      create(:title, :tmdb_movie, title: "Unknown", popularity: nil)
+      create(:title, :tmdb_movie, title: "Known", popularity: 5)
 
       expect(titles(described_class.new.call)).to eq(%w[Known Unknown])
     end
 
     it "keeps the order stable between anime of the same popularity" do
-      create(:title, title_romaji: "First", popularity: 50)
-      create(:title, title_romaji: "Second", popularity: 50)
+      create(:title, :tmdb_movie, title: "First", popularity: 50)
+      create(:title, :tmdb_movie, title: "Second", popularity: 50)
 
       expect(titles(described_class.new.call)).to eq(%w[First Second])
     end
@@ -100,7 +100,7 @@ RSpec.describe CatalogueQuery, type: :query do
     end
 
     it "loads what a card needs beforehand" do
-      create(:title)
+      create(:title, :tmdb_movie)
 
       anime = described_class.new.call.animes.first
 
@@ -110,7 +110,7 @@ RSpec.describe CatalogueQuery, type: :query do
 
   describe "#call with a search" do
     def create_anime(title, **attributes)
-      create(:title, title_romaji: title, title_english: nil, title_native: nil, **attributes)
+      create(:title, :tmdb_movie, title: title, **attributes)
     end
 
     def search_titles(text) = titles(described_class.new(search: text).call)
@@ -122,18 +122,11 @@ RSpec.describe CatalogueQuery, type: :query do
       expect(search_titles("MONST")).to eq(%w[Monster])
     end
 
-    it "finds an anime by its English title" do
-      create_anime("Sousou no Frieren", title_english: "Frieren: Beyond Journey's End")
+    it "finds an anime by its original title" do
+      create_anime("Frieren", original_title: "葬送のフリーレン")
       create_anime("Monster")
 
-      expect(search_titles("beyond")).to eq([ "Sousou no Frieren" ])
-    end
-
-    it "finds an anime by its native title" do
-      create_anime("Sousou no Frieren", title_native: "葬送のフリーレン")
-      create_anime("Monster")
-
-      expect(search_titles("フリーレン")).to eq([ "Sousou no Frieren" ])
+      expect(search_titles("フリーレン")).to eq(%w[Frieren])
     end
 
     it "ignores the blanks around the text" do

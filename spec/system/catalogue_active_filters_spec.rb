@@ -4,8 +4,8 @@ RSpec.describe "Catalogue active filters", type: :system, js: true do
   before { page.current_window.resize_to(1280, 900) }
 
   it "removes a filter in one click and lists the anime again" do
-    create(:title, title_romaji: "Series", format: :tv)
-    create(:title, title_romaji: "Film", format: :movie)
+    create(:title, :tmdb_movie, title: "Series", format: :tv)
+    create(:title, :tmdb_movie, title: "Film", format: :movie)
 
     visit catalogue_path(formats: %w[movie])
     expect(page).to have_css("[data-role='catalogue-item']", count: 1)
@@ -18,7 +18,7 @@ RSpec.describe "Catalogue active filters", type: :system, js: true do
   end
 
   it "shows the way back to the whole catalogue when nothing matches" do
-    create(:title, title_romaji: "Series", format: :tv)
+    create(:title, :tmdb_movie, title: "Series", format: :tv)
 
     visit catalogue_path(formats: %w[movie])
     expect(page).to have_text("Aucun anime ne correspond")

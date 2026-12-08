@@ -212,7 +212,7 @@ RSpec.describe "The watchlist page", type: :request do
     let(:crunchyroll) { create(:streaming_platform, name: "Crunchyroll") }
 
     def list_anime_on(platform, country_code: "FR")
-      anime = create(:title)
+      anime = create(:title, :tmdb_movie)
       create(:watchlist_entry, user: member, title: anime)
       create(:streaming_availability, title: anime, streaming_platform: platform,
                                       country_code: country_code, offer_type: "flatrate")

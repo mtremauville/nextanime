@@ -16,13 +16,13 @@ RSpec.describe TitleDetails do
 
   describe "#eyebrow" do
     it "joins the format, the year and the status" do
-      anime = anime_with(format: :tv, start_date: Date.new(2022, 10, 12), airing_status: :finished)
+      anime = anime_with(tmdb_id: 4242, title: "Chainsaw Man", kind: "tv", release_date: Date.new(2022, 10, 12), airing_status: :finished)
 
       expect(details_of(anime).eyebrow).to eq("Série · 2022 · Terminé")
     end
 
     it "leaves out the status when it is unknown" do
-      anime = anime_with(format: :tv, start_date: Date.new(2022, 10, 12))
+      anime = anime_with(tmdb_id: 4242, title: "Chainsaw Man", kind: "tv", release_date: Date.new(2022, 10, 12))
 
       expect(details_of(anime).eyebrow).to eq("Série · 2022")
     end

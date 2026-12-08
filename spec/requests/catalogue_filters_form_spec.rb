@@ -87,7 +87,7 @@ RSpec.describe "Catalogue filters form", type: :request do
     it "shows how many anime each genre has" do
       action = create(:genre, name: "Action")
       create(:genre, name: "Comédie")
-      create_list(:title, 2, genres: [ action ])
+      create_list(:title, 2, :tmdb_movie, genres: [ action ])
 
       get catalogue_path
 
@@ -97,8 +97,8 @@ RSpec.describe "Catalogue filters form", type: :request do
 
     it "counts the whole catalogue, whatever the filters" do
       action = create(:genre, name: "Action")
-      create(:title, format: :tv, genres: [ action ])
-      create(:title, format: :movie, genres: [ action ])
+      create(:title, :tmdb_movie, format: :tv, genres: [ action ])
+      create(:title, :tmdb_movie, format: :movie, genres: [ action ])
 
       get catalogue_path, params: { formats: %w[movie] }
 

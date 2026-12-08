@@ -8,7 +8,7 @@ RSpec.describe Organisms::CatalogueGridComponent, type: :component do
   end
 
   it "holds the items of the anime it is given" do
-    animes = [ create(:title, title_english: "Monster"), create(:title, title_english: "Frieren") ]
+    animes = [ create(:title, :tmdb_movie, title: "Monster"), create(:title, :tmdb_movie, title: "Frieren") ]
 
     render_inline(described_class.new(animes: animes))
 
@@ -18,14 +18,14 @@ RSpec.describe Organisms::CatalogueGridComponent, type: :component do
   it "passes the scorer to the items" do
     scorer = instance_double(MatchScorer, percentage: 91)
 
-    render_inline(described_class.new(animes: [ create(:title) ], scorer: scorer))
+    render_inline(described_class.new(animes: [ create(:title, :tmdb_movie) ], scorer: scorer))
 
     expect(page).to have_css(".na-badge-match [aria-hidden='true']", text: "91%")
   end
 
   describe "the anime of the watchlist" do
     it "hands the ids to its cards" do
-      monster = create(:title, title_romaji: "Monster", title_english: nil)
+      monster = create(:title, :tmdb_movie, title: "Monster")
 
       render_inline(described_class.new(animes: [ monster ], listed_ids: Set.new([ monster.id ])))
 
@@ -33,7 +33,7 @@ RSpec.describe Organisms::CatalogueGridComponent, type: :component do
     end
   end
   describe "the platforms of the anime" do
-    let(:monster) { create(:title, title_english: "Monster") }
+    let(:monster) { create(:title, :tmdb_movie, title: "Monster") }
     let(:netflix) { create(:streaming_platform, name: "Netflix", slug: "netflix") }
 
     it "passes the platforms of each anime to its card" do

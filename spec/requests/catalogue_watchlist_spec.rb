@@ -3,8 +3,8 @@ require "rails_helper"
 RSpec.describe "The watchlist in the catalogue", type: :request do
   let(:document) { Capybara.string(response.body) }
   let(:member) { create(:user) }
-  let!(:monster) { create(:title, title_romaji: "Monster", title_english: nil, popularity: 20) }
-  let!(:pluto) { create(:title, title_romaji: "Pluto", title_english: nil, popularity: 10) }
+  let!(:monster) { create(:title, :tmdb_movie, title: "Monster", popularity: 20) }
+  let!(:pluto) { create(:title, :tmdb_movie, title: "Pluto", popularity: 10) }
 
   before do
     sign_in member

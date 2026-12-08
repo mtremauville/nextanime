@@ -8,7 +8,7 @@ class TitleSummary
     @anime = anime
   end
 
-  def badge = joined([ format_label, anime.start_date&.year ])
+  def badge = joined([ kind_label, anime.release_date&.year ])
 
   def meta = episodes_label
 
@@ -18,8 +18,8 @@ class TitleSummary
 
   attr_reader :anime
 
-  def format_label
-    I18n.t("titles.formats.#{anime.format}") if anime.format
+  def kind_label
+    I18n.t("titles.kinds.#{anime.kind}") if anime.kind
   end
 
   def episodes_label

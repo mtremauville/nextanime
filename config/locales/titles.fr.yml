@@ -8,6 +8,9 @@ fr:
       ova: OVA
       ona: ONA
       music: Musique
+    kinds:
+      movie: Film
+      tv: Série
     episodes:
       one: "%{count} épisode"
       other: "%{count} épisodes"
