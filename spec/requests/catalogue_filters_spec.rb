@@ -45,9 +45,9 @@ RSpec.describe "Catalogue filters", type: :request do
     end
 
     it "filters by status and by years" do
-      create(:title, :tmdb_movie, title: "Old and done", airing_status: :finished, season_year: 1995)
-      create(:title, :tmdb_movie, title: "Recent and done", airing_status: :finished, season_year: 2020)
-      create(:title, :tmdb_movie, title: "Recent and ongoing", airing_status: :releasing, season_year: 2020)
+      create(:title, :tmdb_movie, title: "Old and done", airing_status: :finished, release_date: Date.new(1995, 6, 15))
+      create(:title, :tmdb_movie, title: "Recent and done", airing_status: :finished, release_date: Date.new(2020, 6, 15))
+      create(:title, :tmdb_movie, title: "Recent and ongoing", airing_status: :releasing, release_date: Date.new(2020, 6, 15))
 
       get catalogue_path, params: { statuses: %w[finished], year_from: "2000", year_to: "2026" }
 

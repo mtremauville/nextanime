@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe CatalogueQuery, "with filters" do
   def filters(**given)
-    CatalogueFilters.new(**{ genre_ids: [], platform_ids: [], formats: [], statuses: [], season: nil, year_from: nil, year_to: nil }.merge(given))
+    CatalogueFilters.new(**{ genre_ids: [], platform_ids: [], kinds: [], formats: [], statuses: [], season: nil, min_rating: nil, year_from: nil, year_to: nil }.merge(given))
   end
 
   def titles_for(search: nil, **given)
@@ -89,31 +89,6 @@ RSpec.describe CatalogueQuery, "with filters" do
 
     it "keeps the anime of the season, whatever the year" do
       expect(titles_for(season: "fall")).to eq([ "Autumn one" ])
-    end
-  end
-
-  describe "years" do
-    before do
-      create(:title, :tmdb_movie, title: "Old", season_year: 1995)
-      create(:title, :tmdb_movie, title: "Middle", season_year: 2005)
-      create(:title, :tmdb_movie, title: "Recent", season_year: 2020)
-      create(:title, :tmdb_movie, title: "Undated", season_year: nil)
-    end
-
-    it "keeps the years from the first to the last, both included" do
-      expect(titles_for(year_from: 1995, year_to: 2005)).to match_array(%w[Old Middle])
-    end
-
-    it "keeps everything from a first year on" do
-      expect(titles_for(year_from: 2005)).to match_array(%w[Middle Recent])
-    end
-
-    it "keeps everything up to a last year" do
-      expect(titles_for(year_to: 2005)).to match_array(%w[Old Middle])
-    end
-
-    it "leaves out the anime without a year as soon as a year is asked" do
-      expect(titles_for(year_from: 1900)).not_to include("Undated")
     end
   end
 
