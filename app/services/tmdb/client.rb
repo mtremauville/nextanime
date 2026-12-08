@@ -9,6 +9,7 @@ module Tmdb
     READ_TIMEOUT_SECONDS = 15
     LANGUAGE = "fr-FR".freeze
     POPULARITY_ORDER = "popularity.desc".freeze
+    RELEASE_ORDER = "primary_release_date.asc".freeze
     APPENDED_BLOCKS = {
       "movie" => %w[credits keywords videos watch/providers release_dates],
       "tv" => %w[credits keywords videos watch/providers content_ratings]
@@ -32,6 +33,15 @@ module Tmdb
       results(
         "discover/#{media_segment(media_type)}",
         language: LANGUAGE, include_adult: false, sort_by: POPULARITY_ORDER, page: Integer(page)
+      )
+    end
+
+    # A page of the films released in a country between two dates, earliest release first.
+    def discover_releases(from:, to:, country:, page:)
+      results(
+        "discover/movie",
+        language: LANGUAGE, include_adult: false, sort_by: RELEASE_ORDER, page: Integer(page),
+        region: country, "release_date.gte": from.to_date.iso8601, "release_date.lte": to.to_date.iso8601
       )
     end
 
