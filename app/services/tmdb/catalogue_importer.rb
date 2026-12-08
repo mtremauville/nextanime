@@ -39,18 +39,26 @@ module Tmdb
       counts = { created: 0, updated: 0 }
       page = nil
 
-      genres = genres_by_tmdb_id(kind)
+      genres_by_tmdb_id(kind) # read first, so that a failure is reported before the first page
       pages.each do |current_page|
         page = current_page
         results = @client.discover(media_type: kind, page: page)
         break if results.empty?
 
-        results.each { |result| counts[store(kind, result, genres)] += 1 }
+        store_results(kind: kind, results: results).each { |outcome, count| counts[outcome] += count }
       end
 
       Report.new(**counts, failure: nil)
     rescue Error => error
       Report.new(**counts, failure: Failure.new(page: page, error: error))
+    end
+
+    # Stores the results of a listing of TMDB. Returns how many titles were created and updated.
+    def store_results(kind:, results:)
+      kind = media_kind(kind)
+      genres = genres_by_tmdb_id(kind)
+
+      results.each_with_object({ created: 0, updated: 0 }) { |result, counts| counts[store(kind, result, genres)] += 1 }
     end
 
     private
@@ -63,7 +71,8 @@ module Tmdb
     end
 
     def genres_by_tmdb_id(kind)
-      @client.genres(media_type: kind).to_h { |genre| [ genre.fetch("id"), genre.fetch("name") ] }
+      @genres ||= {}
+      @genres[kind] ||= @client.genres(media_type: kind).to_h { |genre| [ genre.fetch("id"), genre.fetch("name") ] }
     end
 
     # Returns :created or :updated.

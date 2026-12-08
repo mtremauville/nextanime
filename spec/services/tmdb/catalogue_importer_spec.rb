@@ -16,6 +16,28 @@ RSpec.describe Tmdb::CatalogueImporter do
     allow(client).to receive(:discover).with(media_type: "tv", page: 1).and_return(series)
   end
 
+  describe "#store_results" do
+    it "creates a title for each result and counts them" do
+      expect(importer.store_results(kind: :movie, results: movies)).to eq(created: 2, updated: 0)
+    end
+
+    it "counts the titles that are already known as updated" do
+      importer.store_results(kind: :movie, results: movies)
+
+      expect(importer.store_results(kind: :movie, results: movies)).to eq(created: 0, updated: 2)
+    end
+
+    it "asks TMDB for the genres only once" do
+      2.times { importer.store_results(kind: :movie, results: movies) }
+
+      expect(client).to have_received(:genres).with(media_type: "movie").once
+    end
+
+    it "refuses a media type that TMDB does not know" do
+      expect { importer.store_results(kind: :book, results: []) }.to raise_error(ArgumentError, /Unknown media type/)
+    end
+  end
+
   describe "#import" do
     it "creates a title for each result of the page" do
       expect { importer.import(kind: :movie, pages: 1..1) }.to change(Title, :count).by(2)
