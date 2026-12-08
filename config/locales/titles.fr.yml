@@ -1,4 +1,7 @@
 fr:
+  date:
+    formats:
+      title: "%-d %B %Y"
   titles:
     formats:
       tv: Série
@@ -14,24 +17,48 @@ fr:
     episodes:
       one: "%{count} épisode"
       other: "%{count} épisodes"
+    season_count:
+      one: "%{count} saison"
+      other: "%{count} saisons"
     statuses:
       finished: Terminé
       releasing: En cours de diffusion
       not_yet_released: Pas encore diffusé
       cancelled: Annulé
       hiatus: En pause
+    tmdb_statuses:
+      returning_series: En cours
+      in_production: En production
+      planned: Prévu
+      pilot: Pilote
+      ended: Terminé
+      canceled: Annulé
+      rumored: Rumeur
+      post_production: En post-production
+      released: Sorti
     seasons:
       winter: Hiver
       spring: Printemps
       summer: Été
       fall: Automne
     score: "%{score} / 100"
+    rating: "%{rating} / 10"
+    runtime:
+      minutes: "%{minutes} min"
+      hours: "%{hours} h"
+      hours_and_minutes: "%{hours} h %{minutes}"
     information:
       format: Format
       episodes: Épisodes
       season: Saison
       status: Statut
       score: Note moyenne
+      release_date: Date de sortie
+      first_air_date: Première diffusion
+      runtime: Durée
+      seasons: Saisons
+      next_air_date: Prochaine diffusion
+      rating: Note TMDB
     show:
       back_to_recommendations: "← Retour aux recommandations"
       back_to_catalogue: "← Retour au catalogue"
