@@ -129,6 +129,53 @@ RSpec.describe Tmdb::Client do
     it_behaves_like "a call that handles the TMDB failures"
   end
 
+  describe "#discover_releases" do
+    let(:url) { %r{api\.themoviedb\.org/3/discover/movie} }
+    let(:perform) { -> { client.discover_releases(from: Date.new(2026, 1, 1), to: Date.new(2026, 3, 31), country: "FR", page: 1) } }
+
+    before do
+      stub_request(:get, "#{base_url}/discover/movie").with(query: hash_including({})).to_return(json_response("discover_movie.json"))
+    end
+
+    it "lists the films on the movie endpoint, earliest release first" do
+      perform.call
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/discover/movie").with(query: hash_including("sort_by" => "primary_release_date.asc"))
+    end
+
+    it "asks for the releases of the period in the country" do
+      perform.call
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/discover/movie").with(
+        query: hash_including("region" => "FR", "release_date.gte" => "2026-01-01", "release_date.lte" => "2026-03-31")
+      )
+    end
+
+    it "asks for the page given" do
+      client.discover_releases(from: Date.new(2026, 1, 1), to: Date.new(2026, 3, 31), country: "FR", page: 3)
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/discover/movie").with(query: hash_including("page" => "3"))
+    end
+
+    it "asks for French texts" do
+      perform.call
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/discover/movie").with(query: hash_including("language" => "fr-FR"))
+    end
+
+    it "leaves the adult titles out" do
+      perform.call
+
+      expect(WebMock).to have_requested(:get, "#{base_url}/discover/movie").with(query: hash_including("include_adult" => "false"))
+    end
+
+    it "returns the results of the page" do
+      expect(perform.call.map { |result| result.fetch("id") }).to eq([ 129, 603 ])
+    end
+
+    it_behaves_like "a call that handles the TMDB failures"
+  end
+
   describe "#details" do
     let(:url) { %r{api\.themoviedb\.org/3/movie/603} }
     let(:perform) { -> { client.details(media_type: :movie, tmdb_id: 603) } }
