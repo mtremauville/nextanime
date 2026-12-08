@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_132158) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -155,6 +155,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_020000) do
     t.integer "vote_count"
     t.jsonb "watch_links", default: {}, null: false
     t.datetime "enriched_at"
+    t.integer "runtime"
+    t.string "status"
+    t.integer "number_of_seasons"
+    t.integer "number_of_episodes"
+    t.date "next_air_date"
     t.index ["anilist_id"], name: "index_titles_on_anilist_id", unique: true
     t.index ["kind", "tmdb_id"], name: "index_titles_on_kind_and_tmdb_id", unique: true
     t.check_constraint "(tmdb_id IS NULL) = (kind IS NULL)", name: "titles_tmdb_id_and_kind_together"
