@@ -1,12 +1,12 @@
 <header class="na-anime-hero">
   <div class="na-anime-hero__banner" aria-hidden="true">
-    <% if anime.banner_image_url %>
-      <img class="na-anime-hero__banner-image" src="<%= anime.banner_image_url %>" alt="" loading="lazy">
+    <% if backdrop_url %>
+      <img class="na-anime-hero__banner-image" src="<%= backdrop_url %>" alt="" loading="lazy">
     <% end %>
   </div>
   <div class="na-anime-hero__body">
-    <% if anime.cover_image_url %>
-      <img class="na-anime-hero__cover" src="<%= anime.cover_image_url %>" alt="">
+    <% if poster_url %>
+      <img class="na-anime-hero__cover" src="<%= poster_url %>" alt="<%= poster_alt %>">
     <% else %>
       <div class="na-anime-hero__cover na-poster--violet" aria-hidden="true"></div>
     <% end %>

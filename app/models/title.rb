@@ -27,8 +27,9 @@ class Title < ApplicationRecord
   enum :kind, { movie: "movie", tv: "tv" }, prefix: true, validate: { allow_nil: true }
 
   SYNCED_STATUSES = %i[releasing not_yet_released].freeze
-  POSTER_BASE_URL = "https://image.tmdb.org/t/p".freeze
+  IMAGE_BASE_URL = "https://image.tmdb.org/t/p".freeze
   DEFAULT_POSTER_WIDTH = 342
+  DEFAULT_BACKDROP_WIDTH = 1280
 
   scope :to_sync, -> { where(airing_status: SYNCED_STATUSES).order(arel_table[:synced_at].asc.nulls_first) }
   scope :most_popular, ->(count) { order(arel_table[:popularity].desc.nulls_last).limit(count) }
@@ -59,11 +60,16 @@ class Title < ApplicationRecord
   end
 
   # The address of the poster of TMDB at the given width, nothing when TMDB has no poster.
-  def poster_url(width: DEFAULT_POSTER_WIDTH)
-    "#{POSTER_BASE_URL}/w#{width}#{poster_path}" if poster_path.present?
-  end
+  def poster_url(width: DEFAULT_POSTER_WIDTH) = image_url(poster_path, width)
+
+  # The address of the backdrop of TMDB at the given width, nothing when TMDB has no backdrop.
+  def backdrop_url(width: DEFAULT_BACKDROP_WIDTH) = image_url(backdrop_path, width)
 
   private
+
+  def image_url(path, width)
+    "#{IMAGE_BASE_URL}/w#{width}#{path}" if path.present?
+  end
 
   def from_tmdb?
     tmdb_id.present?
