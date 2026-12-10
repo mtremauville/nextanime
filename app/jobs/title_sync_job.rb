@@ -6,9 +6,10 @@ class TitleSyncJob < ApplicationJob
 
   queue_as :default
 
-  def perform
-    titles = Title.stale(STALE_AFTER.ago).limit(BATCH_SIZE)
+  def perform(limit = BATCH_SIZE)
+    report = Tmdb::EnrichmentSync.new.call(Title.stale(STALE_AFTER.ago).limit(limit))
+    Rails.logger.info(report.to_s)
 
-    Rails.logger.info(Tmdb::EnrichmentSync.new.call(titles).to_s)
+    report
   end
 end
