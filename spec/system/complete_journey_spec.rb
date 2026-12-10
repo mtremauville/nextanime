@@ -10,8 +10,8 @@ RSpec.describe "The journey of a new visitor", type: :system, js: true do
 
   before do
     %w[One Two Three].each do |name|
-      create(:title, title_romaji: "Journey #{name}", title_english: nil, genres: [ thriller ],
-                     format: :tv, episodes: 12, cover_image_url: "https://img.test/cover.jpg")
+      create(:title, :tmdb_movie, :with_poster, title: "Journey #{name}", genres: [ thriller ],
+                     format: :tv, episodes: 12)
     end
   end
 

@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe SwipeSession do
   def card
-    create(:title, cover_image_url: "https://img.test/cover.jpg")
+    create(:title, :tmdb_movie, :with_poster)
   end
 
   def session_for(store, swiped: [], **options)

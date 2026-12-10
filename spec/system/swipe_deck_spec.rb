@@ -6,7 +6,7 @@ RSpec.describe "Swiping the deck", type: :system, js: true do
   let(:visible_slot) { ".na-swipe-deck__slot:not([hidden])" }
 
   before do
-    create_list(:title, 3, cover_image_url: "https://img.test/cover.jpg")
+    create_list(:title, 3, :tmdb_movie, :with_poster)
     Warden.test_mode!
     login_as(create(:user), scope: :user)
     visit discover_path
@@ -150,7 +150,7 @@ RSpec.describe "Swiping the deck", type: :system, js: true do
   end
 
   it "starts a new session from the end of the previous one" do
-    create_list(:title, 2, cover_image_url: "https://img.test/cover.jpg")
+    create_list(:title, 2, :tmdb_movie, :with_poster)
     click_button "J'aime cet anime"
     expect(page).to have_percent(33)
     click_button "J'aime cet anime"
