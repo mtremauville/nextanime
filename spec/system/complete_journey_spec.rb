@@ -26,8 +26,25 @@ RSpec.describe "The journey of a new visitor", type: :system, js: true do
     expect(page).to have_current_path(new_user_session_path)
   end
 
+  # Stimulus loads each controller with its own request, after the page is shown: a click on a
+  # button whose controller is not connected yet does nothing. The wait outlasts a slow CI.
+  def stimulus_connected_script
+    <<~JS.squish
+      Array.from(document.querySelectorAll("[data-controller]")).every((element) =>
+        element.dataset.controller.split(" ").filter(Boolean).every((identifier) =>
+          window.Stimulus.getControllerForElementAndIdentifier(element, identifier)))
+    JS
+  end
+
+  def wait_for_stimulus
+    page.document.synchronize(5) do
+      raise Capybara::ExpectationNotMet, "Stimulus controllers are not connected" unless page.evaluate_script(stimulus_connected_script)
+    end
+  end
+
   def swipe_once
     swiped_id = find(visible_slot)["data-title-id"].to_i
+    wait_for_stimulus
     click_button "J'aime cet anime"
     expect(page).to have_percent(33)
     swiped_id
@@ -50,6 +67,7 @@ RSpec.describe "The journey of a new visitor", type: :system, js: true do
     anime = Title.where.not(id: swiped_id).order(:id).first
     within("[data-role='recommendation']", text: anime.display_title) { click_link anime.display_title }
     expect(page).to have_css("h1", text: anime.display_title)
+    wait_for_stimulus
     anime
   end
 
@@ -61,8 +79,10 @@ RSpec.describe "The journey of a new visitor", type: :system, js: true do
 
     click_button "+ Ajouter à ma watchlist"
     expect(page).to have_text("Ajouté à ta watchlist.")
+    wait_for_stimulus
     click_link "Dans ma watchlist"
     expect(page).to have_css(".na-watch-row", text: title)
+    wait_for_stimulus
 
     find("button[aria-label='Un épisode de plus pour #{title}']").click
     expect(page).to have_text(/ép\.\s*1\b/i)
