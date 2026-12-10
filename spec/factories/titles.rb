@@ -16,5 +16,9 @@ FactoryBot.define do
       sequence(:tmdb_id) { |number| 1_000 + number }
       sequence(:title) { |number| "Film #{number}" }
     end
+
+    trait :with_poster do
+      poster_path { "/poster.jpg" }
+    end
   end
 end

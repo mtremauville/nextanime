@@ -4,75 +4,83 @@ RSpec.describe SwipeDeckQuery do
   let(:action) { create(:genre, name: "Action") }
   let(:romance) { create(:genre, name: "Romance") }
 
-  def anime(**attributes)
-    defaults = { cover_image_url: "https://img.test/cover.jpg", format: :tv, start_date: Date.new(2021, 1, 1) }
-    create(:title, **defaults.merge(attributes))
+  def title(**attributes)
+    @next_tmdb_id = (@next_tmdb_id || 0) + 1
+    defaults = { tmdb_id: @next_tmdb_id, poster_path: "/poster.jpg", kind: :movie, release_date: Date.new(2021, 1, 1) }
+    create(:title, :tmdb_movie, **defaults.merge(attributes))
   end
 
   describe "#call" do
-    it "returns at most the requested number of anime" do
-      create_list(:title, 5, cover_image_url: "https://img.test/cover.jpg")
+    it "returns at most the requested number of titles" do
+      Array.new(5) { title }
 
       expect(described_class.new(size: 3).call.size).to eq(3)
     end
 
-    it "builds a deck of 20 anime by default" do
-      create_list(:title, 30, cover_image_url: "https://img.test/cover.jpg")
+    it "builds a deck of 20 titles by default" do
+      Array.new(30) { title }
 
       expect(described_class.new.call.size).to eq(20)
     end
 
-    it "ignores the anime without a cover" do
-      with_cover = anime
-      create(:title, cover_image_url: nil)
+    it "ignores the titles that do not come from TMDB" do
+      from_tmdb = title
+      create(:title, tmdb_id: nil, cover_image_url: "https://img.test/cover.jpg")
 
-      expect(described_class.new.call).to eq([ with_cover ])
+      expect(described_class.new.call).to eq([ from_tmdb ])
     end
 
-    it "draws only from the most popular anime" do
+    it "ignores the titles without a poster" do
+      with_poster = title
+      title(poster_path: nil)
+
+      expect(described_class.new.call).to eq([ with_poster ])
+    end
+
+    it "draws only from the most popular titles" do
       stub_const("SwipeDeckQuery::CANDIDATES_LIMIT", 2)
-      top = anime(popularity: 100)
-      middle = anime(popularity: 50)
-      anime(popularity: 10)
-      anime(popularity: nil)
+      top = title(popularity: 100)
+      middle = title(popularity: 50)
+      title(popularity: 10)
+      title(popularity: nil)
 
       expect(described_class.new.call).to contain_exactly(top, middle)
     end
 
     it "mixes the genres before repeating one" do
-      anime(genres: [ action ])
-      anime(genres: [ action ])
-      other_genre = anime(genres: [ romance ])
+      title(genres: [ action ])
+      title(genres: [ action ])
+      other_genre = title(genres: [ romance ])
 
       expect(described_class.new(size: 2).call).to include(other_genre)
     end
 
-    it "mixes the formats" do
-      anime(format: :tv)
-      anime(format: :tv)
-      movie = anime(format: :movie)
+    it "mixes movies and series" do
+      title(kind: :movie)
+      title(kind: :movie)
+      series = title(kind: :tv)
 
-      expect(described_class.new(size: 2).call).to include(movie)
+      expect(described_class.new(size: 2).call).to include(series)
     end
 
     it "mixes the decades" do
-      anime(start_date: Date.new(2021, 4, 1))
-      anime(start_date: Date.new(2023, 4, 1))
-      older = anime(start_date: Date.new(1995, 4, 1))
+      title(release_date: Date.new(2021, 4, 1))
+      title(release_date: Date.new(2023, 4, 1))
+      older = title(release_date: Date.new(1995, 4, 1))
 
       expect(described_class.new(size: 2).call).to include(older)
     end
 
-    it "copes with an anime that has no start date nor format" do
-      bare = anime(start_date: nil, format: nil)
+    it "copes with a title that has no release date" do
+      bare = title(release_date: nil)
 
       expect(described_class.new.call).to eq([ bare ])
     end
 
     it "returns the whole catalog when it is smaller than the deck" do
-      animes = Array.new(3) { anime }
+      titles = Array.new(3) { title }
 
-      expect(described_class.new.call).to match_array(animes)
+      expect(described_class.new.call).to match_array(titles)
     end
 
     it "returns an empty deck for an empty catalog" do
@@ -81,7 +89,7 @@ RSpec.describe SwipeDeckQuery do
   end
 
   describe "randomness" do
-    before { Array.new(10) { |index| anime(popularity: index + 1) } }
+    before { Array.new(10) { |index| title(popularity: index + 1) } }
 
     it "draws the same deck from the same random source" do
       first_draw = described_class.new(random: Random.new(1)).call
@@ -98,24 +106,24 @@ RSpec.describe SwipeDeckQuery do
     end
   end
 
-  describe "excluding anime already swiped" do
-    let!(:animes) { create_list(:title, 3, cover_image_url: "https://img.test/cover.jpg") }
+  describe "excluding titles already swiped" do
+    let!(:titles) { Array.new(3) { title } }
 
-    it "keeps every anime when nothing is excluded" do
-      expect(described_class.new.call).to include(*animes)
+    it "keeps every title when nothing is excluded" do
+      expect(described_class.new.call).to include(*titles)
     end
 
-    it "leaves the excluded anime out of the deck" do
-      deck = described_class.new(excluding: [ animes.first.id ]).call
+    it "leaves the excluded title out of the deck" do
+      deck = described_class.new(excluding: [ titles.first.id ]).call
 
-      expect(deck).not_to include(animes.first)
-      expect(deck).to include(*animes.drop(1))
+      expect(deck).not_to include(titles.first)
+      expect(deck).to include(*titles.drop(1))
     end
 
     it "leaves nothing of the catalog when everything is excluded" do
-      deck = described_class.new(excluding: animes.map(&:id)).call
+      deck = described_class.new(excluding: titles.map(&:id)).call
 
-      expect(deck.map(&:id) & animes.map(&:id)).to be_empty
+      expect(deck.map(&:id) & titles.map(&:id)).to be_empty
     end
   end
 end

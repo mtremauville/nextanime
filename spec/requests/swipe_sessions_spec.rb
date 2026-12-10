@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Swipe sessions", type: :request do
   before do
-    create_list(:title, 25, cover_image_url: "https://img.test/cover.jpg")
+    create_list(:title, 25, :tmdb_movie, :with_poster)
     sign_in create(:user)
   end
 
