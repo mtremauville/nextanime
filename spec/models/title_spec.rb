@@ -83,28 +83,32 @@ RSpec.describe Title, type: :model do
     end
   end
 
-  describe ".to_sync" do
-    it "keeps the anime that are airing or not yet released" do
-      airing = create(:title, airing_status: :releasing)
-      upcoming = create(:title, airing_status: :not_yet_released)
+  describe ".stale" do
+    it "keeps the titles of TMDB that were never enriched or enriched before the date" do
+      never = create(:title, :tmdb_movie, enriched_at: nil)
+      old = create(:title, :tmdb_movie, enriched_at: 8.days.ago)
 
-      expect(described_class.to_sync).to contain_exactly(airing, upcoming)
+      expect(described_class.stale(7.days.ago)).to contain_exactly(never, old)
     end
 
-    it "ignores the anime that are over" do
-      create(:title, airing_status: :finished)
-      create(:title, airing_status: :cancelled)
-      create(:title, airing_status: nil)
+    it "ignores the titles enriched since the date" do
+      create(:title, :tmdb_movie, enriched_at: 1.hour.ago)
 
-      expect(described_class.to_sync).to be_empty
+      expect(described_class.stale(7.days.ago)).to be_empty
     end
 
-    it "starts with the least recently synchronized anime" do
-      recent = create(:title, airing_status: :releasing, synced_at: 1.hour.ago)
-      oldest = create(:title, airing_status: :releasing, synced_at: 3.days.ago)
-      never = create(:title, airing_status: :releasing, synced_at: nil)
+    it "ignores the titles that do not come from TMDB" do
+      create(:title, enriched_at: nil)
 
-      expect(described_class.to_sync).to eq([ never, oldest, recent ])
+      expect(described_class.stale(7.days.ago)).to be_empty
+    end
+
+    it "starts with the titles that were never enriched, then with the oldest" do
+      recent = create(:title, :tmdb_movie, enriched_at: 2.days.ago)
+      oldest = create(:title, :tmdb_movie, enriched_at: 30.days.ago)
+      never = create(:title, :tmdb_movie, enriched_at: nil)
+
+      expect(described_class.stale(1.day.ago)).to eq([ never, oldest, recent ])
     end
   end
 
