@@ -26,12 +26,15 @@ class Title < ApplicationRecord
 
   enum :kind, { movie: "movie", tv: "tv" }, prefix: true, validate: { allow_nil: true }
 
-  SYNCED_STATUSES = %i[releasing not_yet_released].freeze
   IMAGE_BASE_URL = "https://image.tmdb.org/t/p".freeze
   DEFAULT_POSTER_WIDTH = 342
   DEFAULT_BACKDROP_WIDTH = 1280
 
-  scope :to_sync, -> { where(airing_status: SYNCED_STATUSES).order(arel_table[:synced_at].asc.nulls_first) }
+  # The titles of TMDB to refresh: never enriched first, then the oldest.
+  scope :stale, ->(before) {
+    from_tmdb.where(enriched_at: nil).or(from_tmdb.where(enriched_at: ...before))
+             .order(arel_table[:enriched_at].asc.nulls_first)
+  }
   scope :most_popular, ->(count) { order(arel_table[:popularity].desc.nulls_last).limit(count) }
   scope :awaiting_enrichment, -> { where.not(tmdb_id: nil).where(enriched_at: nil) }
   scope :from_tmdb, -> { where.not(tmdb_id: nil) }

@@ -6,6 +6,13 @@ namespace :tmdb do
     $stdout.puts Tmdb::EnrichmentSync.new.call(Title.awaiting_enrichment.most_popular(limit)).to_s
   end
 
+  desc "Refresh the films and series that were not enriched for a week, oldest first (default: 200): tmdb:sync[limit]"
+  task :sync, [ :limit ] => :environment do |_task, args|
+    limit = Integer(args[:limit] || TitleSyncJob::BATCH_SIZE)
+
+    $stdout.puts TitleSyncJob.new.perform(limit).to_s
+  end
+
   desc "Import the most popular films or series from TMDB into the catalogue: tmdb:import[movie|tv,pages] (default: 5 pages of 20 titles)"
   task :import, [ :kind, :pages ] => :environment do |_task, args|
     pages = Integer(args[:pages] || Tmdb::CatalogueImporter::DEFAULT_PAGES)
