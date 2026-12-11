@@ -106,6 +106,23 @@ RSpec.describe SwipeDeckQuery do
     end
   end
 
+  describe "choosing the kind" do
+    let!(:movie) { title(kind: :movie) }
+    let!(:series) { title(kind: :tv) }
+
+    it "draws films and series when no kind is chosen" do
+      expect(described_class.new.call).to contain_exactly(movie, series)
+    end
+
+    it "draws only films when films are chosen" do
+      expect(described_class.new(kind: "movie").call).to contain_exactly(movie)
+    end
+
+    it "draws only series when series are chosen" do
+      expect(described_class.new(kind: "tv").call).to contain_exactly(series)
+    end
+  end
+
   describe "excluding titles already swiped" do
     let!(:titles) { Array.new(3) { title } }
 

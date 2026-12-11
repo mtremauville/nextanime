@@ -1,13 +1,15 @@
 # Builds the deck shown to a signed-in person: popular films and series that differ
 # from each other, so that a few swipes already say a lot about the taste. The popular
-# ones are drawn in a random order, so that each swipe session is a new deck.
+# ones are drawn in a random order, so that each swipe session is a new deck. A kind
+# ("movie" or "tv") narrows the deck to films or to series.
 class SwipeDeckQuery
   DEFAULT_SIZE = 20
   CANDIDATES_LIMIT = 200
 
-  def initialize(size: DEFAULT_SIZE, excluding: [], random: Random.new)
+  def initialize(size: DEFAULT_SIZE, excluding: [], kind: nil, random: Random.new)
     @size = size
     @excluding = excluding
+    @kind = kind
     @random = random
   end
 
@@ -25,15 +27,15 @@ class SwipeDeckQuery
 
   private
 
-  attr_reader :size, :excluding, :random
+  attr_reader :size, :excluding, :kind, :random
 
   def candidates
-    Title.from_tmdb
-         .where.not(poster_path: nil)
-         .where.not(id: excluding)
-         .includes(:genres)
-         .order(Title.arel_table[:popularity].desc.nulls_last)
-         .limit(CANDIDATES_LIMIT)
+    titles = Title.from_tmdb.where.not(poster_path: nil).where.not(id: excluding)
+    titles = titles.where(kind: kind) if kind
+
+    titles.includes(:genres)
+          .order(Title.arel_table[:popularity].desc.nulls_last)
+          .limit(CANDIDATES_LIMIT)
   end
 
   def novelty(title, covered)
