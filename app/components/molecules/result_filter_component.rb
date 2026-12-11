@@ -1,8 +1,8 @@
 module Molecules
-  # Links that narrow a list of results, with a line that sums the list up.
+  # Links that narrow a list of results, with an optional line that sums the list up.
   # A choice is a hash: { label:, href:, current: }.
   class ResultFilterComponent < ViewComponent::Base
-    def initialize(label:, choices:, summary:)
+    def initialize(label:, choices:, summary: nil)
       @label = label
       @choices = choices
       @summary = summary

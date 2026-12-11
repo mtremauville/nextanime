@@ -201,6 +201,38 @@ RSpec.describe "Swipes", type: :request do
     end
   end
 
+  describe "GET / the kind choice" do
+    before { create(:title, :tmdb_movie, :with_poster, kind: :movie) }
+
+    it "offers films and series, series only, or films only" do
+      get discover_path
+
+      choice = document.find("[role='group'][aria-label='Ce que tu veux swiper']")
+      expect(choice).to have_link("Films et séries", href: discover_path)
+      expect(choice).to have_link("Séries", href: discover_path(kind: "series"))
+      expect(choice).to have_link("Films", href: discover_path(kind: "movies"))
+    end
+
+    it "marks films and series by default" do
+      get discover_path
+
+      expect(document).to have_css("a[aria-current='true']", count: 1, exact_text: "Films et séries")
+    end
+
+    it "marks the chosen kind" do
+      get discover_path(kind: "movies")
+
+      expect(document).to have_css("a[aria-current='true']", count: 1, exact_text: "Films")
+    end
+
+    it "stays on screen when the chosen kind has nothing to swipe" do
+      get discover_path(kind: "series")
+
+      expect(document).to have_no_css("section[aria-label='Deck de cartes']")
+      expect(document).to have_link("Films", href: discover_path(kind: "movies"))
+    end
+  end
+
   describe "GET / once every anime has been swiped" do
     let!(:anime) { create(:title, :tmdb_movie, :with_poster) }
 

@@ -39,4 +39,15 @@ RSpec.describe Molecules::ResultFilterComponent, type: :component do
 
     expect(page).to have_css("p", text: "Trié par match · 8 résultats")
   end
+
+  context "without a summary" do
+    subject(:render_filter) { render_inline(described_class.new(label: "Filtrer par format", choices: choices)) }
+
+    it "renders the choices and no summary line" do
+      render_filter
+
+      expect(page).to have_css("a", count: 3)
+      expect(page).to have_no_css("p")
+    end
+  end
 end
