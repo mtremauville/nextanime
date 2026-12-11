@@ -1,5 +1,7 @@
 <article class="na-swipe-card">
-  <img class="na-swipe-card__image" src="<%= anime.cover_image_url %>" alt="" loading="lazy">
+  <% if poster_url %>
+    <img class="na-swipe-card__image" src="<%= poster_url %>" alt="" loading="lazy">
+  <% end %>
   <% if badge %>
     <span class="na-swipe-card__badge"><%= badge %></span>
   <% end %>

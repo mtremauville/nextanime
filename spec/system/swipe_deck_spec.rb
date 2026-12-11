@@ -31,7 +31,7 @@ RSpec.describe "Swiping the deck", type: :system, js: true do
   it "shows the next card and moves the progress when the visitor likes" do
     first_id = displayed_anime_id
 
-    click_button "J'aime cet anime"
+    click_button "J'aime ce titre"
 
     expect(page).to have_percent(33)
     expect(page).to have_css(visible_slot, count: 1)
@@ -41,7 +41,7 @@ RSpec.describe "Swiping the deck", type: :system, js: true do
   it "records the like for the anime that was on screen" do
     first_id = displayed_anime_id
 
-    click_button "J'aime cet anime"
+    click_button "J'aime ce titre"
     expect(page).to have_percent(33)
 
     expect(Swipe.last).to have_attributes(title_id: first_id, liked: true)
@@ -50,17 +50,17 @@ RSpec.describe "Swiping the deck", type: :system, js: true do
   it "records the pass for the anime that was on screen" do
     first_id = displayed_anime_id
 
-    click_button "Passer cet anime"
+    click_button "Passer ce titre"
     expect(page).to have_percent(33)
 
     expect(Swipe.last).to have_attributes(title_id: first_id, liked: false)
   end
 
   it "moves the progress up while the visitor swipes" do
-    click_button "Passer cet anime"
+    click_button "Passer ce titre"
     expect(page).to have_percent(33)
 
-    click_button "J'aime cet anime"
+    click_button "J'aime ce titre"
     expect(page).to have_percent(67)
     expect(Swipe.count).to eq(2)
   end
@@ -138,24 +138,24 @@ RSpec.describe "Swiping the deck", type: :system, js: true do
   end
 
   it "ends the session with the way to the recommendations and a new session" do
-    3.times { click_button "J'aime cet anime" }
+    3.times { click_button "J'aime ce titre" }
 
     within("#swipe-deck") do
       expect(page).to have_text(/session terminée/i)
       expect(page).to have_link("Voir mes recommandations", href: recommendations_path)
       expect(page).to have_link("Nouvelle session", href: discover_path)
     end
-    expect(page).to have_no_button("J'aime cet anime")
+    expect(page).to have_no_button("J'aime ce titre")
     expect(Swipe.count).to eq(3)
   end
 
   it "starts a new session from the end of the previous one" do
     create_list(:title, 2, :tmdb_movie, :with_poster)
-    click_button "J'aime cet anime"
+    click_button "J'aime ce titre"
     expect(page).to have_percent(33)
-    click_button "J'aime cet anime"
+    click_button "J'aime ce titre"
     expect(page).to have_percent(67)
-    click_button "J'aime cet anime"
+    click_button "J'aime ce titre"
 
     click_link "Nouvelle session"
 
@@ -168,7 +168,7 @@ RSpec.describe "Swiping the deck", type: :system, js: true do
     it "resumes the session without the cards already swiped" do
       first_id = displayed_anime_id
 
-      click_button "J'aime cet anime"
+      click_button "J'aime ce titre"
       expect(page).to have_percent(33)
 
       visit discover_path
@@ -178,21 +178,21 @@ RSpec.describe "Swiping the deck", type: :system, js: true do
     end
 
     it "keeps counting from where the session was" do
-      click_button "J'aime cet anime"
+      click_button "J'aime ce titre"
       expect(page).to have_percent(33)
 
       visit discover_path
-      click_button "J'aime cet anime"
+      click_button "J'aime ce titre"
 
       expect(page).to have_percent(67)
     end
 
     it "still ends the session on the last card" do
-      click_button "J'aime cet anime"
+      click_button "J'aime ce titre"
       expect(page).to have_percent(33)
 
       visit discover_path
-      2.times { click_button "J'aime cet anime" }
+      2.times { click_button "J'aime ce titre" }
 
       within("#swipe-deck") { expect(page).to have_text(/session terminée/i) }
       expect(Swipe.count).to eq(3)

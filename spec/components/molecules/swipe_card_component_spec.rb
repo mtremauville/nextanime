@@ -7,8 +7,8 @@ RSpec.describe Molecules::SwipeCardComponent, type: :component do
     create(
       :title,
       :tmdb_movie,
+      :with_poster,
       title: "Jujutsu Kaisen",
-      cover_image_url: "https://img.test/jjk.jpg",
       kind: "tv",
       release_date: Date.new(2020, 10, 3),
       episodes: 24
@@ -21,10 +21,19 @@ RSpec.describe Molecules::SwipeCardComponent, type: :component do
     expect(page).to have_css("h2", text: "Jujutsu Kaisen")
   end
 
-  it "renders the cover as a decorative image" do
+  it "renders the poster as a decorative image" do
     render_card
 
-    expect(page).to have_css("img[src='https://img.test/jjk.jpg'][alt='']")
+    expect(page).to have_css("img[src='#{anime.poster_url(width: 500)}'][alt='']")
+  end
+
+  context "without a poster" do
+    it "renders no image" do
+      anime.update!(poster_path: nil)
+      render_card
+
+      expect(page).to have_no_css("img")
+    end
   end
 
   it "tells the format and the year" do

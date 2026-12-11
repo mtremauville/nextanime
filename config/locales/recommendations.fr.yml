@@ -10,7 +10,7 @@ fr:
         series: Séries
         movies: Films
       invite:
-        title: Swipe quelques animes pour recevoir tes recommandations
+        title: Swipe quelques titres pour recevoir tes recommandations
         text: Plus tu swipes, plus elles te ressemblent.
         link: Commencer à swiper
       exhausted:

@@ -51,7 +51,7 @@ RSpec.describe "Browsing the recommendations", type: :system, js: true do
     it "invites to swipe and leads to the deck" do
       visit recommendations_path
 
-      expect(page).to have_text("Swipe quelques animes")
+      expect(page).to have_text("Swipe quelques titres")
 
       click_link "Commencer à swiper"
 

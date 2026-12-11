@@ -4,7 +4,7 @@ RSpec.describe "Refreshing the taste panel while swiping", type: :system, js: tr
   include Warden::Test::Helpers
 
   let(:panel) { "#taste-profile-panel" }
-  let(:invitation) { "Swipe quelques animes pour dessiner ton profil." }
+  let(:invitation) { "Swipe quelques titres pour dessiner ton profil." }
 
   before do
     thriller = create(:genre, name: "Thriller")
@@ -22,14 +22,14 @@ RSpec.describe "Refreshing the taste panel while swiping", type: :system, js: tr
   end
 
   it "draws the genre of the anime that was liked, without reloading the page" do
-    click_button "J'aime cet anime"
+    click_button "J'aime ce titre"
 
     expect(page).to have_css("#{panel} [data-role='taste']", text: "Thriller")
     expect(page).to have_no_text(invitation)
   end
 
   it "keeps the invitation when the anime is passed" do
-    click_button "Passer cet anime"
+    click_button "Passer ce titre"
     expect(page).to have_text(/(?<!\d)33 %/)
 
     expect(page).to have_css(panel, text: invitation)

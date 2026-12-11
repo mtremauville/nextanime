@@ -17,7 +17,7 @@ RSpec.describe "Swiping very fast as a member", type: :system, js: true do
   end
 
   it "keeps every swipe on one taste profile when the likes follow each other without a pause" do
-    like = find_button("J'aime cet anime")
+    like = find_button("J'aime ce titre")
 
     page.execute_script("for (let i = 0; i < 2; i++) arguments[0].click()", like)
     wait_for_swipes(2)

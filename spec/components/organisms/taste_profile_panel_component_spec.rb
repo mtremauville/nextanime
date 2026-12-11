@@ -14,7 +14,7 @@ RSpec.describe Organisms::TasteProfilePanelComponent, type: :component do
     end
 
     it "invites the visitor to swipe while the profile is empty" do
-      expect(page).to have_text("Swipe quelques animes pour dessiner ton profil.")
+      expect(page).to have_text("Swipe quelques titres pour dessiner ton profil.")
     end
 
     it "shows no link" do
@@ -70,7 +70,7 @@ RSpec.describe Organisms::TasteProfilePanelComponent, type: :component do
     end
 
     it "no longer shows the empty message" do
-      expect(page).to have_no_text("Swipe quelques animes pour dessiner ton profil.")
+      expect(page).to have_no_text("Swipe quelques titres pour dessiner ton profil.")
     end
 
     it "can be replaced thanks to its id" do
