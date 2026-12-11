@@ -2,6 +2,11 @@
 
 <h1 class="visually-hidden">Découvrir</h1>
 
+<% kind_choices = { nil => t("swipes.kind.all"), "series" => t("swipes.kind.series"), "movies" => t("swipes.kind.movies") }.map do |kind, label|
+     { label: label, href: discover_path(kind: kind), current: kind == @kind }
+   end %>
+<%= render Molecules::ResultFilterComponent.new(label: t("swipes.kind.label"), choices: kind_choices) %>
+
 <% if @animes.any? %>
   <div class="na-swipe-page">
     <div class="na-swipe-page__side na-swipe-page__side--start">

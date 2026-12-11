@@ -57,6 +57,47 @@ RSpec.describe SwipeSession do
     end
   end
 
+  context "choosing a kind" do
+    let!(:movie) { create(:title, :tmdb_movie, :with_poster, kind: :movie) }
+    let!(:series) { create(:title, :tmdb_movie, :with_poster, kind: :tv) }
+
+    it "draws only the cards of the chosen kind" do
+      expect(session_for({}, kind: "tv").animes).to eq([ series ])
+    end
+
+    it "remembers the kind with the cards" do
+      store = {}
+      session_for(store, kind: "tv").animes
+
+      expect(store[:swipe_deck_kind]).to eq("tv")
+    end
+
+    it "resumes the session while the kind stays the same" do
+      store = {}
+      session_for(store, kind: "tv").animes
+
+      expect(session_for(store, kind: "tv").animes).to eq([ series ])
+    end
+
+    it "draws a new session when the kind changes" do
+      store = {}
+      session_for(store, kind: "tv").animes
+
+      session = session_for(store, kind: "movie")
+
+      expect(session.animes).to eq([ movie ])
+      expect(store[:swipe_deck_ids]).to eq([ movie.id ])
+      expect(store[:swipe_deck_kind]).to eq("movie")
+    end
+
+    it "draws a new session when going back to both kinds" do
+      store = {}
+      session_for(store, kind: "tv").animes
+
+      expect(session_for(store).animes).to match_array([ movie, series ])
+    end
+  end
+
   context "with a session in progress" do
     let!(:first_card) { card }
     let!(:second_card) { card }

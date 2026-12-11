@@ -158,6 +158,81 @@ RSpec.describe "Swipes", type: :request do
     end
   end
 
+  describe "GET / choosing the kind" do
+    let!(:movie) { create(:title, :tmdb_movie, :with_poster, kind: :movie) }
+    let!(:series) { create(:title, :tmdb_movie, :with_poster, kind: :tv) }
+
+    it "draws only films when films are chosen" do
+      get discover_path(kind: "movies")
+
+      expect(response.body).to include(%(data-title-id="#{movie.id}"))
+      expect(response.body).not_to include(%(data-title-id="#{series.id}"))
+    end
+
+    it "draws only series when series are chosen" do
+      get discover_path(kind: "series")
+
+      expect(response.body).to include(%(data-title-id="#{series.id}"))
+      expect(response.body).not_to include(%(data-title-id="#{movie.id}"))
+    end
+
+    it "draws films and series for a kind it does not know" do
+      get discover_path(kind: "documentaries")
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(%(data-title-id="#{movie.id}"), %(data-title-id="#{series.id}"))
+    end
+
+    it "draws a new deck when the choice changes" do
+      get discover_path(kind: "series")
+      get discover_path(kind: "movies")
+
+      expect(response.body).to include(%(data-title-id="#{movie.id}"))
+      expect(response.body).not_to include(%(data-title-id="#{series.id}"))
+    end
+
+    it "keeps the choice when a new session is offered at the end of the deck" do
+      get discover_path(kind: "movies")
+
+      post swipes_path, params: { title_id: movie.id, liked: true, position: 2, total: 1 },
+                        headers: { "Accept" => "text/vnd.turbo-stream.html" }
+
+      expect(response.body).to include(%(href="#{discover_path(kind: "movies")}"))
+    end
+  end
+
+  describe "GET / the kind choice" do
+    before { create(:title, :tmdb_movie, :with_poster, kind: :movie) }
+
+    it "offers films and series, series only, or films only" do
+      get discover_path
+
+      choice = document.find("[role='group'][aria-label='Ce que tu veux swiper']")
+      expect(choice).to have_link("Films et séries", href: discover_path)
+      expect(choice).to have_link("Séries", href: discover_path(kind: "series"))
+      expect(choice).to have_link("Films", href: discover_path(kind: "movies"))
+    end
+
+    it "marks films and series by default" do
+      get discover_path
+
+      expect(document).to have_css("a[aria-current='true']", count: 1, exact_text: "Films et séries")
+    end
+
+    it "marks the chosen kind" do
+      get discover_path(kind: "movies")
+
+      expect(document).to have_css("a[aria-current='true']", count: 1, exact_text: "Films")
+    end
+
+    it "stays on screen when the chosen kind has nothing to swipe" do
+      get discover_path(kind: "series")
+
+      expect(document).to have_no_css("section[aria-label='Deck de cartes']")
+      expect(document).to have_link("Films", href: discover_path(kind: "movies"))
+    end
+  end
+
   describe "GET / once every anime has been swiped" do
     let!(:anime) { create(:title, :tmdb_movie, :with_poster) }
 

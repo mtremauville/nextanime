@@ -3,6 +3,11 @@ fr:
     deck:
       label: Deck de cartes
       empty: Le catalogue est vide pour le moment. Reviens bientôt !
+    kind:
+      label: Ce que tu veux swiper
+      all: Films et séries
+      series: Séries
+      movies: Films
     progress:
       session: Ta session
       percent: "%{percent} %"

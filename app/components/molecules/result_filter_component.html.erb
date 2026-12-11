@@ -4,5 +4,7 @@
       <%= link_to choice[:label], choice[:href], class: choice_class(choice), aria: { current: choice[:current] || nil } %>
     <% end %>
   </div>
-  <p class="na-result-filter__summary"><%= summary %></p>
+  <% if summary %>
+    <p class="na-result-filter__summary"><%= summary %></p>
+  <% end %>
 </div>
