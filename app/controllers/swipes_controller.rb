@@ -1,7 +1,7 @@
 class SwipesController < ApplicationController
   include CurrentTasteProfile
 
-  before_action :authenticate_user!
+  before_action :require_account
 
   PROGRESS_TARGET = "deck-progress".freeze
   DECK_TARGET = "swipe-deck".freeze
@@ -33,6 +33,14 @@ class SwipesController < ApplicationController
   end
 
   private
+
+  def require_account
+    return if user_signed_in?
+    return head(:unauthorized) unless action_name == "index"
+
+    store_location_for(:user, request.fullpath)
+    redirect_to new_user_registration_path, alert: t("swipes.account_required")
+  end
 
   def swipe_params
     params.permit(:title_id, :liked, :position, :total)

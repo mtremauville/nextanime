@@ -3,17 +3,17 @@ require "rails_helper"
 # The guest mode is gone: swiping, like everything that keeps a taste profile, needs an account.
 RSpec.describe "Removal of the guest access", type: :request do
   describe "what a visitor can no longer do" do
-    it "is sent to the sign in page when opening the deck" do
+    it "is sent to the sign up page when opening the deck" do
       get discover_path
 
-      expect(response).to redirect_to(new_user_session_path)
+      expect(response).to redirect_to(new_user_registration_path)
     end
 
-    it "is sent to the sign in page when swiping, and nothing is recorded" do
+    it "is refused when swiping, and nothing is recorded" do
       title = create(:title)
 
       expect { post swipes_path, params: { title_id: title.id, liked: true } }.not_to change(Swipe, :count)
-      expect(response).to redirect_to(new_user_session_path)
+      expect(response).to have_http_status(:unauthorized)
     end
   end
 
