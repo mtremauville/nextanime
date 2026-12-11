@@ -7,11 +7,15 @@ class SwipesController < ApplicationController
   DECK_TARGET = "swipe-deck".freeze
   TASTE_TARGET = "taste-profile-panel".freeze
 
+  # The kinds the address can ask for, as the catalog names them.
+  KINDS = { "movies" => "movie", "series" => "tv" }.freeze
+
   rescue_from ActiveRecord::RecordInvalid, ArgumentError, with: :unprocessable
 
   def index
+    @kind = params[:kind] if KINDS.key?(params[:kind])
     swiped_ids = swiped_anime_ids
-    swipe_session = SwipeSession.new(session, swiped_anime_ids: swiped_ids)
+    swipe_session = SwipeSession.new(session, swiped_anime_ids: swiped_ids, kind: KINDS[@kind])
     @animes = swipe_session.animes
     @completed = swipe_session.completed
     @dominant_tastes = existing_taste_profile&.dominant_tastes || []
@@ -50,7 +54,7 @@ class SwipesController < ApplicationController
   # and the cards already swiped are the ones before the position.
   def deck_stream
     if position_param == total_param + 1
-      turbo_stream.replace(DECK_TARGET, Molecules::DeckFinishedComponent.new(new_session_href: discover_path))
+      turbo_stream.replace(DECK_TARGET, Molecules::DeckFinishedComponent.new(new_session_href: discover_path(kind: chosen_kind)))
     else
       turbo_stream.replace(PROGRESS_TARGET, Molecules::DeckProgressComponent.new(completed: position_param - 1, total: total_param))
     end
@@ -60,6 +64,11 @@ class SwipesController < ApplicationController
   def taste_panel_stream
     panel = Organisms::TasteProfilePanelComponent.new(href: profile_path, tastes: current_taste_profile.dominant_tastes)
     turbo_stream.replace(TASTE_TARGET, panel)
+  end
+
+  # The choice of the session in progress, as the address names it.
+  def chosen_kind
+    KINDS.key(session[SwipeSession::KIND_KEY])
   end
 
   def unprocessable

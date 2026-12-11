@@ -158,6 +158,49 @@ RSpec.describe "Swipes", type: :request do
     end
   end
 
+  describe "GET / choosing the kind" do
+    let!(:movie) { create(:title, :tmdb_movie, :with_poster, kind: :movie) }
+    let!(:series) { create(:title, :tmdb_movie, :with_poster, kind: :tv) }
+
+    it "draws only films when films are chosen" do
+      get discover_path(kind: "movies")
+
+      expect(response.body).to include(%(data-title-id="#{movie.id}"))
+      expect(response.body).not_to include(%(data-title-id="#{series.id}"))
+    end
+
+    it "draws only series when series are chosen" do
+      get discover_path(kind: "series")
+
+      expect(response.body).to include(%(data-title-id="#{series.id}"))
+      expect(response.body).not_to include(%(data-title-id="#{movie.id}"))
+    end
+
+    it "draws films and series for a kind it does not know" do
+      get discover_path(kind: "documentaries")
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(%(data-title-id="#{movie.id}"), %(data-title-id="#{series.id}"))
+    end
+
+    it "draws a new deck when the choice changes" do
+      get discover_path(kind: "series")
+      get discover_path(kind: "movies")
+
+      expect(response.body).to include(%(data-title-id="#{movie.id}"))
+      expect(response.body).not_to include(%(data-title-id="#{series.id}"))
+    end
+
+    it "keeps the choice when a new session is offered at the end of the deck" do
+      get discover_path(kind: "movies")
+
+      post swipes_path, params: { title_id: movie.id, liked: true, position: 2, total: 1 },
+                        headers: { "Accept" => "text/vnd.turbo-stream.html" }
+
+      expect(response.body).to include(%(href="#{discover_path(kind: "movies")}"))
+    end
+  end
+
   describe "GET / once every anime has been swiped" do
     let!(:anime) { create(:title, :tmdb_movie, :with_poster) }
 
