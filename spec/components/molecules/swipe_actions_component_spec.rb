@@ -4,11 +4,11 @@ RSpec.describe Molecules::SwipeActionsComponent, type: :component do
   before { render_inline(described_class.new) }
 
   it "offers to pass the anime with a plain button" do
-    expect(page).to have_css("button[type=button][aria-label='Passer cet anime']")
+    expect(page).to have_css("button[type=button][aria-label='Passer ce titre']")
   end
 
   it "offers to like the anime with a plain button" do
-    expect(page).to have_css("button[type=button][aria-label='J\\'aime cet anime']")
+    expect(page).to have_css("button[type=button][aria-label='J\\'aime ce titre']")
   end
 
   it "shows a visible label under each button" do
@@ -25,10 +25,10 @@ RSpec.describe Molecules::SwipeActionsComponent, type: :component do
   end
 
   it "passes through the deck controller" do
-    expect(page).to have_css("button[data-action='swipe-deck#pass'][aria-label='Passer cet anime']")
+    expect(page).to have_css("button[data-action='swipe-deck#pass'][aria-label='Passer ce titre']")
   end
 
   it "likes through the deck controller" do
-    expect(page).to have_css("button[data-action='swipe-deck#like'][aria-label='J\\'aime cet anime']")
+    expect(page).to have_css("button[data-action='swipe-deck#like'][aria-label='J\\'aime ce titre']")
   end
 end

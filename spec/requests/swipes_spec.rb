@@ -244,7 +244,7 @@ RSpec.describe "Swipes", type: :request do
     it "keeps the empty message while the person has not swiped" do
       get discover_path
 
-      expect(document).to have_text("Swipe quelques animes pour dessiner ton profil.")
+      expect(document).to have_text("Swipe quelques titres pour dessiner ton profil.")
       expect(document).to have_no_css("[data-role='taste']")
     end
 

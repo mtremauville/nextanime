@@ -45,7 +45,7 @@ RSpec.describe "The journey of a new visitor", type: :system, js: true do
   def swipe_once
     swiped_id = find(visible_slot)["data-title-id"].to_i
     wait_for_stimulus
-    click_button "J'aime cet anime"
+    click_button "J'aime ce titre"
     expect(page).to have_percent(33)
     swiped_id
   end
