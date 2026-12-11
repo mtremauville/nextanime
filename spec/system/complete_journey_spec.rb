@@ -23,7 +23,7 @@ RSpec.describe "The journey of a new visitor", type: :system, js: true do
   def open_the_deck_from_the_landing_page
     visit root_path
     within(".na-hero") { click_link "Commencer à swiper" }
-    expect(page).to have_current_path(new_user_session_path)
+    expect(page).to have_current_path(new_user_registration_path)
   end
 
   # Stimulus loads each controller with its own request, after the page is shown: a click on a

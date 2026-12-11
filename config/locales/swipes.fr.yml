@@ -1,5 +1,6 @@
 fr:
   swipes:
+    account_required: "Crée un compte ou connecte-toi pour swiper : c'est ce qui permet de garder ton profil de goûts."
     deck:
       label: Deck de cartes
       empty: Le catalogue est vide pour le moment. Reviens bientôt !
