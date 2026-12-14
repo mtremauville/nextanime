@@ -15,9 +15,9 @@ fr:
       intro:
         one: Calculé à partir de ton swipe. Plus tu swipes, plus il s'affine.
         other: Calculé à partir de tes %{count} swipes. Plus tu swipes, plus il s'affine.
-      empty: Swipe quelques anime pour que ton profil de goûts se dessine.
+      empty: Swipe quelques titres pour que ton profil de goûts se dessine.
       genres: Genres
-      tags: Tags les plus marqués
+      tags: Mots-clés les plus marqués
       keep_swiping: Continuer à swiper
       reset:
         trigger: Réinitialiser mon profil

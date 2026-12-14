@@ -109,7 +109,7 @@ RSpec.describe Organisms::TasteProfileCardComponent, type: :component do
     it "invites to swipe instead of listing anything" do
       render_card
 
-      expect(page).to have_text("Swipe quelques anime pour que ton profil de goûts se dessine.")
+      expect(page).to have_text("Swipe quelques titres pour que ton profil de goûts se dessine.")
       expect(page).to have_no_text("Calculé à partir")
       expect(page).to have_no_css("[data-list]")
     end
