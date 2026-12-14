@@ -62,7 +62,7 @@ class SwipesController < ApplicationController
   # and the cards already swiped are the ones before the position.
   def deck_stream
     if position_param == total_param + 1
-      turbo_stream.replace(DECK_TARGET, Molecules::DeckFinishedComponent.new(new_session_href: discover_path(kind: chosen_kind)))
+      turbo_stream.replace(DECK_TARGET, Molecules::DeckFinishedComponent.new(new_session_href: discover_path(kind: chosen_kind), focus_on_render: true))
     else
       turbo_stream.replace(PROGRESS_TARGET, Molecules::DeckProgressComponent.new(completed: position_param - 1, total: total_param))
     end

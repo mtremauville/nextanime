@@ -5,6 +5,7 @@
                         swipe_deck_url_value: helpers.swipes_path,
                         swipe_deck_total_value: total,
                         swipe_deck_offset_value: completed } do %>
+  <p class="visually-hidden" aria-live="polite" aria-atomic="true" data-swipe-deck-target="announcement"></p>
   <%= render Molecules::DeckProgressComponent.new(completed: completed, total: total) %>
   <%= tag.div class: "na-swipe-deck__stack",
               data: { swipe_deck_target: "stack",
@@ -13,7 +14,8 @@
     <% animes.each_with_index do |anime, index| %>
       <%= tag.div class: "na-swipe-deck__slot",
                   hidden: index.positive?,
-                  data: { swipe_deck_target: "slot", title_id: anime.id } do %>
+                  data: { swipe_deck_target: "slot", title_id: anime.id,
+                          announcement: announcement(anime, index) } do %>
         <%= render Molecules::SwipeCardComponent.new(anime: anime) %>
       <% end %>
     <% end %>

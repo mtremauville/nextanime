@@ -309,3 +309,9 @@ $na-cover-dark: #0B0A14;
 .na-side-panel__taste-weight { color: var(--bs-secondary-color); font-size: .8125rem; }
 
 .na-side-panel__taste-bar { grid-column: 1 / -1; }
+
+// Less motion on request: the buttons do not grow and a short drag does not glide back.
+@media (prefers-reduced-motion: reduce) {
+  .na-swipe-actions__button,
+  .na-swipe-deck__slot { transition: none; }
+}

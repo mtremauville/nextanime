@@ -3,6 +3,7 @@ fr:
     account_required: "Crée un compte ou connecte-toi pour swiper : c'est ce qui permet de garder ton profil de goûts."
     deck:
       label: Deck de cartes
+      announcement: "Titre %{position} sur %{total} : %{title}"
       empty: Le catalogue est vide pour le moment. Reviens bientôt !
     kind:
       label: Ce que tu veux swiper
@@ -19,6 +20,7 @@ fr:
       like: J'aime
       like_label: J'aime ce titre
       hint: "← Passer · J'aime →"
+      hint_spoken: "Flèche gauche pour passer, flèche droite pour aimer"
     taste_profile:
       eyebrow: Ton profil se dessine
       title: Genres et ambiances

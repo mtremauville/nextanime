@@ -14,5 +14,11 @@ module Organisms
     def total
       completed + animes.size
     end
+
+    # What a screen reader says when the card comes on screen: its place in the whole session.
+    def announcement(anime, index)
+      place = I18n.t("swipes.deck.announcement", position: completed + index + 1, total: total, title: anime.display_title)
+      [ place, TitleSummary.new(anime).badge ].compact.join(", ")
+    end
   end
 end
