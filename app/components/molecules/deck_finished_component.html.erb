@@ -1,5 +1,5 @@
 <section id="swipe-deck" class="na-swipe-deck na-swipe-deck--finished" role="status">
-  <h2 class="na-swipe-deck__finished-title"><%= title %></h2>
+  <%= tag.h2 title, class: "na-swipe-deck__finished-title", **title_attributes %>
   <p class="na-swipe-deck__finished-text"><%= text %></p>
   <div class="na-swipe-deck__finished-actions">
     <%= link_to link_label, link_href, class: "btn btn-na-primary" %>
