@@ -11,7 +11,7 @@ const DRAGGING_CLASS = "na-swipe-deck__slot--dragging"
 // Each decision hides the current card, shows the next one and records the
 // swipe; the server answers with a Turbo Stream that redraws the progress.
 export default class extends Controller {
-  static targets = [ "slot", "stack" ]
+  static targets = [ "slot", "stack", "announcement" ]
   static values = {
     url: String,
     total: Number,
@@ -90,7 +90,15 @@ export default class extends Controller {
 
   showCurrentSlot() {
     const slot = this.currentSlot
-    if (slot) slot.hidden = false
+    if (!slot) return
+
+    slot.hidden = false
+    this.announce(slot)
+  }
+
+  // The live region is read by screen readers when its text changes.
+  announce(slot) {
+    this.announcementTarget.textContent = slot.dataset.announcement
   }
 
   async record(titleId, liked) {
