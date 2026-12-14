@@ -20,6 +20,7 @@ fr:
       like: J'aime
       like_label: J'aime ce titre
       hint: "← Passer · J'aime →"
+      hint_spoken: "Flèche gauche pour passer, flèche droite pour aimer"
     taste_profile:
       eyebrow: Ton profil se dessine
       title: Genres et ambiances

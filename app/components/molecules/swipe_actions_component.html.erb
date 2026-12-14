@@ -16,4 +16,7 @@
     <span class="na-swipe-actions__label"><%= I18n.t("swipes.actions.like") %></span>
   </div>
 </div>
-<p class="na-swipe-actions__hint"><%= I18n.t("swipes.actions.hint") %></p>
+<p class="na-swipe-actions__hint">
+  <span aria-hidden="true"><%= I18n.t("swipes.actions.hint") %></span>
+  <span class="visually-hidden"><%= I18n.t("swipes.actions.hint_spoken") %></span>
+</p>
