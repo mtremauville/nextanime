@@ -6,7 +6,7 @@ RSpec.describe RecommendationBuilder do
   let(:romance) { create(:genre, name: "Romance") }
 
   def anime_of(*genres)
-    create(:title, genres: genres)
+    create(:title, :tmdb_movie, genres: genres)
   end
 
   def recommended_anime_ids

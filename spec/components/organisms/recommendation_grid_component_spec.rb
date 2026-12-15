@@ -5,7 +5,7 @@ RSpec.describe Organisms::RecommendationGridComponent, type: :component do
 
   let(:perfect_blue) do
     create(:title, :tmdb_movie, title: "Perfect Blue", release_date: Date.new(1997, 8, 5),
-                   cover_image_url: "/perfect-blue.jpg", genres: [ create(:genre, name: "Thriller") ])
+                   poster_path: "/perfect-blue.jpg", genres: [ create(:genre, name: "Thriller") ])
   end
   let(:monster) { create(:title, :tmdb_movie, title: "Monster", kind: "tv") }
   let(:recommendations) do
@@ -43,10 +43,10 @@ RSpec.describe Organisms::RecommendationGridComponent, type: :component do
     expect(page).to have_css("span.na-tag", text: "Thriller")
   end
 
-  it "shows the cover" do
+  it "shows the poster" do
     render_grid
 
-    expect(page).to have_css("img.na-poster-card__image[src='/perfect-blue.jpg']")
+    expect(page).to have_css("img.na-poster-card__image[src='#{perfect_blue.poster_url(width: described_class::POSTER_WIDTH)}']")
   end
 
   it "links each card to the page of its anime" do

@@ -4,7 +4,7 @@ RSpec.describe "Browsing the recommendations", type: :system, js: true do
   include Warden::Test::Helpers
 
   let(:thriller) { create(:genre, name: "Thriller") }
-  let!(:liked) { create(:title, title_romaji: "Liked One", title_english: nil, genres: [ thriller ], format: :tv) }
+  let!(:liked) { create(:title, :tmdb_movie, title: "Liked One", genres: [ thriller ], kind: :tv) }
 
   after { Warden.test_reset! }
 
@@ -12,8 +12,8 @@ RSpec.describe "Browsing the recommendations", type: :system, js: true do
     let(:user) { create(:user) }
 
     before do
-      create(:title, title_romaji: "Close Series", title_english: nil, genres: [ thriller ], format: :tv)
-      create(:title, title_romaji: "Close Movie", title_english: nil, genres: [ thriller ], format: :movie)
+      create(:title, :tmdb_movie, title: "Close Series", genres: [ thriller ], kind: :tv)
+      create(:title, :tmdb_movie, title: "Close Movie", genres: [ thriller ])
       user.create_taste_profile!.record_swipe(liked, liked: true)
       Warden.test_mode!
       login_as(user, scope: :user)
