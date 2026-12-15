@@ -219,11 +219,11 @@ $na-watchlist-fill: color-mix(in srgb, var(--na-magenta) 12%, transparent);
   }
 }
 
-// The card of one airing: a row on small screens, a vertical card with a cover on large ones.
+// The card of one release: a row on small screens, a vertical card with a cover on large ones.
 .na-airing {
   display: grid;
-  grid-template-columns: $na-airing-poster-width 1fr auto;
-  grid-template-areas: "poster main time";
+  grid-template-columns: $na-airing-poster-width 1fr;
+  grid-template-areas: "poster main";
   column-gap: map-get($na-spacers, 3);
   align-items: center;
   padding: map-get($na-spacers, 3);
@@ -236,8 +236,7 @@ $na-watchlist-fill: color-mix(in srgb, var(--na-magenta) 12%, transparent);
     grid-template-columns: 1fr;
     grid-template-areas:
       "poster"
-      "main"
-      "time";
+      "main";
     row-gap: map-get($na-spacers, 1);
     padding: 0;
   }
@@ -267,7 +266,7 @@ $na-watchlist-fill: color-mix(in srgb, var(--na-magenta) 12%, transparent);
     min-width: 0;
 
     @include media-breakpoint-up(md) {
-      padding-inline: map-get($na-spacers, 3);
+      padding: 0 map-get($na-spacers, 3) map-get($na-spacers, 3);
     }
   }
 
@@ -302,21 +301,16 @@ $na-watchlist-fill: color-mix(in srgb, var(--na-magenta) 12%, transparent);
     }
   }
 
-  &__episode {
+  &__type {
     margin: map-get($na-spacers, 1) 0 0;
-    color: var(--na-muted);
+    color: var(--na-cyan);
+    font-family: $na-font-accent;
     font-size: map-get($na-font-sizes, 12);
   }
 
-  &__time {
-    grid-area: time;
-    color: var(--na-cyan);
-    font-family: $na-font-accent;
-    font-size: map-get($na-font-sizes, 16);
-
-    @include media-breakpoint-up(md) {
-      padding: 0 map-get($na-spacers, 3) map-get($na-spacers, 3);
-      font-size: map-get($na-font-sizes, 14);
-    }
+  &__meta {
+    margin: 0;
+    color: var(--na-muted);
+    font-size: map-get($na-font-sizes, 12);
   }
 }

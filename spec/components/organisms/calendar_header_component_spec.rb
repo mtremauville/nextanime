@@ -2,27 +2,21 @@ require "rails_helper"
 
 RSpec.describe Organisms::CalendarHeaderComponent, type: :component do
   def render_header(from)
-    render_inline(described_class.new(calendar: AiringCalendar.new(from: from)))
+    render_inline(described_class.new(calendar: ReleaseCalendar.new(country_code: "FR", from: from)))
   end
 
   it "shows the eyebrow of the page" do
     render_header(Date.new(2026, 10, 23))
 
-    expect(page).to have_css("header p", text: "Simulcast")
+    expect(page).to have_css("header p", text: "Calendrier")
   end
 
-  it "titles the page with the season and the year" do
+  it "titles the page without any season" do
     render_header(Date.new(2026, 10, 23))
 
-    expect(page).to have_css("h1", text: "Automne 2026")
-  end
-
-  it "names the other seasons too" do
-    render_header(Date.new(2027, 1, 5))
-    expect(page).to have_css("h1", text: "Hiver 2027")
-
-    render_header(Date.new(2026, 7, 10))
-    expect(page).to have_css("h1", text: "Été 2026")
+    expect(page).to have_css("h1", text: "Les sorties")
+    expect(page).to have_no_text("Automne")
+    expect(page).to have_no_text("Simulcast")
   end
 
   it "gives the range of the seven days when they stay in one month" do

@@ -1,0 +1,15 @@
+<%= tag.li(class: css_class) do %>
+  <% if poster_url %>
+    <img class="na-airing__poster" src="<%= poster_url %>" alt="" loading="lazy">
+  <% else %>
+    <div class="na-airing__poster na-poster--violet"></div>
+  <% end %>
+  <div class="na-airing__main">
+    <% if in_watchlist %>
+      <p class="na-airing__watchlist"><%= watchlist_label %></p>
+    <% end %>
+    <%= link_to heading, title_path(release.title), class: "na-airing__title" %>
+    <p class="na-airing__type"><%= release_label %></p>
+    <p class="na-airing__meta"><%= badge %></p>
+  </div>
+<% end %>

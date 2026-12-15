@@ -1,19 +1,19 @@
 fr:
   calendar:
-    season:
-      winter: "Hiver"
-      spring: "Printemps"
-      summer: "Été"
-      fall: "Automne"
     header:
-      eyebrow: "Simulcast"
-      title: "%{season} %{year}"
+      eyebrow: "Calendrier"
+      title: "Les sorties"
       range:
         one_month: "Du %{from} au %{to} %{month}"
         two_months: "Du %{from} au %{to}"
     item:
-      episode: "Épisode %{number}"
       in_watchlist: "Dans ma watchlist"
+    release:
+      theatrical: "En salles"
+      theatrical_limited: "En salles (sortie limitée)"
+      digital: "En streaming"
+      series_premiere: "Nouvelle série"
+      next_episode: "Prochain épisode"
     day:
       today: "Aujourd'hui · %{day}"
       today_mark: "Aujourd'hui ·"
@@ -27,5 +27,5 @@ fr:
     show:
       empty:
         title: "Aucune sortie annoncée pour les 7 prochains jours"
-        text: "Les prochains épisodes apparaîtront ici dès qu'ils seront annoncés."
+        text: "Les prochaines sorties apparaîtront ici dès qu'elles seront annoncées."
         link: "Parcourir le catalogue"

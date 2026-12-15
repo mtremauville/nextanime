@@ -6,14 +6,13 @@ RSpec.describe Organisms::CalendarDayComponent, type: :component do
   let(:friday) { Date.new(2026, 10, 23) }
   let(:saturday) { Date.new(2026, 10, 24) }
 
-  def render_day(date: saturday, airings: [])
-    day = AiringCalendar::Day.new(date: date, airings: airings)
+  def render_day(date: saturday, releases: [])
+    day = ReleaseCalendar::Day.new(date: date, releases: releases)
     travel_to(Time.zone.local(2026, 10, 23, 12, 0)) { render_inline(described_class.new(day: day)) }
   end
 
-  def anime_airing(title, hour)
-    create(:title, title_romaji: title, title_english: nil, next_episode: 1,
-                   next_airing_at: Time.zone.local(2026, 10, 24, hour, 0))
+  def release_of(name)
+    ReleaseCalendar::Release.new(title: create(:title, :tmdb_movie, title: name), label: :theatrical, date: saturday)
   end
 
   it "names a day with its weekday and its number" do
@@ -42,13 +41,13 @@ RSpec.describe Organisms::CalendarDayComponent, type: :component do
     expect(page).to have_css("section#day-2026-10-24")
   end
 
-  it "lists the anime that air, in the order it is given them" do
-    render_day(airings: [ anime_airing("Early", 17), anime_airing("Late", 22) ])
+  it "lists the titles that are released, in the order it is given them" do
+    render_day(releases: [ release_of("Early"), release_of("Late") ])
 
     expect(page.all("li.na-airing .na-airing__title").map(&:text)).to eq(%w[Early Late])
   end
 
-  it "says when nothing airs" do
+  it "says when nothing is released" do
     render_day
 
     expect(page).to have_text("Aucune sortie ce jour-là")
@@ -75,24 +74,24 @@ RSpec.describe Organisms::CalendarDayComponent, type: :component do
     expect(page).to have_no_css(".na-calendar-day__today-mark")
   end
 
-  describe "the anime that are in the watchlist" do
-    def render_with_watchlist(airings, watched_anime_ids)
-      day = AiringCalendar::Day.new(date: saturday, airings: airings)
-      render_inline(described_class.new(day: day, watched_anime_ids: watched_anime_ids))
+  describe "the titles that are in the watchlist" do
+    def render_with_watchlist(releases, watched_title_ids)
+      day = ReleaseCalendar::Day.new(date: saturday, releases: releases)
+      render_inline(described_class.new(day: day, watched_title_ids: watched_title_ids))
     end
 
-    it "marks only the cards of the anime of the watchlist" do
-      early = anime_airing("Early", 17)
-      late = anime_airing("Late", 22)
+    it "marks only the cards of the titles of the watchlist" do
+      early = release_of("Early")
+      late = release_of("Late")
 
-      render_with_watchlist([ early, late ], [ early.id ])
+      render_with_watchlist([ early, late ], [ early.title.id ])
 
       expect(page).to have_css("li.na-airing--in-watchlist", count: 1)
       expect(page.find("li.na-airing--in-watchlist .na-airing__title").text).to eq("Early")
     end
 
     it "marks nothing without a watchlist" do
-      render_day(airings: [ anime_airing("Early", 17) ])
+      render_day(releases: [ release_of("Early") ])
 
       expect(page).to have_no_css(".na-airing--in-watchlist")
     end

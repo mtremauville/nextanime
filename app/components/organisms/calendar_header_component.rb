@@ -1,5 +1,5 @@
 module Organisms
-  # Title block of the calendar page: season, year and the range of days shown.
+  # Title block of the calendar page: its title and the range of days shown.
   class CalendarHeaderComponent < ViewComponent::Base
     DAY_FORMAT = "%-d".freeze
     DAY_AND_MONTH_FORMAT = "%-d %B".freeze
@@ -16,9 +16,7 @@ module Organisms
 
     def eyebrow = I18n.t("calendar.header.eyebrow")
 
-    def title
-      I18n.t("calendar.header.title", season: I18n.t("calendar.season.#{calendar.season}"), year: calendar.year)
-    end
+    def title = I18n.t("calendar.header.title")
 
     def range
       first_date = calendar.days.first.date

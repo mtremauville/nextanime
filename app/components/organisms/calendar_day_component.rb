@@ -1,20 +1,20 @@
 module Organisms
-  # One day of the calendar: its title and the anime that air on it.
+  # One day of the calendar: its title and the titles released on it.
   class CalendarDayComponent < ViewComponent::Base
     DAY_FORMAT = "%A %-d".freeze
     WEEKDAY_FORMAT = "%A".freeze
     NUMBER_FORMAT = "%-d".freeze
     MONTH_FORMAT = "%b".freeze
 
-    def initialize(day:, watched_anime_ids: [])
+    def initialize(day:, watched_title_ids: [])
       @day = day
-      @watched_anime_ids = watched_anime_ids
+      @watched_title_ids = watched_title_ids
       super()
     end
 
     private
 
-    attr_reader :day, :watched_anime_ids
+    attr_reader :day, :watched_title_ids
 
     def anchor = "day-#{day.date.iso8601}"
 
@@ -38,8 +38,8 @@ module Organisms
 
     def month = I18n.l(day.date, format: MONTH_FORMAT)
 
-    def in_watchlist?(anime) = watched_anime_ids.include?(anime.id)
+    def in_watchlist?(release) = watched_title_ids.include?(release.title.id)
 
-    def nothing_airs_label = I18n.t("calendar.day.none")
+    def nothing_released_label = I18n.t("calendar.day.none")
   end
 end
