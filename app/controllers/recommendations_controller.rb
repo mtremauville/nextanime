@@ -5,7 +5,7 @@ class RecommendationsController < ApplicationController
 
   DISPLAYED = 24
   TASTE_PILLS = 2
-  KINDS = { "series" => %i[tv tv_short ona], "movies" => %i[movie] }.freeze
+  KINDS = { "series" => "tv", "movies" => "movie" }.freeze
 
   # Without any like there is nothing to rank yet: the view then invites to swipe.
   def index
@@ -33,8 +33,8 @@ class RecommendationsController < ApplicationController
     builder.call if builder.stale?
 
     recommendations = taste_profile.recommendations.preload(title: [ :genres, :keywords ])
-    formats = KINDS[@kind]
-    recommendations = recommendations.joins(:title).merge(Title.where(format: formats)) if formats
+    kind = KINDS[@kind]
+    recommendations = recommendations.joins(:title).merge(Title.where(kind: kind)) if kind
 
     recommendations.order(score: :desc, id: :asc).limit(DISPLAYED).to_a
   end

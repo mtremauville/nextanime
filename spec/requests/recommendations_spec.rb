@@ -37,7 +37,7 @@ RSpec.describe "Recommendations", type: :request do
     context "with passes only" do
       it "invites to swipe" do
         sign_in user
-        user.create_taste_profile!.record_swipe(create(:title), liked: false)
+        user.create_taste_profile!.record_swipe(create(:title, :tmdb_movie), liked: false)
 
         get recommendations_path
 
@@ -47,9 +47,9 @@ RSpec.describe "Recommendations", type: :request do
     end
 
     context "with a like" do
-      let!(:liked) { create(:title, genres: [ thriller ], format: :tv) }
-      let!(:close) { create(:title, genres: [ thriller ], format: :tv) }
-      let!(:neutral) { create(:title, genres: [ cooking ], format: :movie) }
+      let!(:liked) { create(:title, :tmdb_movie, genres: [ thriller ], kind: :tv) }
+      let!(:close) { create(:title, :tmdb_movie, genres: [ thriller ], kind: :tv) }
+      let!(:neutral) { create(:title, :tmdb_movie, genres: [ cooking ]) }
 
       before do
         sign_in user
@@ -142,9 +142,9 @@ RSpec.describe "Recommendations", type: :request do
   end
 
   describe "GET /recos, the page as a whole" do
-    let!(:liked) { create(:title, genres: [ thriller ], format: :tv) }
-    let!(:series) { create(:title, genres: [ thriller ], format: :tv) }
-    let!(:movie) { create(:title, genres: [ thriller ], format: :movie) }
+    let!(:liked) { create(:title, :tmdb_movie, genres: [ thriller ], kind: :tv) }
+    let!(:series) { create(:title, :tmdb_movie, genres: [ thriller ], kind: :tv) }
+    let!(:movie) { create(:title, :tmdb_movie, genres: [ thriller ]) }
 
     before do
       sign_in user
@@ -166,7 +166,7 @@ RSpec.describe "Recommendations", type: :request do
     it "offers the formats, all of them being shown at first" do
       get recommendations_path
 
-      expect(page).to have_css("[role='group'][aria-label='Filtrer par format'] a[aria-current='true']", text: "Tous")
+      expect(page).to have_css("[role='group'][aria-label='Filtrer par type'] a[aria-current='true']", text: "Tous")
       expect(page).to have_link("Séries", href: recommendations_path(kind: "series"))
       expect(page).to have_link("Films", href: recommendations_path(kind: "movies"))
     end
@@ -200,8 +200,8 @@ RSpec.describe "Recommendations", type: :request do
   end
 
   describe "GET /recos once every anime has been swiped" do
-    let!(:liked) { create(:title, genres: [ thriller ]) }
-    let!(:passed) { create(:title, genres: [ cooking ]) }
+    let!(:liked) { create(:title, :tmdb_movie, genres: [ thriller ]) }
+    let!(:passed) { create(:title, :tmdb_movie, genres: [ cooking ]) }
 
     before do
       sign_in user
@@ -233,10 +233,10 @@ RSpec.describe "Recommendations", type: :request do
 
   describe "GET /recos explanation of the match" do
     let(:mind_games) { create(:keyword, name: "Mind Games") }
-    let(:liked) { create(:title, genres: [ thriller ]) }
+    let(:liked) { create(:title, :tmdb_movie, genres: [ thriller ]) }
     let!(:candidates) do
       Array.new(3) do |index|
-        create(:title, title_romaji: "Candidate #{index}", title_english: nil, genres: [ thriller ]).tap do |anime|
+        create(:title, :tmdb_movie, title: "Candidate #{index}", genres: [ thriller ]).tap do |anime|
           create(:title_keyword, title: anime, keyword: mind_games)
         end
       end
@@ -271,8 +271,8 @@ RSpec.describe "Recommendations", type: :request do
     end
   end
   describe "the platforms of the recommended anime" do
-    let(:liked) { create(:title, genres: [ thriller ]) }
-    let(:close) { create(:title, genres: [ thriller ]) }
+    let(:liked) { create(:title, :tmdb_movie, genres: [ thriller ]) }
+    let(:close) { create(:title, :tmdb_movie, genres: [ thriller ]) }
     let(:netflix) { create(:streaming_platform, name: "Netflix", slug: "netflix") }
 
     before do
