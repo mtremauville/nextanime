@@ -135,7 +135,7 @@ RSpec.describe "The watchlist page", type: :request do
     it "says so instead of showing an empty list" do
       get watchlist_path(status: "completed")
 
-      expect(html).to have_text("Aucun anime avec ce statut pour le moment.")
+      expect(html).to have_text("Aucun titre avec ce statut pour le moment.")
       expect(html).to have_no_css("li.na-watch-row")
     end
 

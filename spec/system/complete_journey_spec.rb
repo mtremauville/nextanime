@@ -11,7 +11,7 @@ RSpec.describe "The journey of a new visitor", type: :system, js: true do
   before do
     %w[One Two Three].each do |name|
       create(:title, :tmdb_movie, :with_poster, title: "Journey #{name}", genres: [ thriller ],
-                     format: :tv, episodes: 12)
+                     kind: :tv, number_of_episodes: 12)
     end
   end
 

@@ -56,6 +56,15 @@ RSpec.describe Organisms::WatchlistRemovalComponent, type: :component do
     expect(page).to have_css("dialog .na-modal__body", text: "Tu pourras le rajouter plus tard depuis les recommandations.")
   end
 
+  it "does not talk about episodes when the entry is a film" do
+    film_entry = create(:watchlist_entry, :completed, progress: 1, title: create(:title, :tmdb_movie))
+
+    render_inline(described_class.new(entry: film_entry))
+
+    expect(page).to have_no_text("Ta progression")
+    expect(page).to have_css("dialog .na-modal__body", text: "Tu pourras le rajouter plus tard depuis les recommandations.")
+  end
+
   it "removes the entry with a DELETE request" do
     removal
 

@@ -29,6 +29,15 @@ RSpec.describe Molecules::ProgressStepperComponent, type: :component do
     expect(page).to have_css("button[aria-label='Un épisode de moins pour #{title}']")
   end
 
+  it "names the buttons of a film after what they do to it" do
+    entry = create(:watchlist_entry, title: create(:title, :tmdb_movie))
+    render_inline(described_class.new(entry: entry))
+    title = entry.title.display_title
+
+    expect(page).to have_css("button[aria-label='Marquer #{title} comme vu']")
+    expect(page).to have_css("button[aria-label='Remettre #{title} à voir']")
+  end
+
   it "keeps the status filter in the address of both buttons" do
     render_stepper(status: "watching")
 

@@ -1,6 +1,6 @@
 <li class="na-watch-row">
-  <% if anime.cover_image_url %>
-    <img class="na-watch-row__poster na-watch-row__image" src="<%= anime.cover_image_url %>" alt="" loading="lazy">
+  <% if poster_url %>
+    <img class="na-watch-row__poster na-watch-row__image" src="<%= poster_url %>" alt="" loading="lazy">
   <% else %>
     <div class="na-watch-row__poster na-poster--violet"></div>
   <% end %>
@@ -13,14 +13,16 @@
     <%= render Atoms::TagComponent.new(label: status_label, tone: status_tone) %>
   </div>
   <div class="na-watch-row__progress">
-    <p class="na-watch-row__count">
-      <span><%= progress_label %></span>
+    <% unless film? %>
+      <p class="na-watch-row__count">
+        <span><%= progress_label %></span>
+        <% if percent %>
+          <span><%= percent %>%</span>
+        <% end %>
+      </p>
       <% if percent %>
-        <span><%= percent %>%</span>
+        <%= render Atoms::MeterComponent.new(value: percent, label: meter_label, tone: status_tone) %>
       <% end %>
-    </p>
-    <% if percent %>
-      <%= render Atoms::MeterComponent.new(value: percent, label: meter_label, tone: status_tone) %>
     <% end %>
     <% if actions? %>
       <div class="na-watch-row__actions"><%= actions %></div>
