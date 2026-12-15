@@ -1,12 +1,12 @@
 class CalendarController < ApplicationController
-  before_action :authenticate_user!
+  include KindFilter
 
-  KINDS = { "series" => "tv", "movies" => "movie" }.freeze
+  before_action :authenticate_user!
 
   def show
     @period = ReleasePeriod.new(from: params[:from], to: params[:to])
-    @kind = params[:kind] if KINDS.key?(params[:kind])
-    @calendar = ReleaseCalendar.new(country_code: current_country_code, period: @period, kind: KINDS[@kind])
+    @kind = requested_kind
+    @calendar = ReleaseCalendar.new(country_code: current_country_code, period: @period, kind: catalogue_kind(@kind))
     @carried_period = carried_period
     @watched_title_ids = watched_title_ids
   end

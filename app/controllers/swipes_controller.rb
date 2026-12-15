@@ -1,5 +1,6 @@
 class SwipesController < ApplicationController
   include CurrentTasteProfile
+  include KindFilter
 
   before_action :require_account
 
@@ -7,15 +8,12 @@ class SwipesController < ApplicationController
   DECK_TARGET = "swipe-deck".freeze
   TASTE_TARGET = "taste-profile-panel".freeze
 
-  # The kinds the address can ask for, as the catalog names them.
-  KINDS = { "movies" => "movie", "series" => "tv" }.freeze
-
   rescue_from ActiveRecord::RecordInvalid, ArgumentError, with: :unprocessable
 
   def index
-    @kind = params[:kind] if KINDS.key?(params[:kind])
+    @kind = requested_kind
     swiped_ids = swiped_anime_ids
-    swipe_session = SwipeSession.new(session, swiped_anime_ids: swiped_ids, kind: KINDS[@kind])
+    swipe_session = SwipeSession.new(session, swiped_anime_ids: swiped_ids, kind: catalogue_kind(@kind))
     @animes = swipe_session.animes
     @completed = swipe_session.completed
     @dominant_tastes = existing_taste_profile&.dominant_tastes || []
@@ -76,7 +74,7 @@ class SwipesController < ApplicationController
 
   # The choice of the session in progress, as the address names it.
   def chosen_kind
-    KINDS.key(session[SwipeSession::KIND_KEY])
+    param_for_kind(session[SwipeSession::KIND_KEY])
   end
 
   def unprocessable
