@@ -13,9 +13,10 @@ RSpec.describe "The calendar page", type: :request do
     travel_to(at) { get calendar_path }
   end
 
-  def anime_airing(title, day, hour, minute, episode)
-    create(:title, title_romaji: title, title_english: nil, next_episode: episode,
-                   next_airing_at: Time.zone.local(2026, 10, day, hour, minute))
+  def film_released(name, day, country: "FR", type: "theatrical")
+    create(:title, :tmdb_movie, title: name).tap do |film|
+      TitleRelease.create!(title: film, country_code: country, release_type: type, release_date: Date.new(2026, 10, day))
+    end
   end
 
   describe "for a visitor" do
@@ -42,10 +43,10 @@ RSpec.describe "The calendar page", type: :request do
     expect(response).to have_http_status(:ok)
   end
 
-  it "names the season and the seven days it looks at" do
+  it "titles the page and names the seven days it looks at" do
     show_calendar
 
-    expect(html).to have_css("h1", text: "Automne 2026")
+    expect(html).to have_css("h1", text: "Les sorties")
     expect(html).to have_text("Du 23 au 29 octobre")
   end
 
@@ -56,7 +57,7 @@ RSpec.describe "The calendar page", type: :request do
   end
 
   it "gives each of the seven days a section, today first" do
-    anime_airing("Glitch Samurai", 25, 20, 0, 4)
+    film_released("Glitch Samurai", 25)
 
     show_calendar
 
@@ -65,38 +66,65 @@ RSpec.describe "The calendar page", type: :request do
       .to eq([ "Aujourd'hui · vendredi 23", "Samedi 24" ])
   end
 
-  it "lists an anime under the day and the time it airs, with its episode" do
-    anime = anime_airing("Glitch Samurai", 23, 20, 0, 4)
+  it "lists a film under the day it is released, with the kind of release" do
+    film = film_released("Glitch Samurai", 23)
 
     show_calendar
 
     friday = html.find("section[aria-label='Aujourd\\'hui · vendredi 23']")
-    expect(friday).to have_link("Glitch Samurai", href: title_path(anime))
-    expect(friday).to have_text("Épisode 4")
-    expect(friday).to have_text("20:00")
+    expect(friday).to have_link("Glitch Samurai", href: title_path(film))
+    expect(friday).to have_text("En salles")
   end
 
-  it "says when nothing airs on a day" do
-    anime_airing("Glitch Samurai", 23, 20, 0, 4)
+  it "lists a series under the day of its first broadcast" do
+    create(:title, :tmdb_movie, kind: :tv, title: "Neon Requiem", release_date: Date.new(2026, 10, 24))
+
+    show_calendar
+
+    saturday = html.find("section[aria-label='Samedi 24']")
+    expect(saturday).to have_link("Neon Requiem")
+    expect(saturday).to have_text("Nouvelle série")
+  end
+
+  it "shows the releases of the country that was chosen" do
+    film_released("Swiss Premiere", 23, country: "CH")
+    patch country_path, params: { country: "CH" }
+
+    show_calendar
+
+    expect(html).to have_link("Swiss Premiere")
+  end
+
+  it "leaves out the releases of another country" do
+    film_released("Swiss Premiere", 23, country: "CH")
+
+    show_calendar
+
+    expect(html).to have_no_link("Swiss Premiere")
+  end
+
+  it "says when nothing is released on a day" do
+    film_released("Glitch Samurai", 23)
 
     show_calendar
 
     expect(html.find("section[aria-label='Samedi 24']")).to have_text("Aucune sortie ce jour-là")
   end
 
-  it "says when nothing airs in the seven days" do
+  it "says when nothing is released in the seven days" do
     show_calendar
 
     expect(html).to have_text("Aucune sortie annoncée pour les 7 prochains jours")
+    expect(html).to have_text("Les prochaines sorties apparaîtront ici")
     expect(html).to have_no_css("section[aria-label]")
   end
 
   describe "the watchlist of the member" do
-    let(:watched) { anime_airing("Glitch Samurai", 23, 20, 0, 4) }
+    let!(:watched) { film_released("Glitch Samurai", 23) }
 
-    before { anime_airing("Neon Requiem", 24, 18, 30, 3) }
+    before { film_released("Neon Requiem", 24) }
 
-    it "marks the airing anime that are in the watchlist of the member" do
+    it "marks the released titles that are in the watchlist of the member" do
       member.watchlist_entries.create!(title: watched)
 
       show_calendar
@@ -111,7 +139,7 @@ RSpec.describe "The calendar page", type: :request do
       expect(html).to have_css(".na-calendar-legend__item", text: "Dans ma watchlist")
     end
 
-    it "does not mark the anime that are in the watchlist of another member" do
+    it "does not mark the titles that are in the watchlist of another member" do
       create(:user).watchlist_entries.create!(title: watched)
 
       show_calendar

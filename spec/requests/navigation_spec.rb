@@ -13,7 +13,7 @@ RSpec.describe "Navigation", type: :request do
   headings = {
     "/recos" => "Tes recommandations",
     "/watchlist" => "Ma watchlist",
-    "/calendrier" => /\A(Hiver|Printemps|Été|Automne) \d{4}\z/
+    "/calendrier" => "Les sorties"
   }
 
   let(:document) { Capybara.string(response.body) }

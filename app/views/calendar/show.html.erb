@@ -15,7 +15,7 @@
 
   <div class="na-calendar__days">
     <% @calendar.days.each do |day| %>
-      <%= render Organisms::CalendarDayComponent.new(day: day, watched_anime_ids: @watched_anime_ids) %>
+      <%= render Organisms::CalendarDayComponent.new(day: day, watched_title_ids: @watched_title_ids) %>
     <% end %>
   </div>
 <% end %>
