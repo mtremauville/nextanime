@@ -18,6 +18,14 @@ fr:
       today: "Aujourd'hui · %{day}"
       today_mark: "Aujourd'hui ·"
       none: "Aucune sortie ce jour-là"
+    filter:
+      label: "Filtrer par type"
+      all: "Tous"
+      movies: "Films"
+      series: "Séries"
+      summary:
+        one: "%{count} sortie"
+        other: "%{count} sorties"
     period:
       from: "Du"
       to: "Au"

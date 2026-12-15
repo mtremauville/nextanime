@@ -1,5 +1,6 @@
 # The films and series released over a period, day by day, for the calendar page.
 # Films come from their release dates in a country; series from their first and next broadcasts.
+# A kind ("movie" or "tv") keeps only the films or only the series.
 class ReleaseCalendar
   SHOWN_RELEASE_TYPES = %w[theatrical theatrical_limited digital].freeze
 
@@ -9,9 +10,10 @@ class ReleaseCalendar
     def today? = date == Date.current
   end
 
-  def initialize(country_code:, period: ReleasePeriod.new)
+  def initialize(country_code:, period: ReleasePeriod.new, kind: nil)
     @country_code = country_code
     @period = period
+    @kind = kind
   end
 
   def days
@@ -20,15 +22,21 @@ class ReleaseCalendar
     end
   end
 
+  def count = releases.size
+
   def empty? = releases.empty?
 
   private
 
-  attr_reader :country_code, :period
+  attr_reader :country_code, :period, :kind
 
   def releases
-    @releases ||= film_releases + series_premieres + next_episodes
+    @releases ||= (films? ? film_releases : []) + (series? ? series_premieres + next_episodes : [])
   end
+
+  def films? = kind != "tv"
+
+  def series? = kind != "movie"
 
   def releases_by_date
     @releases_by_date ||= releases.group_by(&:date)

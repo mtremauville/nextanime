@@ -1,7 +1,8 @@
 <% content_for :title, "Calendrier" %>
 
 <%= render Organisms::CalendarHeaderComponent.new(calendar: @calendar) %>
-<%= render Organisms::PeriodFormComponent.new(period: @period) %>
+<%= render Organisms::PeriodFormComponent.new(period: @period, kind: @kind) %>
+<%= render Organisms::ReleaseKindFilterComponent.new(kind: @kind, carried: @carried_period, count: @calendar.count) %>
 
 <% if @calendar.empty? %>
   <%= render Molecules::EmptyStateComponent.new(title: t(".empty.title"), text: t(".empty.text"), link_label: t(".empty.link"), link_href: catalogue_path) %>
