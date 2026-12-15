@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe ReleaseCalendar do
   let(:friday) { Date.new(2026, 10, 23) }
-  let(:calendar) { described_class.new(country_code: "FR", from: friday) }
+  let(:calendar) { described_class.new(country_code: "FR", period: ReleasePeriod.new(from: friday)) }
 
   def film_released(day, type: "theatrical", country: "FR", **attributes)
     create(:title, :tmdb_movie, **attributes).tap do |film|
@@ -47,6 +47,21 @@ RSpec.describe ReleaseCalendar do
       last_day_film = film_released(friday + 6)
 
       expect(titles_of(friday + 6)).to eq([ last_day_film ])
+    end
+  end
+
+  describe "a chosen period" do
+    it "covers every day of a longer period" do
+      long_calendar = described_class.new(country_code: "FR", period: ReleasePeriod.new(from: friday, to: friday + 29))
+
+      expect(long_calendar.days.size).to eq(30)
+    end
+
+    it "shows the releases of a past period" do
+      film = film_released(Date.new(2026, 1, 10))
+      past_calendar = described_class.new(country_code: "FR", period: ReleasePeriod.new(from: Date.new(2026, 1, 1), to: Date.new(2026, 1, 31)))
+
+      expect(past_calendar.days.flat_map(&:releases).map(&:title)).to eq([ film ])
     end
   end
 
@@ -110,7 +125,7 @@ RSpec.describe ReleaseCalendar do
 
   describe "a day" do
     it "knows whether it is today" do
-      days = described_class.new(country_code: "FR", from: Date.current - 1).days
+      days = described_class.new(country_code: "FR", period: ReleasePeriod.new(from: Date.current - 1)).days
 
       expect(days.map(&:today?)).to eq([ false, true, false, false, false, false, false ])
     end

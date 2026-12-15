@@ -1,0 +1,16 @@
+<%= form_with url: calendar_path, method: :get, class: "na-period-form" do %>
+  <% if error_message %>
+    <p class="na-period-form__error alert alert-warning" role="alert"><%= error_message %></p>
+  <% end %>
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-sm">
+      <%= render Molecules::FormFieldComponent.new(name: "from", label: t("calendar.period.from"), type: "date", value: period.first_day.iso8601, invalid: invalid?) %>
+    </div>
+    <div class="col-12 col-sm">
+      <%= render Molecules::FormFieldComponent.new(name: "to", label: t("calendar.period.to"), type: "date", value: period.last_day.iso8601, invalid: invalid?) %>
+    </div>
+    <div class="col-12 col-sm-auto mb-3">
+      <%= submit_tag t("calendar.period.submit"), name: nil, class: "btn btn-primary w-100" %>
+    </div>
+  </div>
+<% end %>

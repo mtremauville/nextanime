@@ -4,7 +4,7 @@ RSpec.describe Molecules::DayChipsComponent, type: :component do
   include ActiveSupport::Testing::TimeHelpers
 
   let(:friday) { Date.new(2026, 10, 23) }
-  let(:days) { ReleaseCalendar.new(country_code: "FR", from: friday).days }
+  let(:days) { ReleaseCalendar.new(country_code: "FR", period: ReleasePeriod.new(from: friday)).days }
 
   before do
     travel_to(Time.zone.local(2026, 10, 23, 12, 0)) { render_inline(described_class.new(days: days)) }

@@ -9,8 +9,8 @@ RSpec.describe "The calendar page", type: :request do
 
   before { sign_in member }
 
-  def show_calendar(at: friday_noon)
-    travel_to(at) { get calendar_path }
+  def show_calendar(at: friday_noon, params: {})
+    travel_to(at) { get calendar_path, params: params }
   end
 
   def film_released(name, day, country: "FR", type: "theatrical")
@@ -114,9 +114,74 @@ RSpec.describe "The calendar page", type: :request do
   it "says when nothing is released in the seven days" do
     show_calendar
 
-    expect(html).to have_text("Aucune sortie annoncée pour les 7 prochains jours")
+    expect(html).to have_text("Aucune sortie sur cette période")
     expect(html).to have_text("Les prochaines sorties apparaîtront ici")
     expect(html).to have_no_css("section[aria-label]")
+  end
+
+  describe "the period" do
+    it "offers the dates of the period that is shown" do
+      show_calendar
+
+      expect(html).to have_field("Du", with: "2026-10-23")
+      expect(html).to have_field("Au", with: "2026-10-29")
+    end
+
+    it "shows the period that is asked for, from the address" do
+      film_released("Neon Requiem", 31)
+
+      show_calendar(params: { from: "2026-10-30", to: "2026-11-06" })
+
+      expect(html).to have_css("section[aria-label]", count: 8)
+      expect(html).to have_text("Du 30 octobre au 6 novembre")
+      expect(html).to have_field("Du", with: "2026-10-30")
+    end
+
+    it "shows the releases of a past period" do
+      film = film_released("Old Classic", 5)
+
+      show_calendar(params: { from: "2026-10-01", to: "2026-10-10" })
+
+      expect(html).to have_link("Old Classic", href: title_path(film))
+    end
+
+    it "explains a last day before the first one and shows the default period" do
+      film_released("Glitch Samurai", 25)
+
+      show_calendar(params: { from: "2026-10-30", to: "2026-10-25" })
+
+      expect(html).to have_css("[role='alert']", text: "La date de fin doit être")
+      expect(html).to have_css("section[aria-label]", count: 7)
+    end
+
+    it "asks to shorten a period of more than 92 days" do
+      show_calendar(params: { from: "2026-01-01", to: "2026-12-31" })
+
+      expect(html).to have_css("[role='alert']", text: "ne peut pas dépasser 92 jours")
+    end
+
+    it "does not break on parameters that are not dates" do
+      show_calendar(params: { from: [ "x" ], to: { a: "b" } })
+
+      expect(response).to have_http_status(:ok)
+      expect(html).to have_css("[role='alert']", text: "Une des dates n'est pas valide")
+    end
+
+    it "offers the day chips for a short period" do
+      film_released("Glitch Samurai", 25)
+
+      show_calendar
+
+      expect(html).to have_css("nav[aria-label='Choisir un jour']")
+    end
+
+    it "leaves out the day chips for a long period" do
+      film_released("Old Classic", 5)
+
+      show_calendar(params: { from: "2026-10-01", to: "2026-12-01" })
+
+      expect(html).to have_no_css("nav[aria-label='Choisir un jour']")
+    end
   end
 
   describe "the watchlist of the member" do

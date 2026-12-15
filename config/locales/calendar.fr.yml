@@ -18,6 +18,14 @@ fr:
       today: "Aujourd'hui · %{day}"
       today_mark: "Aujourd'hui ·"
       none: "Aucune sortie ce jour-là"
+    period:
+      from: "Du"
+      to: "Au"
+      submit: "Voir les sorties"
+      errors:
+        unreadable_date: "Une des dates n'est pas valide. Voici les %{days} jours à partir d'aujourd'hui."
+        ends_before_start: "La date de fin doit être le même jour ou après la date de début. Voici les %{days} jours à partir d'aujourd'hui."
+        too_long: "La période ne peut pas dépasser %{max} jours. Voici les %{days} jours à partir d'aujourd'hui."
     chips:
       label: "Choisir un jour"
     legend:
@@ -26,6 +34,6 @@ fr:
       watchlist: "Dans ma watchlist"
     show:
       empty:
-        title: "Aucune sortie annoncée pour les 7 prochains jours"
+        title: "Aucune sortie sur cette période"
         text: "Les prochaines sorties apparaîtront ici dès qu'elles seront annoncées."
         link: "Parcourir le catalogue"

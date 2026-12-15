@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Organisms::CalendarHeaderComponent, type: :component do
   def render_header(from)
-    render_inline(described_class.new(calendar: ReleaseCalendar.new(country_code: "FR", from: from)))
+    render_inline(described_class.new(calendar: ReleaseCalendar.new(country_code: "FR", period: ReleasePeriod.new(from: from))))
   end
 
   it "shows the eyebrow of the page" do
