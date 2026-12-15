@@ -1,4 +1,5 @@
 <%= form_with url: calendar_path, method: :get, class: "na-period-form" do %>
+  <%= render Atoms::HiddenFieldsComponent.new(fields: { kind: kind }) %>
   <% if error_message %>
     <p class="na-period-form__error alert alert-warning" role="alert"><%= error_message %></p>
   <% end %>

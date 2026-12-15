@@ -184,6 +184,76 @@ RSpec.describe "The calendar page", type: :request do
     end
   end
 
+  describe "the kind" do
+    before do
+      film_released("Glitch Samurai", 23)
+      create(:title, :tmdb_movie, kind: :tv, title: "Neon Requiem", release_date: Date.new(2026, 10, 24))
+    end
+
+    it "offers all the releases, the films and the series, everything being shown at first" do
+      show_calendar
+
+      expect(html).to have_css("[role='group'][aria-label='Filtrer par type'] a[aria-current='true']", text: "Tous")
+      expect(html).to have_link("Films", href: calendar_path(kind: "movies"))
+      expect(html).to have_link("Séries", href: calendar_path(kind: "series"))
+      expect(html).to have_link("Glitch Samurai")
+      expect(html).to have_link("Neon Requiem")
+    end
+
+    it "keeps only the films with kind=movies" do
+      show_calendar(params: { kind: "movies" })
+
+      expect(html).to have_link("Glitch Samurai")
+      expect(html).to have_no_link("Neon Requiem")
+      expect(html).to have_css("a[aria-current='true']", text: "Films")
+    end
+
+    it "keeps only the series with kind=series" do
+      show_calendar(params: { kind: "series" })
+
+      expect(html).to have_link("Neon Requiem")
+      expect(html).to have_no_link("Glitch Samurai")
+      expect(html).to have_css("a[aria-current='true']", text: "Séries")
+    end
+
+    it "shows everything for an unknown kind" do
+      show_calendar(params: { kind: "whatever" })
+
+      expect(html).to have_link("Glitch Samurai")
+      expect(html).to have_link("Neon Requiem")
+    end
+
+    it "counts the releases that are shown" do
+      show_calendar
+      expect(html).to have_text("2 sorties")
+    end
+
+    it "counts a single release in the singular" do
+      show_calendar(params: { kind: "movies" })
+
+      expect(html).to have_text(/1 sortie(?!s)/)
+    end
+
+    it "keeps the period that was asked for in the links of the filter" do
+      show_calendar(params: { from: "2026-10-23", to: "2026-10-30" })
+
+      expect(html).to have_link("Films", href: calendar_path(from: "2026-10-23", kind: "movies", to: "2026-10-30"))
+    end
+
+    it "keeps the kind that was chosen when the period changes" do
+      show_calendar(params: { kind: "movies" })
+
+      expect(html).to have_css("input[type='hidden'][name='kind'][value='movies']", visible: :all)
+    end
+
+    it "keeps the filter when nothing matches" do
+      show_calendar(params: { kind: "series", from: "2026-10-01", to: "2026-10-05" })
+
+      expect(html).to have_text("Aucune sortie sur cette période")
+      expect(html).to have_link("Tous")
+    end
+  end
+
   describe "the watchlist of the member" do
     let!(:watched) { film_released("Glitch Samurai", 23) }
 

@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe Organisms::PeriodFormComponent, type: :component do
-  def render_form(from: nil, to: nil)
+  def render_form(from: nil, to: nil, kind: nil)
     period = ReleasePeriod.new(from: from, to: to, today: Date.new(2026, 10, 23))
-    render_inline(described_class.new(period: period))
+    render_inline(described_class.new(period: period, kind: kind))
   end
 
   it "is a form that reads the calendar with a GET, so that the address can be shared" do
@@ -17,6 +17,18 @@ RSpec.describe Organisms::PeriodFormComponent, type: :component do
 
     expect(page).to have_field("Du", type: "date", with: "2026-10-23")
     expect(page).to have_field("Au", type: "date", with: "2026-10-29")
+  end
+
+  it "keeps the kind that was chosen" do
+    render_form(kind: "movies")
+
+    expect(page).to have_css("input[type='hidden'][name='kind'][value='movies']", visible: :all)
+  end
+
+  it "sends no kind when none was chosen" do
+    render_form
+
+    expect(page).to have_no_css("input[name='kind']", visible: :all)
   end
 
   it "has a button to show the releases" do

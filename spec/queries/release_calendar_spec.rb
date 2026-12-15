@@ -65,6 +65,37 @@ RSpec.describe ReleaseCalendar do
     end
   end
 
+  describe "a kind" do
+    let!(:film) { film_released(friday) }
+    let!(:running_series) { series(release_date: friday) }
+
+    def titles_of_kind(kind)
+      kind_calendar = described_class.new(country_code: "FR", period: ReleasePeriod.new(from: friday), kind: kind)
+      kind_calendar.days.first.releases.map(&:title)
+    end
+
+    it "keeps only the films" do
+      expect(titles_of_kind("movie")).to eq([ film ])
+    end
+
+    it "keeps only the series" do
+      expect(titles_of_kind("tv")).to eq([ running_series ])
+    end
+
+    it "keeps everything without a kind" do
+      expect(titles_of_kind(nil)).to match_array([ film, running_series ])
+    end
+  end
+
+  describe "#count" do
+    it "counts the releases of the period" do
+      film_released(friday)
+      film_released(friday + 2)
+
+      expect(calendar.count).to eq(2)
+    end
+  end
+
   describe "the films" do
     it "puts a film on its release day, with the type of the release" do
       film = film_released(friday + 1)
