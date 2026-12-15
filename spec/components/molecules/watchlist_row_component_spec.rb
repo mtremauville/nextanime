@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Molecules::WatchlistRowComponent, type: :component do
   def render_row(status: "watching", progress: 14, episodes: 28, cover_image_url: nil)
-    anime = create(:title, :tmdb_movie, episodes: episodes, cover_image_url: cover_image_url)
+    anime = create(:title, :tmdb_movie, kind: :tv, number_of_episodes: episodes, cover_image_url: cover_image_url)
     entry = create(:watchlist_entry, status: status, progress: progress, title: anime)
     render_inline(described_class.new(entry: entry))
     entry
@@ -78,7 +78,7 @@ RSpec.describe Molecules::WatchlistRowComponent, type: :component do
   end
 
   it "shows what is put in its actions slot" do
-    entry = create(:watchlist_entry, :watching, title: create(:title, episodes: 12))
+    entry = create(:watchlist_entry, :watching, title: create(:title, :tmdb_movie, kind: :tv, number_of_episodes: 12))
 
     render_inline(described_class.new(entry: entry)) { |row| row.with_actions { "Mes boutons" } }
 

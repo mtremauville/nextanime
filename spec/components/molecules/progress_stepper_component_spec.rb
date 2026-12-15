@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Molecules::ProgressStepperComponent, type: :component do
   def render_stepper(progress: 3, episodes: 12, status: nil)
-    entry = create(:watchlist_entry, :watching, progress: progress, title: create(:title, episodes: episodes))
+    entry = create(:watchlist_entry, :watching, progress: progress, title: create(:title, :tmdb_movie, kind: :tv, number_of_episodes: episodes))
     render_inline(described_class.new(entry: entry, status: status))
     entry
   end
