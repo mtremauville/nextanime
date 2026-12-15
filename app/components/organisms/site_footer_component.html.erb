@@ -1,7 +1,7 @@
 <footer class="na-site-footer">
   <div class="container na-site-footer__inner">
     <div class="na-site-footer__main">
-      <p class="na-site-footer__copyright">© <%= Date.current.year %> NextAnime · <%= t("site_footer.data_from") %> <%= source_link("AniList", :anilist) %></p>
+      <p class="na-site-footer__copyright">© <%= Date.current.year %> NextAnime</p>
       <nav class="na-site-footer__nav" aria-label="<%= t("site_footer.nav_label") %>">
         <% links.each do |label, path| %>
           <%= link_to label, path %>

@@ -53,20 +53,16 @@ bin/setup
 
 ## Importer les données
 
-Le catalogue est vide au départ. Les deux imports AniList sont des jobs : la commande les met en file, puis le worker lancé avec `bin/dev` les exécute, avec une pause entre deux pages. L'import TMDB s'exécute directement dans la commande. Les guillemets sont nécessaires avec zsh.
+Le catalogue est vide au départ. Les imports TMDB s'exécutent directement dans la commande. Les guillemets sont nécessaires avec zsh.
 
 ```bash
-bin/rails "anilist:import[500]"          # les 500 anime les plus populaires
-bin/rails "anilist:import_airing[500]"   # jusqu'à 500 anime en cours de diffusion
 bin/rails "tmdb:import_availabilities[100]"   # où regarder les 100 plus populaires (voir ci-dessous)
 bin/rails "tmdb:import[movie,5]"              # les 100 films les plus populaires de TMDB (5 pages de 20)
 bin/rails "tmdb:import[tv,5]"                 # les 100 séries les plus populaires de TMDB
 bin/rails "tmdb:enrich[100]"                  # mots-clés et où regarder des 100 titres les plus populaires pas encore enrichis
 ```
 
-Sans argument, la limite est de 500 anime (100 pour les disponibilités). Pour `tmdb:import`, le premier argument (`movie` ou `tv`) est obligatoire et le second est le nombre de pages de 20 titres (5 par défaut). L'import des disponibilités se lance une fois le catalogue importé. L'enrichissement (`tmdb:enrich`) se lance ensuite : il traite les titres TMDB les plus populaires qui n'ont pas encore été enrichis (100 par défaut), avec un appel TMDB par titre.
-
-La progression des imports AniList se suit dans `log/development.log` : chaque page importée y donne une ligne `Performed` (`ImportTopAnimeJob` ou `ImportAiringAnimeJob`).
+Sans argument, la limite des disponibilités est de 100. Pour `tmdb:import`, le premier argument (`movie` ou `tv`) est obligatoire et le second est le nombre de pages de 20 titres (5 par défaut). L'import des disponibilités se lance une fois le catalogue importé. L'enrichissement (`tmdb:enrich`) se lance ensuite : il traite les titres TMDB les plus populaires qui n'ont pas encore été enrichis (100 par défaut), avec un appel TMDB par titre.
 
 ### Disponibilités de streaming (jeton TMDB)
 
@@ -86,8 +82,6 @@ tmdb:
 
 Ne commite pas ce changement : `config/master.key` reste local.
 
-Pour chaque anime, le lien de streaming est le lien direct d'AniList quand il existe, sinon une recherche sur la plateforme (`config/streaming_platform_searches.yml`), sinon sa page d'accueil (`config/streaming_platform_homepages.yml`).
-
 ## Tests et qualité
 
 ```bash
@@ -102,7 +96,7 @@ La CI (GitHub Actions) exécute trois jobs sur chaque pull request et sur `dev` 
 
 ## Sources des données
 
-- **Catalogue** : [AniList](https://anilist.co/).
+- **Catalogue, affiches et dates de sortie** : [TMDB](https://www.themoviedb.org/).
 - **Disponibilités de streaming** : données [JustWatch](https://www.justwatch.com/), fournies par l'API [TMDB](https://www.themoviedb.org/) et affichées avec leur source.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.

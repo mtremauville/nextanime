@@ -1,7 +1,6 @@
 fr:
   site_footer:
     tmdb_notice: "This product uses the TMDB API but is not endorsed or certified by TMDB."
-    data_from: "Données fournies par"
     nav_label: "Pied de page"
     availabilities: "Disponibilités :"
     via: "via"
