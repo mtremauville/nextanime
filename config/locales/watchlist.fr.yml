@@ -28,9 +28,9 @@ fr:
         completed: "Terminés"
       empty:
         title: "Ta watchlist est vide"
-        text: "Ajoute des animes depuis le catalogue ou depuis tes recommandations."
+        text: "Ajoute des films et des séries depuis le catalogue ou depuis tes recommandations."
         link: "Parcourir le catalogue"
-      none: "Aucun anime avec ce statut pour le moment."
+      none: "Aucun titre avec ce statut pour le moment."
       filter:
         label: "Filtrer par statut"
         all: "Tous · %{number}"
@@ -38,11 +38,13 @@ fr:
         watching: "En cours · %{number}"
         completed: "Terminés · %{number}"
       summary:
-        one: "%{count} anime"
-        other: "%{count} animes"
+        one: "%{count} titre"
+        other: "%{count} titres"
     stepper:
       rewind: "Un épisode de moins pour %{title}"
       advance: "Un épisode de plus pour %{title}"
+      film_rewind: "Remettre %{title} à voir"
+      film_advance: "Marquer %{title} comme vu"
     summary:
       label: "Résumé"
       global_title: "Avancement global"

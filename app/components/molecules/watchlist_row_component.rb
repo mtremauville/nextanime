@@ -2,6 +2,7 @@ module Molecules
   # One anime of the watchlist: its poster, its status and how far the member has got.
   class WatchlistRowComponent < ViewComponent::Base
     STATUS_TONES = { "plan_to_watch" => :cyan, "watching" => :magenta, "completed" => :muted }.freeze
+    POSTER_WIDTH = 154
 
     renders_one :actions
 
@@ -18,6 +19,11 @@ module Molecules
     delegate :percent, to: :entry
 
     def anime = entry.title
+
+    def poster_url = anime.poster_url(width: POSTER_WIDTH)
+
+    # A film has no episodes to count: its status tells how far the member has got.
+    def film? = anime.kind_movie?
 
     def title = anime.display_title
 

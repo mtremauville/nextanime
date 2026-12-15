@@ -23,9 +23,9 @@ module Organisms
 
     def warning = [ progress_lost, translate(:come_back) ].compact.join(" ")
 
-    # Nothing is lost when no episode has been watched yet.
+    # Nothing is lost when no episode has been watched yet, and a film has no episode to count.
     def progress_lost
-      return if entry.progress.zero?
+      return if entry.progress.zero? || entry.title.kind_movie?
       return translate(:progress_lost_unknown, seen: entry.progress) unless total_known?
 
       translate(:progress_lost, seen: entry.progress, total: entry.total_episodes)

@@ -1,8 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Molecules::WatchlistRowComponent, type: :component do
-  def render_row(status: "watching", progress: 14, episodes: 28, cover_image_url: nil)
-    anime = create(:title, :tmdb_movie, kind: :tv, number_of_episodes: episodes, cover_image_url: cover_image_url)
+  def render_row(status: "watching", progress: 14, episodes: 28, poster_path: nil)
+    anime = create(:title, :tmdb_movie, kind: :tv, number_of_episodes: episodes, poster_path: poster_path)
     entry = create(:watchlist_entry, status: status, progress: progress, title: anime)
     render_inline(described_class.new(entry: entry))
     entry
@@ -64,10 +64,10 @@ RSpec.describe Molecules::WatchlistRowComponent, type: :component do
     expect(page).to have_no_css("[role=progressbar]")
   end
 
-  it "shows the cover of the anime" do
-    render_row(cover_image_url: "https://img.example/frieren.jpg")
+  it "shows the poster of the title" do
+    entry = render_row(poster_path: "/frieren.jpg")
 
-    expect(page).to have_css("img.na-watch-row__image[src='https://img.example/frieren.jpg']")
+    expect(page).to have_css("img.na-watch-row__image[src='#{entry.title.poster_url(width: described_class::POSTER_WIDTH)}']")
   end
 
   it "falls back to a coloured poster without a cover" do
@@ -90,6 +90,29 @@ RSpec.describe Molecules::WatchlistRowComponent, type: :component do
 
     expect(page).to have_no_css(".na-watch-row__actions")
   end
+
+  describe "a film" do
+    def render_film(status: "plan_to_watch", progress: 0)
+      entry = create(:watchlist_entry, status: status, progress: progress, title: create(:title, :tmdb_movie))
+      render_inline(described_class.new(entry: entry))
+    end
+
+    it "shows its status without any episode count" do
+      render_film
+
+      expect(page).to have_css(".na-tag", text: "À voir")
+      expect(page).to have_no_css(".na-watch-row__count")
+    end
+
+    it "shows no progress bar, even once watched" do
+      render_film(status: "completed", progress: 1)
+
+      expect(page).to have_css(".na-tag", text: "Terminé")
+      expect(page).to have_no_css("[role=progressbar]")
+      expect(page).to have_no_text("ÉP.")
+    end
+  end
+
   describe "the platforms of the anime" do
     def render_with_platforms(platforms)
       entry = create(:watchlist_entry, title: create(:title, :tmdb_movie))

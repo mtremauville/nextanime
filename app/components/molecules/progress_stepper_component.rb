@@ -14,7 +14,10 @@ module Molecules
 
     def path = watchlist_entry_path(entry, status: status)
 
-    def label_for(move) = I18n.t("watchlist_entries.stepper.#{move}", title: entry.title.display_title)
+    def label_for(move) = I18n.t("watchlist_entries.stepper.#{label_key(move)}", title: entry.title.display_title)
+
+    # A film is marked as watched, not moved by an episode.
+    def label_key(move) = entry.title.kind_movie? ? "film_#{move}" : move
 
     def rewind_disabled? = entry.progress.zero?
 
