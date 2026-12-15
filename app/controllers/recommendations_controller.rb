@@ -1,16 +1,16 @@
 class RecommendationsController < ApplicationController
   include CurrentTasteProfile
+  include KindFilter
 
   before_action :authenticate_user!
 
   DISPLAYED = 24
   TASTE_PILLS = 2
-  KINDS = { "series" => "tv", "movies" => "movie" }.freeze
 
   # Without any like there is nothing to rank yet: the view then invites to swipe.
   def index
     taste_profile = existing_taste_profile
-    @kind = params[:kind] if KINDS.key?(params[:kind])
+    @kind = requested_kind
     @tag_names = names_of(taste_profile&.top_keywords(TASTE_PILLS))
     @genre_names = names_of(taste_profile&.top_genres(TASTE_PILLS))
     return unless recommendable?(taste_profile)
@@ -33,7 +33,7 @@ class RecommendationsController < ApplicationController
     builder.call if builder.stale?
 
     recommendations = taste_profile.recommendations.preload(title: [ :genres, :keywords ])
-    kind = KINDS[@kind]
+    kind = catalogue_kind(@kind)
     recommendations = recommendations.joins(:title).merge(Title.where(kind: kind)) if kind
 
     recommendations.order(score: :desc, id: :asc).limit(DISPLAYED).to_a
