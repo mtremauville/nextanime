@@ -5,10 +5,14 @@ RSpec.describe WatchlistOverview do
   let(:overview) { described_class.new(WatchlistEntry.where(user: user)) }
 
   def add_entry(*traits, progress: nil, episodes: 12, **attributes)
-    anime = create(:title, episodes: episodes)
+    anime = create(:title, :tmdb_movie, kind: :tv, number_of_episodes: episodes)
     entry_attributes = { user: user, title: anime, **attributes }
     entry_attributes[:progress] = progress if progress
     create(:watchlist_entry, *traits, **entry_attributes)
+  end
+
+  def add_film(*traits, progress: 0, **attributes)
+    create(:watchlist_entry, *traits, user: user, title: create(:title, :tmdb_movie), progress: progress, **attributes)
   end
 
   describe "#counts" do
@@ -43,6 +47,13 @@ RSpec.describe WatchlistOverview do
       add_entry(:completed, progress: 12, episodes: 12)
 
       expect(overview.global_percent).to eq(65)
+    end
+
+    it "counts a film as one episode" do
+      add_entry(:watching, progress: 14, episodes: 28)
+      add_film(progress: 1, status: :completed)
+
+      expect(overview.global_percent).to eq(52)
     end
 
     it "leaves out the anime whose episode count is unknown" do

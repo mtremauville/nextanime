@@ -50,7 +50,7 @@ RSpec.describe "The watchlist page", type: :request do
     context "with entries" do
       let!(:to_watch) { create(:watchlist_entry, user: member) }
       let!(:being_watched) do
-        Array.new(2) { create(:watchlist_entry, :watching, user: member, title: create(:title, episodes: 12)) }
+        Array.new(2) { create(:watchlist_entry, :watching, user: member, title: create(:title, :tmdb_movie, kind: :tv, number_of_episodes: 12)) }
       end
 
       it "is titled after the watchlist" do

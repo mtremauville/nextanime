@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Organisms::WatchlistRemovalComponent, type: :component do
-  let(:anime) { create(:title, title_romaji: "Sousou no Frieren", title_english: "Frieren", episodes: 28) }
+  let(:anime) { create(:title, title_romaji: "Sousou no Frieren", title_english: "Frieren", number_of_episodes: 28) }
   let(:entry) { create(:watchlist_entry, :watching, progress: 14, title: anime) }
 
   def removal(status: nil)
@@ -40,7 +40,7 @@ RSpec.describe Organisms::WatchlistRemovalComponent, type: :component do
   end
 
   it "warns about the episode only when the number of episodes is unknown" do
-    anime.update!(episodes: nil)
+    anime.update!(number_of_episodes: nil)
 
     removal
 

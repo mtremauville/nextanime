@@ -1,5 +1,6 @@
 class WatchlistEntry < ApplicationRecord
   FULL_PERCENT = 100
+  FILM_EPISODES = 1
 
   belongs_to :user
   belongs_to :title
@@ -9,9 +10,11 @@ class WatchlistEntry < ApplicationRecord
   validates :title_id, uniqueness: { scope: :user_id }
   validates :progress, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
-  def total_episodes = title.episodes
+  # A film is watched in one go: it counts as one episode. Nil while the number of
+  # episodes of a series is unknown.
+  def total_episodes = title.kind_movie? ? FILM_EPISODES : title.number_of_episodes
 
-  # Nil while the number of episodes is unknown (an anime still airing).
+  # Nil while the number of episodes is unknown.
   def percent
     return unless known_total?
 

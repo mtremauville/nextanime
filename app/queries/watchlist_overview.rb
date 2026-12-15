@@ -14,7 +14,7 @@ class WatchlistOverview
 
   def total = counts.values.sum
 
-  # Entries whose episode count is unknown (anime still airing) are left out.
+  # Entries whose episode count is unknown are left out. A film counts as one episode.
   def global_percent
     known = progress_rows.select { |_progress, episodes| episodes.to_i.positive? }
     return if known.empty?
@@ -34,5 +34,5 @@ class WatchlistOverview
 
   attr_reader :entries
 
-  def progress_rows = entries.joins(:title).pluck(:progress, "titles.episodes")
+  def progress_rows = entries.preload(:title).map { |entry| [ entry.progress, entry.total_episodes ] }
 end
