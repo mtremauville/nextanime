@@ -15,9 +15,10 @@ RSpec.describe Organisms::SiteFooterComponent, type: :component do
     expect(page).to have_css("footer.na-site-footer")
   end
 
-  it "credits AniList for the data, next to the name of the site" do
-    expect(page).to have_css(".na-site-footer__copyright", text: "NextAnime · Données fournies par AniList")
-    expect(page).to have_link("AniList", href: "https://anilist.co/")
+  it "gives the name of the site, without crediting AniList any more" do
+    expect(page).to have_css(".na-site-footer__copyright", text: "NextAnime")
+    expect(page).to have_no_text("AniList")
+    expect(page).to have_no_link(href: "https://anilist.co/")
   end
 
   it "states the current year" do
@@ -58,7 +59,7 @@ RSpec.describe Organisms::SiteFooterComponent, type: :component do
   it "opens every source in a new tab, without giving it access to the page" do
     links = page.all("a[target='_blank']")
 
-    expect(links.map(&:text)).to contain_exactly("AniList", "JustWatch", "TMDB")
+    expect(links.map(&:text)).to contain_exactly("JustWatch", "TMDB")
     expect(links.map { |link| [ link[:target], link[:rel] ] }.uniq).to eq([ [ "_blank", "noopener noreferrer" ] ])
   end
 

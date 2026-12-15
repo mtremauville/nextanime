@@ -4,8 +4,7 @@ module Organisms
   class SiteFooterComponent < ViewComponent::Base
     SOURCES = {
       tmdb: "https://www.themoviedb.org/",
-      justwatch: "https://www.justwatch.com/",
-      anilist: "https://anilist.co/"
+      justwatch: "https://www.justwatch.com/"
     }.freeze
     AUDIENCES = %i[member visitor].freeze
 

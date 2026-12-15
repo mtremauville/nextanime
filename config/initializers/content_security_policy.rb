@@ -8,8 +8,8 @@ Rails.application.configure do
     policy.script_src :self
     policy.style_src :self, "https://fonts.googleapis.com"
     policy.font_src :self, "https://fonts.gstatic.com", :data
-    # The covers and banners come from AniList, the logos of the platforms from TMDB.
-    policy.img_src :self, "https://s4.anilist.co", "https://image.tmdb.org", :data
+    # The posters and the logos of the platforms come from TMDB.
+    policy.img_src :self, "https://image.tmdb.org", :data
     policy.connect_src :self
     policy.object_src :none
     policy.base_uri :self
