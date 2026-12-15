@@ -4,11 +4,14 @@ module Molecules
     WEEKDAY_FORMAT = "%a".freeze
     NUMBER_FORMAT = "%-d".freeze
     FULL_DAY_FORMAT = "%A %-d %B".freeze
+    MAX_DAYS = 14
 
     def initialize(days:)
       @days = days
       super()
     end
+
+    def render? = days.size <= MAX_DAYS
 
     private
 

@@ -1,6 +1,7 @@
 <% content_for :title, "Calendrier" %>
 
 <%= render Organisms::CalendarHeaderComponent.new(calendar: @calendar) %>
+<%= render Organisms::PeriodFormComponent.new(period: @period) %>
 
 <% if @calendar.empty? %>
   <%= render Molecules::EmptyStateComponent.new(title: t(".empty.title"), text: t(".empty.text"), link_label: t(".empty.link"), link_href: catalogue_path) %>
