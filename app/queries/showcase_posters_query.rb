@@ -1,21 +1,22 @@
-# The covers of the anime on the posters of the showcase (the landing page and the authentication
-# pages), by the name the showcase gives them. An anime that is not in the database yet, or has
-# no cover, is left out: its poster then keeps the gradient it has by default.
+# The posters of the titles on the posters of the showcase (the landing page and the authentication
+# pages), by the name the showcase gives them. A title that is not in the database yet, or has no
+# poster, is left out: its poster then keeps the gradient it has by default.
 class ShowcasePostersQuery
-  ANILIST_IDS = {
-    death_note: 1535,
-    perfect_blue: 437,
-    cowboy_bebop: 1,
-    chainsaw_man: 127_230,
-    eighty_six: 116_589
+  # Each name gives the kind and the TMDB id of its title: TMDB numbers films and series apart,
+  # so an id alone could be the wrong one.
+  TITLES = {
+    death_note: [ "tv", 13_916 ],
+    perfect_blue: [ "movie", 10_494 ],
+    cowboy_bebop: [ "tv", 30_991 ],
+    chainsaw_man: [ "tv", 114_410 ],
+    eighty_six: [ "tv", 100_565 ]
   }.freeze
 
   def call
-    covers = Title.where(anilist_id: ANILIST_IDS.values)
-                  .where.not(cover_image_url: nil)
-                  .pluck(:anilist_id, :cover_image_url)
-                  .to_h
+    posters = Title.where(tmdb_id: TITLES.values.map(&:last))
+                   .where.not(poster_path: nil)
+                   .index_by { |title| [ title.kind, title.tmdb_id ] }
 
-    ANILIST_IDS.filter_map { |name, anilist_id| [ name, covers[anilist_id] ] if covers.key?(anilist_id) }.to_h
+    TITLES.filter_map { |name, reference| [ name, posters[reference].poster_url ] if posters.key?(reference) }.to_h
   end
 end

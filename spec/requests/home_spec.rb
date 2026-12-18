@@ -74,23 +74,22 @@ RSpec.describe "Home", type: :request do
       end
     end
 
-    context "for a visitor, with the anime of the page in the database" do
-      before do
-        create(:title, anilist_id: 437, cover_image_url: "https://img.test/perfect-blue.jpg")
-        create(:title, anilist_id: 1535, cover_image_url: "https://img.test/death-note.jpg")
-        get root_path
+    context "for a visitor, with the titles of the page in the database" do
+      let!(:perfect_blue) { create(:title, :tmdb_movie, kind: :movie, tmdb_id: 10_494, poster_path: "/perfect-blue.jpg") }
+      let!(:death_note) { create(:title, :tmdb_movie, kind: :tv, tmdb_id: 13_916, poster_path: "/death-note.jpg") }
+
+      before { get root_path }
+
+      it "shows their posters on the posters of the hero" do
+        expect(document).to have_css(".na-hero__showcase img[src='#{perfect_blue.poster_url}']")
       end
 
-      it "shows their covers on the posters of the hero" do
-        expect(document).to have_css(".na-hero__showcase img[src='https://img.test/perfect-blue.jpg']")
+      it "shows the poster of the title that the visitor likes, in the example" do
+        expect(document).to have_css(".na-example__liked-poster img[src='#{death_note.poster_url}']")
       end
 
-      it "shows the cover of the anime that the visitor likes, in the example" do
-        expect(document).to have_css(".na-example__liked-poster img[src='https://img.test/death-note.jpg']")
-      end
-
-      it "shows the cover of a recommendation, in the example" do
-        expect(document).to have_css(".na-example-reco__poster img[src='https://img.test/perfect-blue.jpg']")
+      it "shows the poster of a recommendation, in the example" do
+        expect(document).to have_css(".na-example-reco__poster img[src='#{perfect_blue.poster_url}']")
       end
     end
 
