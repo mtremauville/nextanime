@@ -4,15 +4,15 @@ FactoryBot.define do
     sequence(:tmdb_id) { |number| 1_000_000 + number }
     sequence(:title) { |number| "Title #{number}" }
 
-    trait :anilist do
+    # A row that the AniList import left: it has no TMDB data and is not valid any more, so it
+    # is saved without the validations. It goes away with the AniList columns.
+    trait :legacy_anilist do
       kind { nil }
       tmdb_id { nil }
       title { nil }
       sequence(:anilist_id) { |number| number }
-      sequence(:title_romaji) { |number| "Title #{number}" }
-      format { :tv }
-      airing_status { :finished }
-      episodes { 12 }
+
+      to_create { |instance| instance.save!(validate: false) }
     end
 
     trait :with_poster do
