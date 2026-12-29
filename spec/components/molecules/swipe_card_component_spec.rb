@@ -11,7 +11,7 @@ RSpec.describe Molecules::SwipeCardComponent, type: :component do
       title: "Jujutsu Kaisen",
       kind: "tv",
       release_date: Date.new(2020, 10, 3),
-      episodes: 24
+      number_of_episodes: 24
     )
   end
 
@@ -49,7 +49,7 @@ RSpec.describe Molecules::SwipeCardComponent, type: :component do
   end
 
   it "uses the singular for a single episode" do
-    anime.update!(episodes: 1)
+    anime.update!(number_of_episodes: 1)
     render_card
 
     expect(page).to have_css(".na-swipe-card__meta", exact_text: "1 épisode")
@@ -75,7 +75,7 @@ RSpec.describe Molecules::SwipeCardComponent, type: :component do
 
   context "without episodes" do
     it "shows no metadata" do
-      anime.update!(episodes: nil)
+      anime.update!(number_of_episodes: nil)
       render_card
 
       expect(page).to have_no_css(".na-swipe-card__meta")

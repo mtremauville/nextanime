@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe TitleSummary do
   def anime_with(**attributes)
-    create(:title, :tmdb_movie, release_date: nil, episodes: nil, **attributes).reload
+    create(:title, :tmdb_movie, release_date: nil, **attributes).reload
   end
 
   describe "#badge" do
@@ -25,13 +25,13 @@ RSpec.describe TitleSummary do
 
   describe "#meta" do
     it "gives the number of episodes" do
-      anime = anime_with(episodes: 12)
+      anime = anime_with(number_of_episodes: 12)
 
       expect(described_class.new(anime.reload).meta).to eq("12 épisodes")
     end
 
     it "uses the singular for a single episode" do
-      expect(described_class.new(anime_with(episodes: 1)).meta).to eq("1 épisode")
+      expect(described_class.new(anime_with(number_of_episodes: 1)).meta).to eq("1 épisode")
     end
 
     it "is empty when the episodes are unknown" do

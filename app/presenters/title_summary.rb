@@ -23,7 +23,7 @@ class TitleSummary
   end
 
   def episodes_label
-    I18n.t("titles.episodes", count: anime.episodes) if anime.episodes
+    I18n.t("titles.episodes", count: anime.number_of_episodes) if anime.number_of_episodes
   end
 
   def joined(parts) = parts.compact.join(SEPARATOR).presence
