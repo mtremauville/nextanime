@@ -1,9 +1,13 @@
 require "rails_helper"
 
 RSpec.describe Title, type: :model do
-  subject(:anime) { build(:title) }
+  subject(:anime) { build(:title, :anilist) }
 
   it "has a valid factory" do
+    expect(build(:title)).to be_valid
+  end
+
+  it "has a valid AniList factory" do
     expect(anime).to be_valid
   end
 
@@ -98,7 +102,7 @@ RSpec.describe Title, type: :model do
     end
 
     it "ignores the titles that do not come from TMDB" do
-      create(:title, enriched_at: nil)
+      create(:title, :anilist, enriched_at: nil)
 
       expect(described_class.stale(7.days.ago)).to be_empty
     end
@@ -114,19 +118,19 @@ RSpec.describe Title, type: :model do
 
   describe "#display_title" do
     it "prefers the English title" do
-      anime = build(:title, title_romaji: "Shingeki no Kyojin", title_english: "Attack on Titan")
+      anime = build(:title, :anilist, title_romaji: "Shingeki no Kyojin", title_english: "Attack on Titan")
 
       expect(anime.display_title).to eq("Attack on Titan")
     end
 
     it "falls back to the romaji title when there is no English title" do
-      anime = build(:title, title_romaji: "Shingeki no Kyojin", title_english: nil)
+      anime = build(:title, :anilist, title_romaji: "Shingeki no Kyojin", title_english: nil)
 
       expect(anime.display_title).to eq("Shingeki no Kyojin")
     end
 
     it "falls back to the romaji title when the English title is blank" do
-      anime = build(:title, title_romaji: "Shingeki no Kyojin", title_english: "")
+      anime = build(:title, :anilist, title_romaji: "Shingeki no Kyojin", title_english: "")
 
       expect(anime.display_title).to eq("Shingeki no Kyojin")
     end
@@ -236,7 +240,7 @@ RSpec.describe Title, type: :model do
       end
 
       it "leaves out the titles that come from AniList" do
-        create(:title)
+        create(:title, :anilist)
 
         expect(described_class.awaiting_enrichment).to be_empty
       end

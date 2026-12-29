@@ -4,7 +4,7 @@ RSpec.describe Title do
   describe ".from_tmdb" do
     it "lists the titles that come from TMDB and leaves out those that come from AniList" do
       from_tmdb = create(:title, :tmdb_movie)
-      create(:title)
+      create(:title, :anilist)
 
       expect(described_class.from_tmdb).to contain_exactly(from_tmdb)
     end
