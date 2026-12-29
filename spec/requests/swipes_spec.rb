@@ -24,7 +24,7 @@ RSpec.describe "Swipes", type: :request do
 
     context "with anime in the catalog" do
       before do
-        create_list(:title, 3, :tmdb_movie, :with_poster)
+        create_list(:title, 3, :with_poster)
         get discover_path
       end
 
@@ -159,8 +159,8 @@ RSpec.describe "Swipes", type: :request do
   end
 
   describe "GET / choosing the kind" do
-    let!(:movie) { create(:title, :tmdb_movie, :with_poster, kind: :movie) }
-    let!(:series) { create(:title, :tmdb_movie, :with_poster, kind: :tv) }
+    let!(:movie) { create(:title, :with_poster, kind: :movie) }
+    let!(:series) { create(:title, :with_poster, kind: :tv) }
 
     it "draws only films when films are chosen" do
       get discover_path(kind: "movies")
@@ -202,7 +202,7 @@ RSpec.describe "Swipes", type: :request do
   end
 
   describe "GET / the kind choice" do
-    before { create(:title, :tmdb_movie, :with_poster, kind: :movie) }
+    before { create(:title, :with_poster, kind: :movie) }
 
     it "offers films and series, series only, or films only" do
       get discover_path
@@ -234,7 +234,7 @@ RSpec.describe "Swipes", type: :request do
   end
 
   describe "GET / once every anime has been swiped" do
-    let!(:anime) { create(:title, :tmdb_movie, :with_poster) }
+    let!(:anime) { create(:title, :with_poster) }
 
     it "sends the person to the recommendations" do
       user.create_taste_profile!.record_swipe(anime, liked: true)
@@ -246,7 +246,7 @@ RSpec.describe "Swipes", type: :request do
   end
 
   describe "GET / for a returning member" do
-    let!(:animes) { create_list(:title, 3, :tmdb_movie, :with_poster) }
+    let!(:animes) { create_list(:title, 3, :with_poster) }
 
     def swipe(anime, liked: true)
       post swipes_path, params: { title_id: anime.id, liked: liked }
@@ -306,7 +306,7 @@ RSpec.describe "Swipes", type: :request do
     let(:thriller) { create(:genre, name: "Thriller") }
     let(:liked) { create(:title, genres: [ thriller ]) }
 
-    before { create(:title, :tmdb_movie, :with_poster) }
+    before { create(:title, :with_poster) }
 
     it "shows the tastes the person loves in the side panel" do
       user.create_taste_profile!.record_swipe(liked, liked: true)

@@ -4,27 +4,27 @@ RSpec.describe CatalogueQuery, type: :query do
   def titles(page) = page.animes.map(&:title)
 
   def create_ranked_animes(count)
-    count.times { |index| create(:title, :tmdb_movie, title: "Title #{index}", popularity: 100 - index) }
+    count.times { |index| create(:title, title: "Title #{index}", popularity: 100 - index) }
   end
 
   describe "#call" do
     it "lists the most popular anime first" do
-      create(:title, :tmdb_movie, title: "Quiet", popularity: 10)
-      create(:title, :tmdb_movie, title: "Famous", popularity: 900)
+      create(:title, title: "Quiet", popularity: 10)
+      create(:title, title: "Famous", popularity: 900)
 
       expect(titles(described_class.new.call)).to eq(%w[Famous Quiet])
     end
 
     it "puts the anime without popularity last" do
-      create(:title, :tmdb_movie, title: "Unknown", popularity: nil)
-      create(:title, :tmdb_movie, title: "Known", popularity: 5)
+      create(:title, title: "Unknown", popularity: nil)
+      create(:title, title: "Known", popularity: 5)
 
       expect(titles(described_class.new.call)).to eq(%w[Known Unknown])
     end
 
     it "keeps the order stable between anime of the same popularity" do
-      create(:title, :tmdb_movie, title: "First", popularity: 50)
-      create(:title, :tmdb_movie, title: "Second", popularity: 50)
+      create(:title, title: "First", popularity: 50)
+      create(:title, title: "Second", popularity: 50)
 
       expect(titles(described_class.new.call)).to eq(%w[First Second])
     end
@@ -100,7 +100,7 @@ RSpec.describe CatalogueQuery, type: :query do
     end
 
     it "loads what a card needs beforehand" do
-      create(:title, :tmdb_movie)
+      create(:title)
 
       anime = described_class.new.call.animes.first
 
@@ -110,7 +110,7 @@ RSpec.describe CatalogueQuery, type: :query do
 
   describe "#call with a search" do
     def create_anime(title, **attributes)
-      create(:title, :tmdb_movie, title: title, **attributes)
+      create(:title, title: title, **attributes)
     end
 
     def search_titles(text) = titles(described_class.new(search: text).call)

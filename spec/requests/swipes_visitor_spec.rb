@@ -26,7 +26,7 @@ RSpec.describe "Swipes as a visitor", type: :request do
   end
 
   describe "POST /swipes" do
-    let(:title) { create(:title, :tmdb_movie, :with_poster) }
+    let(:title) { create(:title, :with_poster) }
     let(:params) { { title_id: title.id, liked: true, position: 1, total: 24 } }
 
     it "refuses the request" do

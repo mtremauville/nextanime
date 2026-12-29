@@ -3,8 +3,8 @@ require "rails_helper"
 RSpec.describe "Choosing what to swipe", type: :system do
   include Warden::Test::Helpers
 
-  let!(:movie) { create(:title, :tmdb_movie, :with_poster, kind: :movie) }
-  let!(:series) { create(:title, :tmdb_movie, :with_poster, kind: :tv) }
+  let!(:movie) { create(:title, :with_poster, kind: :movie) }
+  let!(:series) { create(:title, :with_poster, kind: :tv) }
 
   before do
     Warden.test_mode!

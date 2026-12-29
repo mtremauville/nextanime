@@ -14,8 +14,8 @@ RSpec.describe TitleSyncJob, type: :job do
   end
 
   it "refreshes the titles that were not enriched for a week" do
-    stale = create(:title, :tmdb_movie, enriched_at: 8.days.ago)
-    create(:title, :tmdb_movie, enriched_at: 1.day.ago)
+    stale = create(:title, enriched_at: 8.days.ago)
+    create(:title, enriched_at: 1.day.ago)
 
     described_class.perform_now
 
@@ -24,9 +24,9 @@ RSpec.describe TitleSyncJob, type: :job do
 
   it "refreshes at most one batch, the oldest titles first" do
     stub_const("TitleSyncJob::BATCH_SIZE", 2)
-    oldest = create(:title, :tmdb_movie, enriched_at: 30.days.ago)
-    old = create(:title, :tmdb_movie, enriched_at: 10.days.ago)
-    create(:title, :tmdb_movie, enriched_at: 8.days.ago)
+    oldest = create(:title, enriched_at: 30.days.ago)
+    old = create(:title, enriched_at: 10.days.ago)
+    create(:title, enriched_at: 8.days.ago)
 
     described_class.perform_now
 

@@ -9,7 +9,7 @@ RSpec.describe TitleWhereToWatch do
   let(:enriched_at) { Time.current }
   let(:title) { "Dune" }
   let(:anime) do
-    create(:title, :tmdb_movie, kind: "movie", tmdb_id: 1,
+    create(:title, kind: "movie", tmdb_id: 1,
                    title: title, watch_links: watch_links, enriched_at: enriched_at)
   end
   let(:crunchyroll) { create(:streaming_platform, name: "Crunchyroll", slug: "crunchyroll") }

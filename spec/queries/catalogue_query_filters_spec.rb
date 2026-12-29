@@ -11,14 +11,14 @@ RSpec.describe CatalogueQuery, "with filters" do
 
   describe "without any filter" do
     it "lists every anime" do
-      create(:title, :tmdb_movie, title: "Alpha")
-      create(:title, :tmdb_movie, title: "Beta")
+      create(:title, title: "Alpha")
+      create(:title, title: "Beta")
 
       expect(titles_for).to match_array(%w[Alpha Beta])
     end
 
     it "does not need filters at all" do
-      create(:title, :tmdb_movie, title: "Alpha")
+      create(:title, title: "Alpha")
 
       expect(described_class.new.call.animes.map(&:title)).to eq(%w[Alpha])
     end
@@ -29,9 +29,9 @@ RSpec.describe CatalogueQuery, "with filters" do
     let(:comedy) { create(:genre, name: "Comedy") }
 
     before do
-      create(:title, :tmdb_movie, title: "Both", genres: [ action, comedy ])
-      create(:title, :tmdb_movie, title: "Only action", genres: [ action ])
-      create(:title, :tmdb_movie, title: "No genre")
+      create(:title, title: "Both", genres: [ action, comedy ])
+      create(:title, title: "Only action", genres: [ action ])
+      create(:title, title: "No genre")
     end
 
     it "keeps the anime of one genre" do
@@ -49,9 +49,9 @@ RSpec.describe CatalogueQuery, "with filters" do
 
   describe "several filters at once" do
     before do
-      create(:title, :tmdb_movie, title: "Series of autumn", kind: "tv", vote_average: 8)
-      create(:title, :tmdb_movie, title: "Film of autumn", kind: "movie", vote_average: 8)
-      create(:title, :tmdb_movie, title: "Series of spring", kind: "tv", vote_average: 5)
+      create(:title, title: "Series of autumn", kind: "tv", vote_average: 8)
+      create(:title, title: "Film of autumn", kind: "movie", vote_average: 8)
+      create(:title, title: "Series of spring", kind: "tv", vote_average: 5)
     end
 
     it "keeps only the anime that fit all of them" do
@@ -65,8 +65,8 @@ RSpec.describe CatalogueQuery, "with filters" do
 
   describe "the page" do
     before do
-      create_list(:title, 3, :tmdb_movie, kind: "tv")
-      create_list(:title, 2, :tmdb_movie, kind: "movie")
+      create_list(:title, 3, kind: "tv")
+      create_list(:title, 2, kind: "movie")
     end
 
     it "counts and splits only the anime that are kept" do

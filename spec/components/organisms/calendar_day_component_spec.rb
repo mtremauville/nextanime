@@ -12,7 +12,7 @@ RSpec.describe Organisms::CalendarDayComponent, type: :component do
   end
 
   def release_of(name)
-    ReleaseCalendar::Release.new(title: create(:title, :tmdb_movie, title: name), label: :theatrical, date: saturday)
+    ReleaseCalendar::Release.new(title: create(:title, title: name), label: :theatrical, date: saturday)
   end
 
   it "names a day with its weekday and its number" do

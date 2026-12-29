@@ -5,7 +5,7 @@ RSpec.describe "Showcase of the authentication pages", type: :request do
 
   %i[new_user_session_path new_user_registration_path new_user_password_path].each do |route|
     it "shows the posters of the titles on the posters of #{route}" do
-      perfect_blue = create(:title, :tmdb_movie, kind: :movie, tmdb_id: 10_494, poster_path: "/perfect-blue.jpg")
+      perfect_blue = create(:title, kind: :movie, tmdb_id: 10_494, poster_path: "/perfect-blue.jpg")
 
       get public_send(route)
 

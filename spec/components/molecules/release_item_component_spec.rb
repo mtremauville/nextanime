@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Molecules::ReleaseItemComponent, type: :component do
-  let(:title) { create(:title, :tmdb_movie, title: "Frieren", release_date: Date.new(2026, 10, 23), poster_path: "/frieren.jpg") }
+  let(:title) { create(:title, title: "Frieren", release_date: Date.new(2026, 10, 23), poster_path: "/frieren.jpg") }
   let(:release) { ReleaseCalendar::Release.new(title: title, label: :theatrical, date: Date.new(2026, 10, 23)) }
 
   def render_item(item = release, **options) = render_inline(described_class.new(release: item, **options))
@@ -40,7 +40,7 @@ RSpec.describe Molecules::ReleaseItemComponent, type: :component do
   end
 
   it "shows a colored block when the title has no poster" do
-    no_poster = create(:title, :tmdb_movie)
+    no_poster = create(:title)
 
     render_item(ReleaseCalendar::Release.new(title: no_poster, label: :theatrical, date: Date.new(2026, 10, 23)))
 

@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Browsing the catalogue", type: :system, js: true do
   before do
     13.times do |index|
-      create(:title, :tmdb_movie, title: "Title #{index}", popularity: 1000 - index,
+      create(:title, title: "Title #{index}", popularity: 1000 - index,
                      poster_path: "/cover.jpg")
     end
   end
@@ -40,7 +40,7 @@ RSpec.describe "Browsing the catalogue", type: :system, js: true do
 
   def create_monsters
     13.times do |index|
-      create(:title, :tmdb_movie, title: "Monster #{index}", popularity: 500 - index,
+      create(:title, title: "Monster #{index}", popularity: 500 - index,
                      poster_path: "/cover.jpg")
     end
   end

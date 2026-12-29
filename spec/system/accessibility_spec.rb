@@ -8,7 +8,7 @@ RSpec.describe "Accessibility of the pages", type: :system, js: true do
   let(:wcag_aa) { %i[wcag2a wcag2aa wcag21a wcag21aa] }
   let(:genre) { create(:genre, name: "Thriller") }
   let!(:anime) do
-    create(:title, :tmdb_movie, kind: :tv, title: "Close Series", genres: [ genre ],
+    create(:title, kind: :tv, title: "Close Series", genres: [ genre ],
                    overview: "A dark story.", number_of_episodes: 12, poster_path: "/cover.jpg")
   end
   let(:user) { create(:user) }
@@ -32,7 +32,7 @@ RSpec.describe "Accessibility of the pages", type: :system, js: true do
 
   before do
     3.times do |index|
-      create(:title, :tmdb_movie, title: "Title #{index}", genres: [ genre ], popularity: 100 - index,
+      create(:title, title: "Title #{index}", genres: [ genre ], popularity: 100 - index,
                      poster_path: "/cover.jpg")
     end
     Warden.test_mode!
@@ -42,7 +42,7 @@ RSpec.describe "Accessibility of the pages", type: :system, js: true do
 
   def sign_in_with_a_taste_profile
     user.create_taste_profile!.record_swipe(anime, liked: true)
-    create(:watchlist_entry, :watching, user: user, title: create(:title, :tmdb_movie, kind: :tv, number_of_episodes: 13))
+    create(:watchlist_entry, :watching, user: user, title: create(:title, kind: :tv, number_of_episodes: 13))
     login_as(user, scope: :user)
   end
 
@@ -144,7 +144,7 @@ RSpec.describe "Accessibility of the pages", type: :system, js: true do
         end
 
         it "has no WCAG AA violation in the catalogue with an active filter" do
-          create(:title, :tmdb_movie, title: "Film", genres: [ genre ])
+          create(:title, title: "Film", genres: [ genre ])
           visit catalogue_path(kinds: %w[movie tv], min_rating: "7")
           expect(page).to have_css(".na-filter-chip")
           audit_in_theme(theme)

@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Organisms::WatchlistRemovalComponent, type: :component do
-  let(:anime) { create(:title, :tmdb_movie, kind: :tv, title: "Frieren", number_of_episodes: 28) }
+  let(:anime) { create(:title, kind: :tv, title: "Frieren", number_of_episodes: 28) }
   let(:entry) { create(:watchlist_entry, :watching, progress: 14, title: anime) }
 
   def removal(status: nil)
@@ -57,7 +57,7 @@ RSpec.describe Organisms::WatchlistRemovalComponent, type: :component do
   end
 
   it "does not talk about episodes when the entry is a film" do
-    film_entry = create(:watchlist_entry, :completed, progress: 1, title: create(:title, :tmdb_movie))
+    film_entry = create(:watchlist_entry, :completed, progress: 1, title: create(:title))
 
     render_inline(described_class.new(entry: film_entry))
 

@@ -8,7 +8,7 @@ RSpec.describe Tmdb::TitleEnricher, "details of the sheet" do
   let(:fixture) { "details_movie" }
   let(:extra) { {} }
   let(:sheet) { JSON.parse(file_fixture("tmdb/#{fixture}.json").read).merge(extra) }
-  let(:title) { create(:title, :tmdb_movie) }
+  let(:title) { create(:title) }
 
   describe "#enrich" do
     context "with a film" do
@@ -43,7 +43,7 @@ RSpec.describe Tmdb::TitleEnricher, "details of the sheet" do
 
     context "with a series that is still running" do
       let(:fixture) { "details_tv" }
-      let(:title) { create(:title, :tmdb_movie, kind: "tv") }
+      let(:title) { create(:title, kind: "tv") }
       let(:extra) do
         {
           "status" => "Returning Series", "number_of_seasons" => 3, "number_of_episodes" => 30,
@@ -63,7 +63,7 @@ RSpec.describe Tmdb::TitleEnricher, "details of the sheet" do
 
     context "with a series that is over" do
       let(:fixture) { "details_tv" }
-      let(:title) { create(:title, :tmdb_movie, kind: "tv", next_air_date: Date.new(2026, 1, 1)) }
+      let(:title) { create(:title, kind: "tv", next_air_date: Date.new(2026, 1, 1)) }
       let(:extra) do
         { "status" => "Ended", "number_of_seasons" => 2, "number_of_episodes" => 20, "next_episode_to_air" => nil }
       end
@@ -77,7 +77,7 @@ RSpec.describe Tmdb::TitleEnricher, "details of the sheet" do
 
     context "when the next episode has no date yet" do
       let(:fixture) { "details_tv" }
-      let(:title) { create(:title, :tmdb_movie, kind: "tv") }
+      let(:title) { create(:title, kind: "tv") }
       let(:extra) { { "next_episode_to_air" => { "air_date" => nil } } }
 
       it "stores no next broadcast" do

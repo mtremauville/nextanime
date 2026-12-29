@@ -75,8 +75,8 @@ RSpec.describe "Home", type: :request do
     end
 
     context "for a visitor, with the titles of the page in the database" do
-      let!(:perfect_blue) { create(:title, :tmdb_movie, kind: :movie, tmdb_id: 10_494, poster_path: "/perfect-blue.jpg") }
-      let!(:death_note) { create(:title, :tmdb_movie, kind: :tv, tmdb_id: 13_916, poster_path: "/death-note.jpg") }
+      let!(:perfect_blue) { create(:title, kind: :movie, tmdb_id: 10_494, poster_path: "/perfect-blue.jpg") }
+      let!(:death_note) { create(:title, kind: :tv, tmdb_id: 13_916, poster_path: "/death-note.jpg") }
 
       before { get root_path }
 

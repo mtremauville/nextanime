@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe TitleDetails do
   def title_with(kind: "movie", genres: [], keywords: [], **attributes)
-    title = create(:title, :tmdb_movie, kind: kind, **attributes, genres: genres.map { |name| create(:genre, name: name) })
+    title = create(:title, kind: kind, **attributes, genres: genres.map { |name| create(:genre, name: name) })
     keywords.each { |name| create(:title_keyword, title: title, keyword: create(:keyword, name: name)) }
     title.reload
   end

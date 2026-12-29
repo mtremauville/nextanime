@@ -7,7 +7,7 @@ RSpec.describe Tmdb::TitleEnricher do
   let(:availabilities) { instance_double(Tmdb::AvailabilityImporter, replace_offers: links) }
   let(:sheet) { JSON.parse(file_fixture("tmdb/details_movie.json").read) }
   let(:links) { { "FR" => "https://www.themoviedb.org/movie/603/watch?locale=FR" } }
-  let(:title) { create(:title, :tmdb_movie, kind: "movie", tmdb_id: 603, title: "Matrix") }
+  let(:title) { create(:title, kind: "movie", tmdb_id: 603, title: "Matrix") }
 
   def keywords_of(record)
     record.reload.keywords.pluck(:tmdb_keyword_id, :name)
@@ -76,7 +76,7 @@ RSpec.describe Tmdb::TitleEnricher do
 
     context "for a series" do
       let(:sheet) { JSON.parse(file_fixture("tmdb/details_tv.json").read) }
-      let(:title) { create(:title, :tmdb_movie, kind: "tv", tmdb_id: 209_867, title: "Frieren") }
+      let(:title) { create(:title, kind: "tv", tmdb_id: 209_867, title: "Frieren") }
 
       it "asks TMDB for the sheet of a series" do
         enricher.enrich(title)

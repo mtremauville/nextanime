@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Organisms::CatalogueItemsComponent, type: :component do
-  let(:monster) { create(:title, :tmdb_movie, title: "Monster", poster_path: "/monster.jpg") }
+  let(:monster) { create(:title, title: "Monster", poster_path: "/monster.jpg") }
   let(:scorer) { instance_double(MatchScorer, percentage: 87) }
 
   def render_items(animes:, scorer: nil)
@@ -9,7 +9,7 @@ RSpec.describe Organisms::CatalogueItemsComponent, type: :component do
   end
 
   it "renders one item for each anime" do
-    render_items(animes: [ monster, create(:title, :tmdb_movie, title: "Frieren") ])
+    render_items(animes: [ monster, create(:title, title: "Frieren") ])
 
     expect(page).to have_css("li[data-role='catalogue-item']", count: 2)
   end
@@ -47,8 +47,8 @@ RSpec.describe Organisms::CatalogueItemsComponent, type: :component do
 
   describe "the anime of the watchlist" do
     it "marks the anime whose id it is given, and only them" do
-      monster = create(:title, :tmdb_movie, title: "Monster")
-      pluto = create(:title, :tmdb_movie, title: "Pluto")
+      monster = create(:title, title: "Monster")
+      pluto = create(:title, title: "Pluto")
 
       render_inline(described_class.new(animes: [ monster, pluto ], listed_ids: Set.new([ monster.id ])))
 

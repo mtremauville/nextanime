@@ -11,8 +11,8 @@ RSpec.describe "Recommendations of films and series", type: :request do
   before { sign_in user }
 
   it "shows the TMDB poster of a recommended title" do
-    liked = create(:title, :tmdb_movie)
-    create(:title, :tmdb_movie, :with_poster)
+    liked = create(:title)
+    create(:title, :with_poster)
     profile.record_swipe(liked, liked: true)
 
     get recommendations_path
@@ -21,8 +21,8 @@ RSpec.describe "Recommendations of films and series", type: :request do
   end
 
   it "speaks of films and series when nothing is left to recommend" do
-    profile.record_swipe(create(:title, :tmdb_movie), liked: true)
-    profile.record_swipe(create(:title, :tmdb_movie), liked: false)
+    profile.record_swipe(create(:title), liked: true)
+    profile.record_swipe(create(:title), liked: false)
 
     get recommendations_path
 

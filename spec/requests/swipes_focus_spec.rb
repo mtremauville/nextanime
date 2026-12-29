@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Swipes focus after the last card", type: :request do
-  let(:title) { create(:title, :tmdb_movie, :with_poster) }
+  let(:title) { create(:title, :with_poster) }
   let(:turbo_stream_accept) { { "Accept" => "text/vnd.turbo-stream.html" } }
   let(:focus_marker) { 'data-controller="focus-on-connect"' }
 

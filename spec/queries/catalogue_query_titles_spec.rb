@@ -7,7 +7,7 @@ RSpec.describe CatalogueQuery do
   end
 
   def create_title(title, **attributes)
-    create(:title, :tmdb_movie, title: title, **attributes)
+    create(:title, title: title, **attributes)
   end
 
   describe "the kinds" do

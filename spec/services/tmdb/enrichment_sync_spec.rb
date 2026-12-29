@@ -4,9 +4,9 @@ RSpec.describe Tmdb::EnrichmentSync do
   subject(:sync) { described_class.new(enricher: enricher) }
 
   let(:enricher) { instance_double(Tmdb::TitleEnricher) }
-  let(:first_title) { create(:title, :tmdb_movie, kind: "movie", tmdb_id: 1, title: "Matrix") }
-  let(:second_title) { create(:title, :tmdb_movie, kind: "tv", tmdb_id: 2, title: "Frieren") }
-  let(:failing_title) { create(:title, :tmdb_movie, kind: "movie", tmdb_id: 3, title: "Broken") }
+  let(:first_title) { create(:title, kind: "movie", tmdb_id: 1, title: "Matrix") }
+  let(:second_title) { create(:title, kind: "tv", tmdb_id: 2, title: "Frieren") }
+  let(:failing_title) { create(:title, kind: "movie", tmdb_id: 3, title: "Broken") }
 
   describe "#call" do
     before do
