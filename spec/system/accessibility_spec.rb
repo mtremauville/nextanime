@@ -8,8 +8,8 @@ RSpec.describe "Accessibility of the pages", type: :system, js: true do
   let(:wcag_aa) { %i[wcag2a wcag2aa wcag21a wcag21aa] }
   let(:genre) { create(:genre, name: "Thriller") }
   let!(:anime) do
-    create(:title, title_romaji: "Close Series", title_english: nil, genres: [ genre ], format: :tv,
-                   description: "A dark story.", episodes: 12, cover_image_url: "https://img.test/cover.jpg")
+    create(:title, :tmdb_movie, kind: :tv, title: "Close Series", genres: [ genre ],
+                   overview: "A dark story.", number_of_episodes: 12, poster_path: "/cover.jpg")
   end
   let(:user) { create(:user) }
 
@@ -32,8 +32,8 @@ RSpec.describe "Accessibility of the pages", type: :system, js: true do
 
   before do
     3.times do |index|
-      create(:title, title_romaji: "Title #{index}", title_english: nil, genres: [ genre ], popularity: 100 - index,
-                     cover_image_url: "https://img.test/cover.jpg")
+      create(:title, :tmdb_movie, title: "Title #{index}", genres: [ genre ], popularity: 100 - index,
+                     poster_path: "/cover.jpg")
     end
     Warden.test_mode!
   end
@@ -42,7 +42,7 @@ RSpec.describe "Accessibility of the pages", type: :system, js: true do
 
   def sign_in_with_a_taste_profile
     user.create_taste_profile!.record_swipe(anime, liked: true)
-    create(:watchlist_entry, :watching, user: user, title: create(:title, episodes: 13))
+    create(:watchlist_entry, :watching, user: user, title: create(:title, :tmdb_movie, kind: :tv, number_of_episodes: 13))
     login_as(user, scope: :user)
   end
 

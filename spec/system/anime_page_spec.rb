@@ -4,7 +4,7 @@ RSpec.describe "Opening the page of an anime", type: :system, js: true do
   include Warden::Test::Helpers
 
   let(:thriller) { create(:genre, name: "Thriller") }
-  let!(:liked) { create(:title, title_romaji: "Liked One", title_english: nil, genres: [ thriller ], format: :tv) }
+  let!(:liked) { create(:title, :tmdb_movie, kind: :tv, title: "Liked One", genres: [ thriller ]) }
   let(:user) { create(:user) }
 
   before do
