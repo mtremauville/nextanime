@@ -137,8 +137,8 @@ class CatalogueQuery
   end
 
   def searched_animes
-    return Title.from_tmdb if search.empty?
+    return Title.all if search.empty?
 
-    Title.from_tmdb.where(MATCHING_SEARCH, pattern: "%#{Title.sanitize_sql_like(search)}%")
+    Title.where(MATCHING_SEARCH, pattern: "%#{Title.sanitize_sql_like(search)}%")
   end
 end

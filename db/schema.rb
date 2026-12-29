@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_132158) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_194800) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -120,31 +120,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_132158) do
   end
 
   create_table "titles", force: :cascade do |t|
-    t.integer "anilist_id"
-    t.string "title_romaji"
-    t.string "title_english"
-    t.string "title_native"
-    t.text "description"
-    t.string "cover_image_url"
-    t.string "banner_image_url"
-    t.string "format"
-    t.string "airing_status"
-    t.string "season"
-    t.integer "season_year"
-    t.integer "episodes"
-    t.integer "duration"
-    t.integer "average_score"
     t.float "popularity"
-    t.date "start_date"
-    t.date "end_date"
-    t.integer "next_episode"
-    t.datetime "next_airing_at"
     t.datetime "synced_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.string "kind"
-    t.integer "tmdb_id"
-    t.string "title"
+    t.string "kind", null: false
+    t.integer "tmdb_id", null: false
+    t.string "title", null: false
     t.string "original_title"
     t.text "overview"
     t.string "poster_path"
@@ -160,10 +142,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_132158) do
     t.integer "number_of_seasons"
     t.integer "number_of_episodes"
     t.date "next_air_date"
-    t.index ["anilist_id"], name: "index_titles_on_anilist_id", unique: true
     t.index ["kind", "tmdb_id"], name: "index_titles_on_kind_and_tmdb_id", unique: true
-    t.check_constraint "(tmdb_id IS NULL) = (kind IS NULL)", name: "titles_tmdb_id_and_kind_together"
-    t.check_constraint "anilist_id IS NOT NULL OR tmdb_id IS NOT NULL", name: "titles_have_a_source_id"
   end
 
   create_table "users", force: :cascade do |t|

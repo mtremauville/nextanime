@@ -1,15 +1,6 @@
 require "rails_helper"
 
 RSpec.describe Title do
-  describe ".from_tmdb" do
-    it "lists the titles that come from TMDB and leaves out those that come from AniList" do
-      from_tmdb = create(:title)
-      create(:title, :legacy_anilist)
-
-      expect(described_class.from_tmdb).to contain_exactly(from_tmdb)
-    end
-  end
-
   describe "#poster_url" do
     it "gives the address of the poster at the width of a card" do
       title = build(:title, poster_path: "/chihiro.jpg")

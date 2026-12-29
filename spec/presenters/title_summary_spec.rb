@@ -15,12 +15,6 @@ RSpec.describe TitleSummary do
     it "keeps the kind alone when the date is unknown" do
       expect(described_class.new(anime_with(kind: "movie")).badge).to eq("Film")
     end
-
-    it "is empty when the kind and the date are unknown" do
-      anime = create(:title, :legacy_anilist, release_date: nil)
-
-      expect(described_class.new(anime).badge).to be_nil
-    end
   end
 
   describe "#meta" do

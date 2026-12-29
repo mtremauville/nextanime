@@ -62,16 +62,6 @@ RSpec.describe Molecules::SwipeCardComponent, type: :component do
     expect(page).to have_no_css("span.na-tag", text: "Comédie")
   end
 
-  context "without kind nor release date" do
-    let(:anime) { create(:title, :legacy_anilist, release_date: nil) }
-
-    it "shows no badge" do
-      render_card
-
-      expect(page).to have_no_css(".na-swipe-card__badge")
-    end
-  end
-
   context "without episodes" do
     it "shows no metadata" do
       anime.update!(number_of_episodes: nil)

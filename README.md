@@ -7,7 +7,7 @@ NextAnime recommande des anime par swipe : tu notes quelques références, l'app
 - **Swipe** pour cerner ses goûts, sans créer de compte
 - **Recommandations** personnalisées à partir des swipes
 - **Catalogue** filtrable et fiche détaillée de chaque anime
-- **Disponibilités de streaming** selon le pays, avec un lien vers la plateforme
+- **Disponibilités de streaming** selon le pays, avec un lien vers la plateforme : la recherche du titre sur la plateforme quand elle existe (`config/streaming_platform_searches.yml`), sinon sa page d'accueil (`config/streaming_platform_homepages.yml`)
 - **Watchlist** et **calendrier** des sorties
 - **Compte** (Devise) avec export et suppression des données depuis le profil
 - **Politique de confidentialité** et balises de partage (Open Graph, Twitter Card)

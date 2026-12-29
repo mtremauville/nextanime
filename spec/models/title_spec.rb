@@ -36,16 +36,8 @@ RSpec.describe Title, type: :model do
   end
 
   describe "database constraints" do
-    it "refuses a TMDB id that comes without a kind" do
-      title = build(:title, kind: nil)
-
-      expect { title.save(validate: false) }.to raise_error(ActiveRecord::CheckViolation, /titles_tmdb_id_and_kind_together/)
-    end
-
-    it "refuses a title that has no source id at all" do
-      title = build(:title, kind: nil, tmdb_id: nil)
-
-      expect { title.save(validate: false) }.to raise_error(ActiveRecord::CheckViolation, /titles_have_a_source_id/)
+    %i[title kind tmdb_id].each do |column|
+      it { is_expected.to have_db_column(column).with_options(null: false) }
     end
   end
 
@@ -87,12 +79,6 @@ RSpec.describe Title, type: :model do
 
     it "ignores the titles enriched since the date" do
       create(:title, enriched_at: 1.hour.ago)
-
-      expect(described_class.stale(7.days.ago)).to be_empty
-    end
-
-    it "ignores the titles that do not come from TMDB" do
-      create(:title, :legacy_anilist, enriched_at: nil)
 
       expect(described_class.stale(7.days.ago)).to be_empty
     end
@@ -141,12 +127,6 @@ RSpec.describe Title, type: :model do
         create(:title, enriched_at: Time.current)
 
         expect(described_class.awaiting_enrichment).to contain_exactly(waiting)
-      end
-
-      it "leaves out the titles that come from AniList" do
-        create(:title, :legacy_anilist)
-
-        expect(described_class.awaiting_enrichment).to be_empty
       end
     end
   end

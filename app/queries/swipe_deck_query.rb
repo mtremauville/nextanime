@@ -30,7 +30,7 @@ class SwipeDeckQuery
   attr_reader :size, :excluding, :kind, :random
 
   def candidates
-    titles = Title.from_tmdb.where.not(poster_path: nil).where.not(id: excluding)
+    titles = Title.where.not(poster_path: nil).where.not(id: excluding)
     titles = titles.where(kind: kind) if kind
 
     titles.includes(:genres)

@@ -27,10 +27,6 @@ RSpec.describe TitleDetails do
     it "gives the kind alone when the release date is unknown" do
       expect(details_of(title_with).eyebrow).to eq("Film")
     end
-
-    it "is empty when nothing is known" do
-      expect(details_of(create(:title, :legacy_anilist)).eyebrow).to be_nil
-    end
   end
 
   describe "#meta" do
