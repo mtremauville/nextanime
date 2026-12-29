@@ -17,7 +17,7 @@ RSpec.describe "tmdb:enrich" do
   end
 
   def tmdb_title(tmdb_id, **attributes)
-    create(:title, anilist_id: nil, title_romaji: nil, kind: "movie", tmdb_id: tmdb_id, title: "Title #{tmdb_id}", **attributes)
+    create(:title, :tmdb_movie, kind: "movie", tmdb_id: tmdb_id, title: "Title #{tmdb_id}", **attributes)
   end
 
   context "with a double for the titles awaiting enrichment" do
