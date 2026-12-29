@@ -13,8 +13,8 @@ RSpec.describe "The wording of the watchlist page", type: :request do
   end
 
   it "counts the listed titles" do
-    create(:watchlist_entry, :watching, user: member, title: create(:title, :tmdb_movie))
-    create(:watchlist_entry, user: member, title: create(:title, :tmdb_movie))
+    create(:watchlist_entry, :watching, user: member, title: create(:title))
+    create(:watchlist_entry, user: member, title: create(:title))
 
     get watchlist_path
 
@@ -22,7 +22,7 @@ RSpec.describe "The wording of the watchlist page", type: :request do
   end
 
   it "counts a single title in the singular" do
-    create(:watchlist_entry, user: member, title: create(:title, :tmdb_movie))
+    create(:watchlist_entry, user: member, title: create(:title))
 
     get watchlist_path
 

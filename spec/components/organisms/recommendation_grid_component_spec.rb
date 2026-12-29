@@ -4,10 +4,10 @@ RSpec.describe Organisms::RecommendationGridComponent, type: :component do
   subject(:render_grid) { render_inline(described_class.new(recommendations: recommendations)) }
 
   let(:perfect_blue) do
-    create(:title, :tmdb_movie, title: "Perfect Blue", release_date: Date.new(1997, 8, 5),
+    create(:title, title: "Perfect Blue", release_date: Date.new(1997, 8, 5),
                    poster_path: "/perfect-blue.jpg", genres: [ create(:genre, name: "Thriller") ])
   end
-  let(:monster) { create(:title, :tmdb_movie, title: "Monster", kind: "tv") }
+  let(:monster) { create(:title, title: "Monster", kind: "tv") }
   let(:recommendations) do
     [ Recommendation.new(title: perfect_blue, score: 0.94), Recommendation.new(title: monster, score: 0.8) ]
   end

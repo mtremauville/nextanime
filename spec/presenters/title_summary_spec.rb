@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe TitleSummary do
   def anime_with(**attributes)
-    create(:title, :tmdb_movie, release_date: nil, **attributes).reload
+    create(:title, release_date: nil, **attributes).reload
   end
 
   describe "#badge" do

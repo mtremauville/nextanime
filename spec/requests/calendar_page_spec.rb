@@ -14,7 +14,7 @@ RSpec.describe "The calendar page", type: :request do
   end
 
   def film_released(name, day, country: "FR", type: "theatrical")
-    create(:title, :tmdb_movie, title: name).tap do |film|
+    create(:title, title: name).tap do |film|
       TitleRelease.create!(title: film, country_code: country, release_type: type, release_date: Date.new(2026, 10, day))
     end
   end
@@ -77,7 +77,7 @@ RSpec.describe "The calendar page", type: :request do
   end
 
   it "lists a series under the day of its first broadcast" do
-    create(:title, :tmdb_movie, kind: :tv, title: "Neon Requiem", release_date: Date.new(2026, 10, 24))
+    create(:title, kind: :tv, title: "Neon Requiem", release_date: Date.new(2026, 10, 24))
 
     show_calendar
 
@@ -187,7 +187,7 @@ RSpec.describe "The calendar page", type: :request do
   describe "the kind" do
     before do
       film_released("Glitch Samurai", 23)
-      create(:title, :tmdb_movie, kind: :tv, title: "Neon Requiem", release_date: Date.new(2026, 10, 24))
+      create(:title, kind: :tv, title: "Neon Requiem", release_date: Date.new(2026, 10, 24))
     end
 
     it "offers all the releases, the films and the series, everything being shown at first" do

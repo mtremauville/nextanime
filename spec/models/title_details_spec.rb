@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Title, "details from TMDB" do
-  subject(:title) { build(:title, :tmdb_movie) }
+  subject(:title) { build(:title) }
 
   %i[runtime number_of_seasons number_of_episodes].each do |attribute|
     describe attribute.to_s do
@@ -34,14 +34,14 @@ RSpec.describe Title, "details from TMDB" do
   end
 
   it "has no detail until TMDB gives one" do
-    expect(create(:title, :tmdb_movie)).to have_attributes(
+    expect(create(:title)).to have_attributes(
       runtime: nil, status: nil, number_of_seasons: nil, number_of_episodes: nil, next_air_date: nil
     )
   end
 
   it "keeps the details that TMDB gives" do
     stored = create(
-      :title, :tmdb_movie,
+      :title,
       runtime: 136, status: "Returning Series", number_of_seasons: 3, number_of_episodes: 30,
       next_air_date: Date.new(2027, 1, 15)
     )

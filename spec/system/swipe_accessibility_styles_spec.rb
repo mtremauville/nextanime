@@ -8,7 +8,7 @@ RSpec.describe "Styles of the swipe deck for accessibility", type: :system, js: 
   let(:slot) { ".na-swipe-deck__slot" }
 
   before do
-    create_list(:title, 2, :tmdb_movie, :with_poster)
+    create_list(:title, 2, :with_poster)
     Warden.test_mode!
     login_as(create(:user), scope: :user)
     visit discover_path

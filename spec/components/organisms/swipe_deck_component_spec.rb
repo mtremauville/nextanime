@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Organisms::SwipeDeckComponent, type: :component do
   subject(:render_deck) { render_inline(described_class.new(animes: animes, completed: completed)) }
 
-  let(:animes) { create_list(:title, 3, :tmdb_movie, :with_poster) }
+  let(:animes) { create_list(:title, 3, :with_poster) }
   let(:completed) { 0 }
 
   it "is a labelled region" do

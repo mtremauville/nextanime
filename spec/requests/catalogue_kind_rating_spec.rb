@@ -4,8 +4,8 @@ RSpec.describe "Catalogue kind, rating and year filters", type: :request do
   def titles = Capybara.string(response.body).all("[data-role='catalogue-item'] h2").map { |heading| heading.text.strip }
 
   before do
-    create(:title, :tmdb_movie, title: "A film", kind: "movie", vote_average: 8.0, popularity: 3)
-    create(:title, :tmdb_movie, title: "A series", kind: "tv", vote_average: 6.0, popularity: 2)
+    create(:title, title: "A film", kind: "movie", vote_average: 8.0, popularity: 3)
+    create(:title, title: "A series", kind: "tv", vote_average: 6.0, popularity: 2)
   end
 
   it "lists only the films of the asked kind" do

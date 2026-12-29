@@ -5,12 +5,12 @@ RSpec.describe ReleaseCalendar do
   let(:calendar) { described_class.new(country_code: "FR", period: ReleasePeriod.new(from: friday)) }
 
   def film_released(day, type: "theatrical", country: "FR", **attributes)
-    create(:title, :tmdb_movie, **attributes).tap do |film|
+    create(:title, **attributes).tap do |film|
       TitleRelease.create!(title: film, country_code: country, release_type: type, release_date: day)
     end
   end
 
-  def series(**attributes) = create(:title, :tmdb_movie, kind: :tv, **attributes)
+  def series(**attributes) = create(:title, kind: :tv, **attributes)
 
   def releases_of(day) = calendar.days.find { |entry| entry.date == day }.releases
 

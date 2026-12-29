@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe Organisms::TitleHeroComponent, type: :component do
   let(:anime) do
-    create(:title, :tmdb_movie, title: "Chainsaw Man", kind: "tv", release_date: Date.new(2022, 10, 12),
+    create(:title, title: "Chainsaw Man", kind: "tv", release_date: Date.new(2022, 10, 12),
                    status: "Ended", number_of_seasons: 1, number_of_episodes: 12,
                    poster_path: "/poster.jpg", backdrop_path: "/backdrop.jpg",
                    genres: [ create(:genre, name: "Action"), create(:genre, name: "Surnaturel") ])
@@ -31,13 +31,13 @@ RSpec.describe Organisms::TitleHeroComponent, type: :component do
   end
 
   it "shows the duration of a film under the title" do
-    render_hero(create(:title, :tmdb_movie, runtime: 136))
+    render_hero(create(:title, runtime: 136))
 
     expect(page).to have_css(".na-anime-hero__meta", text: "2 h 16")
   end
 
   it "shows nothing under the title of a film whose duration is unknown" do
-    render_hero(create(:title, :tmdb_movie))
+    render_hero(create(:title))
 
     expect(page).to have_no_css(".na-anime-hero__meta")
   end
@@ -63,7 +63,7 @@ RSpec.describe Organisms::TitleHeroComponent, type: :component do
   end
 
   it "falls back on gradients when the title has no image" do
-    render_hero(create(:title, :tmdb_movie, poster_path: nil, backdrop_path: nil))
+    render_hero(create(:title, poster_path: nil, backdrop_path: nil))
 
     expect(page).to have_no_css("img")
     expect(page).to have_css(".na-anime-hero__banner")

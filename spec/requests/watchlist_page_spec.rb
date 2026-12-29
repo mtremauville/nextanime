@@ -50,7 +50,7 @@ RSpec.describe "The watchlist page", type: :request do
     context "with entries" do
       let!(:to_watch) { create(:watchlist_entry, user: member) }
       let!(:being_watched) do
-        Array.new(2) { create(:watchlist_entry, :watching, user: member, title: create(:title, :tmdb_movie, kind: :tv, number_of_episodes: 12)) }
+        Array.new(2) { create(:watchlist_entry, :watching, user: member, title: create(:title, kind: :tv, number_of_episodes: 12)) }
       end
 
       it "is titled after the watchlist" do
@@ -212,7 +212,7 @@ RSpec.describe "The watchlist page", type: :request do
     let(:crunchyroll) { create(:streaming_platform, name: "Crunchyroll") }
 
     def list_anime_on(platform, country_code: "FR")
-      anime = create(:title, :tmdb_movie)
+      anime = create(:title)
       create(:watchlist_entry, user: member, title: anime)
       create(:streaming_availability, title: anime, streaming_platform: platform,
                                       country_code: country_code, offer_type: "flatrate")

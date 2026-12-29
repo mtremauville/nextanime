@@ -22,8 +22,8 @@ RSpec.describe "tmdb:sync" do
   end
 
   it "refreshes only the titles that were not enriched for a week" do
-    stale = create(:title, :tmdb_movie, enriched_at: 8.days.ago)
-    create(:title, :tmdb_movie, enriched_at: 1.day.ago)
+    stale = create(:title, enriched_at: 8.days.ago)
+    create(:title, enriched_at: 1.day.ago)
 
     task.invoke
 
@@ -32,8 +32,8 @@ RSpec.describe "tmdb:sync" do
 
   it "takes one batch of the oldest titles by default" do
     stub_const("TitleSyncJob::BATCH_SIZE", 1)
-    oldest = create(:title, :tmdb_movie, enriched_at: 30.days.ago)
-    create(:title, :tmdb_movie, enriched_at: 10.days.ago)
+    oldest = create(:title, enriched_at: 30.days.ago)
+    create(:title, enriched_at: 10.days.ago)
 
     task.invoke
 
@@ -41,8 +41,8 @@ RSpec.describe "tmdb:sync" do
   end
 
   it "accepts another limit" do
-    oldest = create(:title, :tmdb_movie, enriched_at: 30.days.ago)
-    create(:title, :tmdb_movie, enriched_at: 10.days.ago)
+    oldest = create(:title, enriched_at: 30.days.ago)
+    create(:title, enriched_at: 10.days.ago)
 
     task.invoke("1")
 

@@ -88,7 +88,7 @@ RSpec.describe UserDataExport do
       end
 
       it "identifies a TMDB title by its kind and its TMDB id" do
-        movie = create(:title, :tmdb_movie, kind: "movie", tmdb_id: 603, title: "The Matrix")
+        movie = create(:title, kind: "movie", tmdb_id: 603, title: "The Matrix")
         create(:watchlist_entry, user: user, title: movie)
 
         expect(export[:watchlist].last[:anime]).to eq(kind: "movie", tmdb_id: 603, title: "The Matrix")

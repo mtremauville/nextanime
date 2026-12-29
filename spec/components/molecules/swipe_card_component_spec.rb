@@ -6,7 +6,6 @@ RSpec.describe Molecules::SwipeCardComponent, type: :component do
   let(:anime) do
     create(
       :title,
-      :tmdb_movie,
       :with_poster,
       title: "Jujutsu Kaisen",
       kind: "tv",

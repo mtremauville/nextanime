@@ -4,7 +4,7 @@ RSpec.describe "Focus at the end of the deck", type: :system, js: true do
   include Warden::Test::Helpers
 
   before do
-    create_list(:title, 2, :tmdb_movie, :with_poster)
+    create_list(:title, 2, :with_poster)
     Warden.test_mode!
     login_as(create(:user), scope: :user)
     visit discover_path

@@ -2,8 +2,8 @@ require "rails_helper"
 
 RSpec.describe "Swiping while signed in", type: :request do
   let(:user) { create(:user) }
-  let!(:seen) { create(:title, :tmdb_movie, :with_poster) }
-  let!(:unseen) { create(:title, :tmdb_movie, :with_poster) }
+  let!(:seen) { create(:title, :with_poster) }
+  let!(:unseen) { create(:title, :with_poster) }
 
   before { sign_in user }
 

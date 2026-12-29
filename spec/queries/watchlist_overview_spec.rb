@@ -5,14 +5,14 @@ RSpec.describe WatchlistOverview do
   let(:overview) { described_class.new(WatchlistEntry.where(user: user)) }
 
   def add_entry(*traits, progress: nil, episodes: 12, **attributes)
-    anime = create(:title, :tmdb_movie, kind: :tv, number_of_episodes: episodes)
+    anime = create(:title, kind: :tv, number_of_episodes: episodes)
     entry_attributes = { user: user, title: anime, **attributes }
     entry_attributes[:progress] = progress if progress
     create(:watchlist_entry, *traits, **entry_attributes)
   end
 
   def add_film(*traits, progress: 0, **attributes)
-    create(:watchlist_entry, *traits, user: user, title: create(:title, :tmdb_movie), progress: progress, **attributes)
+    create(:watchlist_entry, *traits, user: user, title: create(:title), progress: progress, **attributes)
   end
 
   describe "#counts" do

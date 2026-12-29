@@ -2,9 +2,9 @@ require "rails_helper"
 
 RSpec.describe "Filtering the catalogue", type: :system, js: true do
   before do
-    create(:title, :tmdb_movie, title: "Series one", kind: "tv")
-    create(:title, :tmdb_movie, title: "Series two", kind: "tv")
-    create(:title, :tmdb_movie, title: "A film", kind: "movie")
+    create(:title, title: "Series one", kind: "tv")
+    create(:title, title: "Series two", kind: "tv")
+    create(:title, title: "A film", kind: "movie")
   end
 
   def titles
@@ -35,7 +35,7 @@ RSpec.describe "Filtering the catalogue", type: :system, js: true do
     end
 
     it "keeps the filters from page to page" do
-      create_list(:title, 12, :tmdb_movie, kind: "tv")
+      create_list(:title, 12, kind: "tv")
 
       visit catalogue_path(kinds: %w[tv])
       find("a[rel='next']").click
@@ -55,8 +55,8 @@ RSpec.describe "Filtering the catalogue", type: :system, js: true do
     end
 
     it "applies the first year as soon as the field is left" do
-      create(:title, :tmdb_movie, title: "Old", release_date: Date.new(1990, 6, 15))
-      create(:title, :tmdb_movie, title: "New", release_date: Date.new(2010, 6, 15))
+      create(:title, title: "Old", release_date: Date.new(1990, 6, 15))
+      create(:title, title: "New", release_date: Date.new(2010, 6, 15))
       visit catalogue_path
 
       fill_in "Année minimale", with: "2000"

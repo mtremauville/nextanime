@@ -50,19 +50,19 @@ RSpec.describe WatchlistEntry, type: :model do
 
   describe "#total_episodes" do
     it "is the episode count of a series" do
-      entry = build(:watchlist_entry, title: build(:title, :tmdb_movie, kind: :tv, number_of_episodes: 24))
+      entry = build(:watchlist_entry, title: build(:title, kind: :tv, number_of_episodes: 24))
 
       expect(entry.total_episodes).to eq(24)
     end
 
     it "is unknown for a series without an episode count" do
-      entry = build(:watchlist_entry, title: build(:title, :tmdb_movie, kind: :tv, number_of_episodes: nil))
+      entry = build(:watchlist_entry, title: build(:title, kind: :tv, number_of_episodes: nil))
 
       expect(entry.total_episodes).to be_nil
     end
 
     it "is one for a film, watched in a single go" do
-      entry = build(:watchlist_entry, title: build(:title, :tmdb_movie))
+      entry = build(:watchlist_entry, title: build(:title))
 
       expect(entry.total_episodes).to eq(1)
     end
@@ -70,7 +70,7 @@ RSpec.describe WatchlistEntry, type: :model do
 
   describe "#percent" do
     def entry_with(progress:, episodes:)
-      build(:watchlist_entry, progress: progress, title: build(:title, :tmdb_movie, kind: :tv, number_of_episodes: episodes))
+      build(:watchlist_entry, progress: progress, title: build(:title, kind: :tv, number_of_episodes: episodes))
     end
 
     it "is the share of episodes watched" do
@@ -90,13 +90,13 @@ RSpec.describe WatchlistEntry, type: :model do
     end
 
     it "is zero for a film that was not watched" do
-      entry = build(:watchlist_entry, progress: 0, title: build(:title, :tmdb_movie))
+      entry = build(:watchlist_entry, progress: 0, title: build(:title))
 
       expect(entry.percent).to eq(0)
     end
 
     it "is complete for a film that was watched" do
-      entry = build(:watchlist_entry, progress: 1, title: build(:title, :tmdb_movie))
+      entry = build(:watchlist_entry, progress: 1, title: build(:title))
 
       expect(entry.percent).to eq(100)
     end
@@ -104,11 +104,11 @@ RSpec.describe WatchlistEntry, type: :model do
 
   describe "moving the progress" do
     def entry_at(progress:, episodes: 12, status: "watching")
-      create(:watchlist_entry, status: status, progress: progress, title: create(:title, :tmdb_movie, kind: :tv, number_of_episodes: episodes))
+      create(:watchlist_entry, status: status, progress: progress, title: create(:title, kind: :tv, number_of_episodes: episodes))
     end
 
     describe "a film" do
-      let(:entry) { create(:watchlist_entry, title: create(:title, :tmdb_movie)) }
+      let(:entry) { create(:watchlist_entry, title: create(:title)) }
 
       it "is completed when it is advanced" do
         entry.advance

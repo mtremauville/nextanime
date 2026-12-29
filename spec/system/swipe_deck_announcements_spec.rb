@@ -6,7 +6,7 @@ RSpec.describe "Announcing the card to a screen reader", type: :system, js: true
   let(:live_region) { "[data-swipe-deck-target='announcement']" }
 
   before do
-    create_list(:title, 3, :tmdb_movie, :with_poster)
+    create_list(:title, 3, :with_poster)
     Warden.test_mode!
     login_as(create(:user), scope: :user)
     visit discover_path

@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Organisms::SwipeDeckComponent, "announcements", type: :component do
   subject(:render_deck) { render_inline(described_class.new(animes: animes, completed: completed)) }
 
-  let(:animes) { create_list(:title, 3, :tmdb_movie, :with_poster, release_date: Date.new(2020, 1, 1)) }
+  let(:animes) { create_list(:title, 3, :with_poster, release_date: Date.new(2020, 1, 1)) }
   let(:completed) { 0 }
 
   it "has a polite live region that is empty until a card is swiped" do

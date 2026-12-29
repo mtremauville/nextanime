@@ -7,7 +7,7 @@ RSpec.describe SwipeDeckQuery do
   def title(**attributes)
     @next_tmdb_id = (@next_tmdb_id || 0) + 1
     defaults = { tmdb_id: @next_tmdb_id, poster_path: "/poster.jpg", kind: :movie, release_date: Date.new(2021, 1, 1) }
-    create(:title, :tmdb_movie, **defaults.merge(attributes))
+    create(:title, **defaults.merge(attributes))
   end
 
   describe "#call" do

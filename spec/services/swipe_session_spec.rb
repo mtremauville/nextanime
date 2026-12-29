@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe SwipeSession do
   def card
-    create(:title, :tmdb_movie, :with_poster)
+    create(:title, :with_poster)
   end
 
   def session_for(store, swiped: [], **options)
@@ -58,8 +58,8 @@ RSpec.describe SwipeSession do
   end
 
   context "choosing a kind" do
-    let!(:movie) { create(:title, :tmdb_movie, :with_poster, kind: :movie) }
-    let!(:series) { create(:title, :tmdb_movie, :with_poster, kind: :tv) }
+    let!(:movie) { create(:title, :with_poster, kind: :movie) }
+    let!(:series) { create(:title, :with_poster, kind: :tv) }
 
     it "draws only the cards of the chosen kind" do
       expect(session_for({}, kind: "tv").animes).to eq([ series ])

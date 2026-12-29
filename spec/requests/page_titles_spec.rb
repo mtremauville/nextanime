@@ -35,13 +35,13 @@ RSpec.describe "Page titles", type: :request do
 
   describe "the page of an anime" do
     it "is titled with the title of the anime" do
-      anime = create(:title, :tmdb_movie, title: "Perfect Blue")
+      anime = create(:title, title: "Perfect Blue")
 
       expect(title_of(title_path(anime))).to eq("Perfect Blue · NextAnime")
     end
 
     it "shows an ampersand once, not escaped twice" do
-      anime = create(:title, :tmdb_movie, title: "Kaguya & Ishigami")
+      anime = create(:title, title: "Kaguya & Ishigami")
 
       expect(title_of(title_path(anime))).to eq("Kaguya & Ishigami · NextAnime")
     end

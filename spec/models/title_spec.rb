@@ -89,14 +89,14 @@ RSpec.describe Title, type: :model do
 
   describe ".stale" do
     it "keeps the titles of TMDB that were never enriched or enriched before the date" do
-      never = create(:title, :tmdb_movie, enriched_at: nil)
-      old = create(:title, :tmdb_movie, enriched_at: 8.days.ago)
+      never = create(:title, enriched_at: nil)
+      old = create(:title, enriched_at: 8.days.ago)
 
       expect(described_class.stale(7.days.ago)).to contain_exactly(never, old)
     end
 
     it "ignores the titles enriched since the date" do
-      create(:title, :tmdb_movie, enriched_at: 1.hour.ago)
+      create(:title, enriched_at: 1.hour.ago)
 
       expect(described_class.stale(7.days.ago)).to be_empty
     end
@@ -108,9 +108,9 @@ RSpec.describe Title, type: :model do
     end
 
     it "starts with the titles that were never enriched, then with the oldest" do
-      recent = create(:title, :tmdb_movie, enriched_at: 2.days.ago)
-      oldest = create(:title, :tmdb_movie, enriched_at: 30.days.ago)
-      never = create(:title, :tmdb_movie, enriched_at: nil)
+      recent = create(:title, enriched_at: 2.days.ago)
+      oldest = create(:title, enriched_at: 30.days.ago)
+      never = create(:title, enriched_at: nil)
 
       expect(described_class.stale(1.day.ago)).to eq([ never, oldest, recent ])
     end

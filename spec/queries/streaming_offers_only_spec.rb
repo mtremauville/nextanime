@@ -4,8 +4,8 @@ require "rails_helper"
 RSpec.describe "Streaming offers in the catalogue" do
   let(:netflix) { create(:streaming_platform, name: "Netflix", slug: "netflix") }
   let(:apple) { create(:streaming_platform, name: "Apple TV", slug: "apple-tv") }
-  let(:streamed) { create(:title, :tmdb_movie, title: "Streamed film") }
-  let(:rented) { create(:title, :tmdb_movie, title: "Rented film") }
+  let(:streamed) { create(:title, title: "Streamed film") }
+  let(:rented) { create(:title, title: "Rented film") }
 
   before do
     create(:streaming_availability, title: streamed, streaming_platform: netflix, offer_type: :flatrate)

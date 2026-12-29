@@ -57,7 +57,7 @@ RSpec.describe "Removing an entry from the watchlist", type: :request do
   describe "the confirmation" do
     it "tells which anime was removed" do
       sign_in member
-      frieren = create(:title, :tmdb_movie, title: "Frieren")
+      frieren = create(:title, title: "Frieren")
       titled = create(:watchlist_entry, user: member, title: frieren)
 
       delete watchlist_entry_path(titled)

@@ -4,7 +4,7 @@ RSpec.describe "Title page", type: :request do
   let(:thriller) { create(:genre, name: "Thriller") }
   let(:overview) { "Dr Tenma saves a boy.<br><i>Dark.</i>" }
   let(:anime) do
-    create(:title, :tmdb_movie, title: "Monster", kind: "tv", overview: overview,
+    create(:title, title: "Monster", kind: "tv", overview: overview,
                    number_of_seasons: 1, number_of_episodes: 74, genres: [ thriller ])
   end
   let(:document) { Capybara.string(response.body) }
@@ -126,7 +126,7 @@ RSpec.describe "Title page", type: :request do
     context "with a film" do
       let(:film) do
         create(
-          :title, :tmdb_movie, title: "Dune", overview: "Paul Atreides faces his destiny.",
+          :title, title: "Dune", overview: "Paul Atreides faces his destiny.",
           release_date: Date.new(2021, 9, 15), runtime: 155, status: "Released", vote_average: 7.8,
           vote_count: 9000, poster_path: "/dune.jpg", genres: [ thriller ]
         )
@@ -154,7 +154,7 @@ RSpec.describe "Title page", type: :request do
       let(:next_broadcast) { Date.current + 7 }
       let(:series) do
         create(
-          :title, :tmdb_movie, title: "Frieren", kind: "tv", status: "Returning Series",
+          :title, title: "Frieren", kind: "tv", status: "Returning Series",
           number_of_seasons: 2, number_of_episodes: 28, next_air_date: next_broadcast
         )
       end
@@ -174,7 +174,7 @@ RSpec.describe "Title page", type: :request do
 
     context "with a series that is over" do
       it "announces no next broadcast" do
-        get title_path(create(:title, :tmdb_movie, kind: "tv", status: "Ended", number_of_seasons: 1, number_of_episodes: 10))
+        get title_path(create(:title, kind: "tv", status: "Ended", number_of_seasons: 1, number_of_episodes: 10))
 
         expect(document).to have_css(".na-info-card dd", text: "Terminé")
         expect(document).to have_no_css(".na-info-card", text: "Prochaine diffusion")
@@ -183,7 +183,7 @@ RSpec.describe "Title page", type: :request do
 
     context "with a title that nobody has voted for" do
       it "shows no rating" do
-        get title_path(create(:title, :tmdb_movie, vote_average: 0.0, vote_count: 0))
+        get title_path(create(:title, vote_average: 0.0, vote_count: 0))
 
         expect(document).to have_no_css(".na-info-card", text: "Note TMDB")
       end
