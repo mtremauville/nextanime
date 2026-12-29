@@ -64,7 +64,7 @@ RSpec.describe Molecules::SwipeCardComponent, type: :component do
   end
 
   context "without kind nor release date" do
-    let(:anime) { create(:title, release_date: nil) }
+    let(:anime) { create(:title, :anilist, release_date: nil) }
 
     it "shows no badge" do
       render_card

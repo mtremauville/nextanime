@@ -25,7 +25,7 @@ RSpec.describe SwipeDeckQuery do
 
     it "ignores the titles that do not come from TMDB" do
       from_tmdb = title
-      create(:title, tmdb_id: nil, cover_image_url: "https://img.test/cover.jpg")
+      create(:title, :anilist, cover_image_url: "https://img.test/cover.jpg")
 
       expect(described_class.new.call).to eq([ from_tmdb ])
     end

@@ -1,10 +1,19 @@
 FactoryBot.define do
   factory :title do
-    sequence(:anilist_id) { |number| number }
-    sequence(:title_romaji) { |number| "Title #{number}" }
-    format { :tv }
-    airing_status { :finished }
-    episodes { 12 }
+    kind { "movie" }
+    sequence(:tmdb_id) { |number| 1_000_000 + number }
+    sequence(:title) { |number| "Title #{number}" }
+
+    trait :anilist do
+      kind { nil }
+      tmdb_id { nil }
+      title { nil }
+      sequence(:anilist_id) { |number| number }
+      sequence(:title_romaji) { |number| "Title #{number}" }
+      format { :tv }
+      airing_status { :finished }
+      episodes { 12 }
+    end
 
     trait :tmdb_movie do
       anilist_id { nil }
