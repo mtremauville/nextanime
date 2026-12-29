@@ -23,13 +23,6 @@ RSpec.describe SwipeDeckQuery do
       expect(described_class.new.call.size).to eq(20)
     end
 
-    it "ignores the titles that do not come from TMDB" do
-      from_tmdb = title
-      create(:title, :legacy_anilist)
-
-      expect(described_class.new.call).to eq([ from_tmdb ])
-    end
-
     it "ignores the titles without a poster" do
       with_poster = title
       title(poster_path: nil)

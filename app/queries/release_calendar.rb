@@ -65,5 +65,5 @@ class ReleaseCalendar
     end
   end
 
-  def series = Title.from_tmdb.where(kind: "tv")
+  def series = Title.where(kind: "tv")
 end

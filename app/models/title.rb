@@ -7,12 +7,10 @@ class Title < ApplicationRecord
 
   # The titles of TMDB to refresh: never enriched first, then the oldest.
   scope :stale, ->(before) {
-    from_tmdb.where(enriched_at: nil).or(from_tmdb.where(enriched_at: ...before))
-             .order(arel_table[:enriched_at].asc.nulls_first)
+    where(enriched_at: nil).or(where(enriched_at: ...before)).order(arel_table[:enriched_at].asc.nulls_first)
   }
   scope :most_popular, ->(count) { order(arel_table[:popularity].desc.nulls_last).limit(count) }
-  scope :awaiting_enrichment, -> { where.not(tmdb_id: nil).where(enriched_at: nil) }
-  scope :from_tmdb, -> { where.not(tmdb_id: nil) }
+  scope :awaiting_enrichment, -> { where(enriched_at: nil) }
 
   has_many :title_genres, dependent: :destroy
   has_many :genres, through: :title_genres

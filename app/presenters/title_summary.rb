@@ -19,7 +19,7 @@ class TitleSummary
   attr_reader :anime
 
   def kind_label
-    I18n.t("titles.kinds.#{anime.kind}") if anime.kind
+    I18n.t("titles.kinds.#{anime.kind}")
   end
 
   def episodes_label
