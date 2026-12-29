@@ -29,7 +29,7 @@ RSpec.describe TitleDetails do
     end
 
     it "is empty when nothing is known" do
-      expect(details_of(create(:title, :anilist)).eyebrow).to be_nil
+      expect(details_of(create(:title, :legacy_anilist)).eyebrow).to be_nil
     end
   end
 

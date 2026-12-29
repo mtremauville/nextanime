@@ -5,7 +5,7 @@ RSpec.describe RecommendationBuilder, "candidates" do
 
   it "only recommends titles that come from TMDB" do
     from_tmdb = create(:title)
-    create(:title, :anilist)
+    create(:title, :legacy_anilist)
 
     recommended_ids = described_class.new(profile).call.pluck(:title_id)
 

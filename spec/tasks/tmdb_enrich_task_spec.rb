@@ -45,7 +45,7 @@ RSpec.describe "tmdb:enrich" do
   it "enriches only the titles that are still awaiting it" do
     awaiting = tmdb_title(1, popularity: 10)
     tmdb_title(2, popularity: 900, enriched_at: Time.current)
-    create(:title, :anilist, popularity: 5000)
+    create(:title, :legacy_anilist, popularity: 5000)
 
     task.invoke
 
